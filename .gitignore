@@ -1,0 +1,15 @@
+__pycache__/
+work_build*
+.idea*/
+text_*/
+
+menu_png*/
+menu_new/
+menu_common_new/
+
+test*/
+
+
+*.png
+*.ctxr
+*.dds
