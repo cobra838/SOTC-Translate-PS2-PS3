@@ -3,6 +3,7 @@
 Known geometry/header fields are reconstructed from PNGs and mipmaps.
 Only nondefault settings and original non-image field differences use JSON.
 No binary sidecars or original source texture are needed for packing.
+NTO dimensions use width in the low nibble and height in the high nibble.
 Pixel address mapping: https://github.com/Lenbok/dormin/blob/master/swizzle.c
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ import struct
 import numpy as np
 from PIL import Image, ImageColor
 
-FORMAT = 'sotc-nto-png-v2'
+FORMAT = 'sotc-nto-png'
 
 
 @lru_cache(maxsize=128)
@@ -34,15 +35,24 @@ def addresses(width, height, bpp, swizzle):
         result = (y & ~15) * width + (x & ~15) * 2
         result += row * width * 2 + ((x + swap) & 7) * 4 + ((y >> 1) & 1) + ((x >> 2) & 2)
     else:
-        pages_vertical = (height + 127) // 128
-        page = (y // 128) * ((width + 127) // 128) + x // 128
-        location = (page // pages_vertical) * 32 * height * 2 + (page % pages_vertical) * 64 * 4
-        location += (((x & 127) & ~31) >> 1) * height + ((y & 127) & ~15) * 2
-        location += row * height * 2 + ((x + swap) & 7) * 4 + ((x >> 3) & 3)
+        pages_horizontal = (width + 127) // 128
+        pitch = max(width, 128)
+        page = (y // 128) * pages_horizontal + x // 128
+        location = (page // pages_horizontal) * 32 * pitch * 2 + (page % pages_horizontal) * 64 * 4
+        location += (((x & 127) & ~31) >> 1) * pitch + ((y & 127) & ~15) * 2
+        location += row * pitch * 2 + ((x + swap) & 7) * 4 + ((x >> 3) & 3)
         result = location * 2 + ((y >> 1) & 1)
-        # A 16x16 terminal mip omits the unused address bit of a 32-wide block.
-        if width == height == 16:
-            result = (result & 3) | ((result >> 3) << 2)
+        # Small mip levels omit address bits belonging to unused GS page axes.
+        # Compact those bits without changing the order of allocated texels.
+        active_bits = int(np.bitwise_or.reduce(result.ravel()))
+        if active_bits != count - 1:
+            compact = np.zeros_like(result)
+            destination = 0
+            for source in range(active_bits.bit_length()):
+                if active_bits & (1 << source):
+                    compact |= ((result >> source) & 1) << destination
+                    destination += 1
+            result = compact
     if int(result.max()) >= count or len(np.unique(result)) != count:
         raise ValueError(f'Unsupported swizzle dimensions: {width}x{height}/{bpp}')
     return result
@@ -67,7 +77,7 @@ def read_document(data):
     if kind not in (0, 0x13, 0x14):
         raise ValueError(f'Unsupported NTO pixel format: {kind:#x}')
     bpp = {0: 32, 0x13: 8, 0x14: 4}[kind]
-    width, height = 1 << (dimensions >> 4), 1 << (dimensions & 15)
+    width, height = 1 << (dimensions & 15), 1 << (dimensions >> 4)
     levels = mip >> 4
     if not 1 <= levels <= max(width, height).bit_length():
         raise ValueError('Invalid mipmap count')
@@ -232,7 +242,7 @@ def make_headers(name, width, height, bpp, count, swizzle, pixels, palette, runt
     body = bytearray(176)
     body[:4] = b'NTO2'
     struct.pack_into('<6I', body, 4, 3, 0, 0, 32, 176, 176 + len(pixels))
-    body[28:32] = bytes(({4: 0x14, 8: 0x13, 32: 0}[bpp], count << 4, ((width.bit_length() - 1) << 4) | (height.bit_length() - 1), swizzle))
+    body[28:32] = bytes(({4: 0x14, 8: 0x13, 32: 0}[bpp], count << 4, ((height.bit_length() - 1) << 4) | (width.bit_length() - 1), swizzle))
     struct.pack_into('<f', body, 36, 1.0)
     struct.pack_into('<ff', body, 72, 3.0, 3.0)
     struct.pack_into('<7I', body, 112, 1, 1, 4, 0, 5, 64, 1)
@@ -301,7 +311,8 @@ def build_texture(images, bpp, name, settings=None):
     apply_words(footer, settings.get('footer_fields', {}), 'footer')
     result = bytes(header) + bytes(body) + bytes(footer)
     parsed = read_document(result)
-    if (parsed['bpp'], parsed['swizzle'], len(parsed['levels'])) != (bpp, swizzle, len(images)):
+    parsed_sizes = [(level['width'], level['height']) for level in parsed['levels']]
+    if (parsed['bpp'], parsed['swizzle'], parsed_sizes) != (bpp, swizzle, [image.size for image in images]):
         raise ValueError('Saved nonstandard fields conflict with texture geometry')
     return result
 
@@ -375,7 +386,7 @@ def pack_png(source):
         return build_texture(images, bpp, source.with_suffix('.nto').name)
     document = json.loads(path.read_text(encoding='utf-8'))
     if document.get('format') != FORMAT:
-        raise ValueError('Unsupported NTO metadata version')
+        raise ValueError('Unsupported NTO metadata format')
     name = document['name']
     if Path(name).name != name or not name.lower().endswith('.nto'):
         raise ValueError('Invalid source texture name')
