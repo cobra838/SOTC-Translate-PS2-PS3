@@ -35,7 +35,9 @@ margin_x, margin_y (0): Signed placement; with center, positive shifts right/dow
 line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
-glow_radius (2), glow_color (#000000C0): Gaussian halo radius/color. Glow does not affect alignment or fit; it is clipped to rect.
+glow_radius (2), glow_color (#000000C0): Gaussian halo radius/color; radius 0 disables glow.
+glow_spread (0): Additional halo-mask expansion in integer pixels before blur; does not change outline width.
+Glow does not affect alignment or fit; it is clipped to rect.
 wrap (false): Wrap at spaces within rect; explicit newlines are preserved.
 overflow (error): error or shrink; --force permits clipping to rect.
 min_font_size (1): Minimum size for shrink, including fractions.
@@ -45,7 +47,7 @@ Blocks are drawn in TXT order: rectangles replace pixels; text and polylines alp
 Each block is clipped to its rect. No original textures or game tables are loaded.
 --export-txt OUTPUT writes scaled settings without rendering;
 --canvas-width/--canvas-height use the input canvas as reference.
---auto-scale "rect, points, repeat_step, font_size, min_font_size, margin_x, margin_y, letter_spacing, line_spacing, outline_width, glow_radius, stroke_width"
+--auto-scale "rect, points, repeat_step, font_size, min_font_size, margin_x, margin_y, letter_spacing, line_spacing, outline_width, glow_radius, glow_spread, stroke_width"
 X/Y coordinates and spacing scale per axis. Fonts, effects and strokes use the smaller ratio. Integer values and rect edges are rounded.
 --overwrite permits replacing the output TXT, never the source.
 
@@ -86,11 +88,12 @@ class Settings:
     outline_width: int = 1
     outline_color: str = '#000000FF'
     glow_radius: float = 2.0
+    glow_spread: int = 0
     glow_color: str = '#000000C0'
     wrap: bool = False
     overflow: str = 'error'
     min_font_size: float = 1.0
-SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'outline_width', 'glow_radius'}
+SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'outline_width', 'glow_radius', 'glow_spread'}
 
 def scale_parameters(source_size, target_size, parameters: str | None, extra_keys=()) -> tuple[set[str], float, float]:
     if target_size is None and parameters is None:
@@ -258,7 +261,8 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         body.paste(glyph, (radius, radius))
         outline = body.filter(ImageFilter.MaxFilter(2 * radius + 1)) if radius else body
         masks.append((body, outline))
-    pad = math.ceil(settings.glow_radius * 4) + 2
+    glow_pad = settings.glow_spread if settings.glow_radius else 0
+    pad = math.ceil(settings.glow_radius * 4) + glow_pad + 2
     body_width = max((m.width for m, _ in masks))
     positions = []
     cursor = 0
@@ -279,7 +283,10 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     result = Image.new('RGBA', size)
     layers = []
     if settings.glow_radius:
-        layers.append((edge_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius)), rgba(settings.glow_color), False))
+        glow_mask = edge_mask
+        if settings.glow_spread:
+            glow_mask = glow_mask.filter(ImageFilter.MaxFilter(2 * settings.glow_spread + 1))
+        layers.append((glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius)), rgba(settings.glow_color), False))
     if radius:
         layers.append((edge_mask, rgba(settings.outline_color), True))
     layers.append((fill_mask, rgba(settings.color), True))
@@ -417,15 +424,15 @@ def value_for(key: str, value: str, settings: Settings):
     return kind(value)
 
 def validate_style(s: Settings) -> None:
-    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'glow_radius'):
+    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'glow_radius', 'glow_spread'):
         if not math.isfinite(getattr(s, key)):
             raise ValueError(f'{key} must be finite')
     if s.font_size < 1 or not 1 <= s.min_font_size <= s.font_size:
         raise ValueError('font_size must be >= 1 and min_font_size between 1 and font_size')
     if s.font_scale_x <= 0:
         raise ValueError('font_scale_x must be positive')
-    if s.outline_width < 0 or s.glow_radius < 0:
-        raise ValueError('outline_width and glow_radius must be nonnegative')
+    if s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
+        raise ValueError('outline_width, glow_radius and glow_spread must be nonnegative')
     for key, allowed in (('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
