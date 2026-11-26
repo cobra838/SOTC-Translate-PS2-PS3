@@ -311,6 +311,48 @@ def definition(data, pos, store, kind):
     return dict(prefix=data[pos:start].hex(), file=path), end
 
 
+def payload_records(data, pos, count, base, map_format, compact):
+    records = []
+    for _ in range(count):
+        record_size = (8 if compact else 16) if map_format else (16 if compact else 20)
+        if pos + record_size > len(data):
+            raise ValueError('Short resource record')
+        if map_format:
+            _, path_size = struct.unpack_from('<2I', data, pos)
+            padding_size, size = (0, 0) if compact else struct.unpack_from('<2I', data, pos + 8)
+        else:
+            _, _, path_size, size = struct.unpack_from('<4I', data, pos)
+            padding_size = 0 if compact else struct.unpack_from('<I', data, pos + 16)[0]
+        name_start = pos + record_size
+        name_end = name_start + path_size
+        padding_start = name_end + (4 if map_format and compact else 0)
+        if not path_size or padding_start > len(data):
+            raise ValueError('Invalid resource record size')
+        raw_name = data[name_start:name_end]
+        if not raw_name.endswith(b'\0'):
+            raise ValueError('Unterminated resource filename')
+        name = raw_name[:-1].decode('ascii')
+        if map_format and compact:
+            size = struct.unpack_from('<I', data, name_end)[0]
+        start = padding_start + padding_size
+        end = start + size
+        if end > len(data):
+            raise ValueError('Invalid resource record size')
+        extra_padding = 0
+        if not compact:
+            if (base + start) % SECTOR:
+                raise ValueError(f'Resource alignment is unsupported: {name}')
+            minimum_padding = -(base + padding_start) % SECTOR
+            extra_padding = padding_size - minimum_padding
+            if extra_padding < 0 or extra_padding % SECTOR:
+                raise ValueError('Invalid resource padding')
+        records.append((pos, padding_start, start, end, name, extra_padding))
+        pos = end
+    if pos != len(data):
+        raise ValueError('Unparsed bytes at end of resource bundle')
+    return records
+
+
 def decode_payload(data, base, store, map_format=False):
     if len(data) < 8:
         raise ValueError('Short resource bundle')
@@ -318,40 +360,30 @@ def decode_payload(data, base, store, map_format=False):
     pos = 12 if map_format else 8 + name_size
     if count > 100000 or pos > len(data):
         raise ValueError('Invalid resource bundle header')
+    # Validate the entire layout before extracting any files.
+    candidates = []
+    errors = []
+    for compact in (False, True):
+        try:
+            records = payload_records(data, pos, count, base, map_format, compact)
+            candidates.append((compact, records))
+        except (ValueError, struct.error) as error:
+            errors.append(str(error))
+    if not candidates:
+        raise ValueError('Unsupported resource bundle layout: ' + '; '.join(errors))
+    if count and len(candidates) != 1:
+        raise ValueError('Ambiguous resource bundle layout')
+    compact, records = candidates[0]
     result = dict(kind='bundle', prefix=data[:pos].hex(), entries=[], map_format=map_format)
-    for _ in range(count):
-        record_size = 16 if map_format else 20
-        if pos + record_size > len(data):
-            raise ValueError('Short resource record')
-        if map_format:
-            _, path_size, padding_size, size = struct.unpack_from('<4I', data, pos)
-        else:
-            _, _, path_size, size, padding_size = struct.unpack_from('<5I', data, pos)
-        name_start = pos + record_size
-        padding_start = name_start + path_size
-        start = padding_start + padding_size
-        end = start + size
-        if not path_size or end > len(data):
-            raise ValueError('Invalid resource record size')
-        raw_name = data[name_start:padding_start]
-        if not raw_name.endswith(b'\0'):
-            raise ValueError('Unterminated resource filename')
-        name = raw_name[:-1].decode('ascii')
+    if compact:
+        result['compact'] = True
+    for record_start, padding_start, start, end, name, extra_padding in records:
         padding = data[padding_start:start]
-        if (base + start) % SECTOR:
-            raise ValueError(f'Resource alignment is unsupported: {name}')
-        minimum_padding = -(base + padding_start) % SECTOR
-        extra_padding = padding_size - minimum_padding
-        if extra_padding < 0 or extra_padding % SECTOR:
-            raise ValueError('Invalid resource padding')
         path = store.put(name, data[start:end])
-        item = dict(prefix=data[pos:padding_start].hex(), file=path, padding_size=padding_size, extra_padding=extra_padding)
+        item = dict(prefix=data[record_start:padding_start].hex(), file=path, padding_size=len(padding), extra_padding=extra_padding)
         if any(padding):
             item['padding'] = padding.hex()
         result['entries'].append(item)
-        pos = end
-    if pos != len(data):
-        raise ValueError('Unparsed bytes at end of resource bundle')
     return result
 
 
@@ -427,13 +459,18 @@ def rebuild(recipe, root, base=0):
         for entry in recipe['entries']:
             prefix = bytearray.fromhex(entry['prefix'])
             payload = read_resource(root, entry['file'])
-            padding_size = -(base + len(result) + len(prefix)) % SECTOR
+            compact = recipe.get('compact', False)
+            padding_size = 0 if compact else -(base + len(result) + len(prefix)) % SECTOR
             padding_size += entry['extra_padding']
             if len(payload) > 0xFFFFFFFF:
                 raise ValueError('Resource exceeds 32-bit size limit')
-            sizes = (padding_size, len(payload)) if recipe.get('map_format') else (len(payload), padding_size)
-            size_field = 8 if recipe.get('map_format') else 12
-            struct.pack_into('<II', prefix, size_field, *sizes)
+            if compact:
+                size_field = len(prefix) - 4 if recipe.get('map_format') else 12
+                struct.pack_into('<I', prefix, size_field, len(payload))
+            else:
+                sizes = (padding_size, len(payload)) if recipe.get('map_format') else (len(payload), padding_size)
+                size_field = 8 if recipe.get('map_format') else 12
+                struct.pack_into('<II', prefix, size_field, *sizes)
             padding = bytes(padding_size)
             if 'padding' in entry:
                 padding = bytes.fromhex(entry['padding'])
