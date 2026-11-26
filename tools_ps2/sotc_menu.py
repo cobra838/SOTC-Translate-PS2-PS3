@@ -27,7 +27,7 @@ Style settings may be global or per block; a block overrides only its own keys:
 font (Arial): System name or font file path relative to the TXT.
 font_size (15): Pixel size, including fractions such as 13.5.
 font_scale_x (100): Horizontal scale in percent.
-bold, italic (false): Request the face or synthesize the missing style.
+bold, italic (false): Request the face or synthesize the missing style. Synthetic bold uses size-dependent fractional contour expansion rendered with oversampling.
 color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
 vertical_align (center): top/center/bottom within rect.
@@ -200,10 +200,12 @@ def letter_positions(text: str, font: ImageFont.FreeTypeFont, spacing: float):
     for i, char in enumerate(text):
         yield (char, float(font.getlength(text[:i + 1]) - font.getlength(char)) + i * spacing)
 
-def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
-    if not text:
-        return Image.new('L', (1, max(1, math.ceil(font.size))))
-    stroke = max(1, round(font.size / 24)) if synthetic_bold else 0
+def faux_bold_radius(size: float) -> float:
+    # PhotoCraft crates/text/src/render.rs, revision 9d9cce18e364d344cbc707b096d4bea4623eadbe.
+    return max(size / 72.0, min(size / 40.0, 0.45))
+
+
+def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic):
     pieces = list(letter_positions(text, font, settings.letter_spacing)) if settings.letter_spacing else [(text, 0)]
     bounds = [tuple(font.getbbox(part, anchor='ls', stroke_width=stroke)) for part, _ in pieces]
     left = math.floor(min((box[0] + x for box, (_, x) in zip(bounds, pieces))))
@@ -219,6 +221,24 @@ def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synt
         image = image.transform((image.width + extra, image.height), Image.Transform.AFFINE, (1, shear, -shear * (image.height - 1), 0, 1, 0), resample=Image.Resampling.BICUBIC)
     box = image.getbbox()
     image = image.crop(box) if box else Image.new('L', (1, max(1, math.ceil(font.size))))
+    return image
+
+
+def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
+    if not text:
+        return Image.new('L', (1, max(1, math.ceil(font.size))))
+    if synthetic_bold:
+        # Render the fractional contour expansion before reducing to canvas pixels.
+        # Cap the oversampling factor for large text to avoid multiplying its memory use.
+        scale = max(1, min(16, math.ceil(256 / font.size)))
+        large_font = font.font_variant(size=font.size * scale)
+        large_settings = replace(settings, font_scale_x=100, letter_spacing=settings.letter_spacing * scale)
+        stroke = round(faux_bold_radius(font.size) * scale)
+        image = _draw_glyph_mask(text, large_font, large_settings, stroke, synthetic_italic)
+        width = max(1, round(image.width * settings.font_scale_x / (100 * scale)))
+        height = max(1, round(image.height / scale))
+        return image.resize((width, height), Image.Resampling.BOX)
+    image = _draw_glyph_mask(text, font, settings, 0, synthetic_italic)
     if settings.font_scale_x != 100:
         scaled_width = max(1, round(image.width * settings.font_scale_x / 100))
         large_font = font.font_variant(size=font.size * 4)
