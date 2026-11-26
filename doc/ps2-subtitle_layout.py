@@ -92,7 +92,7 @@ def dimensions(path):
     if data[base:base + 4] != b'NTO2':
         raise ValueError(f'NTO2 section missing: {path}')
     wh = data[base + 30]
-    return 1 << (wh >> 4), 1 << (wh & 15)
+    return 1 << (wh & 15), 1 << (wh >> 4)
 
 
 def export(files, output, regions_output=None, screen_height=None, language=None):
