@@ -32,7 +32,7 @@ color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
 vertical_align (center): top/center/bottom within rect.
 margin_x, margin_y (0): Signed placement; with center, positive shifts right/down; with left/right/top/bottom, an inset from that edge.
-line_spacing (2): Nonnegative gap between outlined line boxes.
+line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
 glow_radius (2), glow_color (#000000C0): Gaussian halo radius/color. Glow does not affect alignment or fit; it is clipped to rect.
@@ -61,7 +61,7 @@ from pathlib import Path
 import re
 import sys
 import os
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 @dataclass
 class Settings:
@@ -260,15 +260,22 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         masks.append((body, outline))
     pad = math.ceil(settings.glow_radius * 4) + 2
     body_width = max((m.width for m, _ in masks))
-    body_height = sum((m.height for m, _ in masks)) + settings.line_spacing * (len(masks) - 1)
+    positions = []
+    cursor = 0
+    for fill, _ in masks:
+        positions.append(cursor)
+        cursor += fill.height + settings.line_spacing
+    top = min(positions)
+    bottom = max(y + fill.height for y, (fill, _) in zip(positions, masks))
+    body_height = bottom - top
     size = (body_width + 2 * pad, body_height + 2 * pad)
     fill_mask, edge_mask = (Image.new('L', size), Image.new('L', size))
-    y = pad
-    for fill, edge in masks:
+    for line_y, (fill, edge) in zip(positions, masks):
         x = pad + aligned(body_width, fill.width, settings.align)
-        fill_mask.paste(fill, (x, y))
-        edge_mask.paste(edge, (x, y))
-        y += fill.height + settings.line_spacing
+        y = pad + line_y - top
+        region = (x, y, x + fill.width, y + fill.height)
+        fill_mask.paste(ImageChops.lighter(fill_mask.crop(region), fill), (x, y))
+        edge_mask.paste(ImageChops.lighter(edge_mask.crop(region), edge), (x, y))
     result = Image.new('RGBA', size)
     layers = []
     if settings.glow_radius:
@@ -417,8 +424,8 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_size must be >= 1 and min_font_size between 1 and font_size')
     if s.font_scale_x <= 0:
         raise ValueError('font_scale_x must be positive')
-    if s.line_spacing < 0 or s.outline_width < 0 or s.glow_radius < 0:
-        raise ValueError('line_spacing, outline_width and glow_radius must be nonnegative')
+    if s.outline_width < 0 or s.glow_radius < 0:
+        raise ValueError('outline_width and glow_radius must be nonnegative')
     for key, allowed in (('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
