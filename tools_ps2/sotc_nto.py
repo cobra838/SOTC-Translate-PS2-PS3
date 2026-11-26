@@ -155,10 +155,8 @@ def decode_levels(data, document):
         else:
             if bpp == 4:
                 indices = np.empty(w * h, dtype=np.uint8)
-                if swizzle == 0:
-                    indices[0::2], indices[1::2] = raw >> 4, raw & 15
-                else:
-                    indices[0::2], indices[1::2] = raw & 15, raw >> 4
+                # Native PS2 4 bpp order.
+                indices[0::2], indices[1::2] = raw & 15, raw >> 4
             else:
                 indices = raw
             pixels = indices[addresses(w, h, bpp, swizzle)]
@@ -227,8 +225,6 @@ def encode_images(images, bpp, swizzle=0, alpha='raw'):
             linear[addresses(image.width, image.height, bpp, swizzle).ravel()] = values.ravel()
             if bpp == 8:
                 encoded = linear.tobytes()
-            elif swizzle == 0:
-                encoded = ((linear[0::2] << 4) | linear[1::2]).tobytes()
             else:
                 encoded = (linear[0::2] | (linear[1::2] << 4)).tobytes()
         pixels.extend(encoded)
