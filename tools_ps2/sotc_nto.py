@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from functools import lru_cache
 import json
+import math
 import re
 from pathlib import Path
 import struct
@@ -20,13 +21,81 @@ from PIL import Image, ImageColor
 
 FORMAT = 'sotc-nto-png'
 
+# Offsets relative to NTO2, verified against MANAGER.XFF texture routines.
+NTO_PARAMETERS = {
+    'animation': {
+        'time_offset': (0x20, 'f', 0.0),
+        'time_scale': (0x24, 'f', 1.0),
+        'u_scroll_speed': (0x28, 'i', 0),
+        'v_scroll_speed': (0x2C, 'i', 0),
+        'u_oscillation_amplitude': (0x30, 'i', 0),
+        'v_oscillation_amplitude': (0x34, 'i', 0),
+        'u_amplitude_variation': (0x38, 'i', 0),
+        'v_amplitude_variation': (0x3C, 'i', 0),
+        'u_amplitude_period': (0x40, 'f', 0.0),
+        'v_amplitude_period': (0x44, 'f', 0.0),
+        'u_oscillation_period': (0x48, 'f', 3.0),
+        'v_oscillation_period': (0x4C, 'f', 3.0),
+        'u_period_variation': (0x50, 'f', 0.0),
+        'v_period_variation': (0x54, 'f', 0.0),
+        'u_period_variation_period': (0x58, 'f', 0.0),
+        'v_period_variation_period': (0x5C, 'f', 0.0),
+        'palette_start': (0x60, 'I', 0),
+        'palette_end': (0x64, 'I', 0),
+        'palette_interval': (0x68, 'I', 0),
+        'palette_step': (0x6C, 'i', 0),
+        'palette_interpolation': (0x70, 'I', 1),
+    },
+    'sampling': {
+        'mag_filter': (0x74, 'I', 1),
+        'min_filter': (0x78, 'I', 4),
+        'texture_function': (0x7C, 'I', 0),
+        'alpha_test': (0x80, 'I', 5),
+        'alpha_reference': (0x84, 'I', 64),
+        'alpha_fail': (0x88, 'I', 1),
+        'z_test_always': (0x8C, 'I', 0),
+        'lod_bias': (0x90, 'i', -50),
+        'lod_scale': (0x94, 'I', 0),
+    },
+}
+
+
+def read_parameters(header):
+    result = {}
+    for group, fields in NTO_PARAMETERS.items():
+        values = {}
+        for name, (offset, fmt, default) in fields.items():
+            raw = header[offset:offset + 4]
+            value = struct.unpack('<' + fmt, raw)[0]
+            if fmt == 'f' and not math.isfinite(value):
+                continue  # Preserve non-finite bit patterns through nto_fields.
+            if raw != struct.pack('<' + fmt, default):
+                values[name] = value
+        if values:
+            result[group] = values
+    return result
+
+
+def write_parameters(header, settings):
+    for group, fields in NTO_PARAMETERS.items():
+        values = settings.get(group, {})
+        if not isinstance(values, dict):
+            raise ValueError(f'{group} settings must be an object')
+        for name, value in values.items():
+            if name not in fields:
+                raise ValueError(f'Unknown {group} setting: {name}')
+            offset, fmt, _ = fields[name]
+            if fmt == 'f' and not math.isfinite(value):
+                raise ValueError(f'{group}.{name} must be finite')
+            struct.pack_into('<' + fmt, header, offset, value)
+
 
 @lru_cache(maxsize=128)
 def addresses(width, height, bpp, swizzle):
     count = width * height
     if swizzle == 0 or bpp == 32:
         return np.arange(count, dtype=np.int64).reshape(height, width)
-    if swizzle not in (1, 3):
+    if swizzle != 1:
         raise ValueError(f'Unsupported swizzle mode: {swizzle}')
     y, x = np.indices((height, width), dtype=np.int64)
     swap = (((y + 2) >> 2) & 1) * 4
@@ -42,17 +111,6 @@ def addresses(width, height, bpp, swizzle):
         location += (((x & 127) & ~31) >> 1) * pitch + ((y & 127) & ~15) * 2
         location += row * pitch * 2 + ((x + swap) & 7) * 4 + ((x >> 3) & 3)
         result = location * 2 + ((y >> 1) & 1)
-        # Small mip levels omit address bits belonging to unused GS page axes.
-        # Compact those bits without changing the order of allocated texels.
-        active_bits = int(np.bitwise_or.reduce(result.ravel()))
-        if active_bits != count - 1:
-            compact = np.zeros_like(result)
-            destination = 0
-            for source in range(active_bits.bit_length()):
-                if active_bits & (1 << source):
-                    compact |= ((result >> source) & 1) << destination
-                    destination += 1
-            result = compact
     if int(result.max()) >= count or len(np.unique(result)) != count:
         raise ValueError(f'Unsupported swizzle dimensions: {width}x{height}/{bpp}')
     return result
@@ -87,7 +145,7 @@ def read_document(data):
         w, h = width >> i, height >> i
         if not w or not h or w * h * bpp % 8:
             raise ValueError('Invalid mipmap dimensions')
-        addresses(w, h, bpp, swizzle)
+        addresses(w, h, bpp, (swizzle >> i) & 1)
         size = w * h * bpp // 8
         document['levels'].append(dict(width=w, height=h, offset=offset, size=size))
         offset += size
@@ -147,7 +205,7 @@ def decode_levels(data, document):
         palette = np.frombuffer(data[start:start + document['palette_size']], dtype=np.uint8).reshape(-1, 4)
         palette = convert_alpha(palette, document['alpha'])
     images = []
-    for level in document['levels']:
+    for i, level in enumerate(document['levels']):
         w, h, offset, size = (level[k] for k in ('width', 'height', 'offset', 'size'))
         raw = np.frombuffer(data, dtype=np.uint8, count=size, offset=offset)
         if bpp == 32:
@@ -159,7 +217,7 @@ def decode_levels(data, document):
                 indices[0::2], indices[1::2] = raw & 15, raw >> 4
             else:
                 indices = raw
-            pixels = indices[addresses(w, h, bpp, swizzle)]
+            pixels = indices[addresses(w, h, bpp, (swizzle >> i) & 1)]
             image = Image.frombytes('P', (w, h), pixels.tobytes())
             image.putpalette(palette[:, :3].tobytes())
             image.info['transparency'] = palette[:, 3].tobytes()
@@ -196,6 +254,8 @@ def load_images(source):
 
 
 def encode_images(images, bpp, swizzle=0, alpha='raw'):
+    if not isinstance(swizzle, int) or not 0 <= swizzle <= 255:
+        raise ValueError('Swizzle must be an 8-bit mipmap mask')
     width, height = images[0].size
     if any(n < 1 or n > 32768 or n & (n - 1) for n in (width, height)):
         raise ValueError('NTO dimensions must be powers of two up to 32768')
@@ -222,7 +282,7 @@ def encode_images(images, bpp, swizzle=0, alpha='raw'):
             if int(values.max()) >= 1 << bpp or values.size * bpp % 8:
                 raise ValueError('PNG indices or dimensions do not fit bit depth')
             linear = np.empty(values.size, dtype=np.uint8)
-            linear[addresses(image.width, image.height, bpp, swizzle).ravel()] = values.ravel()
+            linear[addresses(image.width, image.height, bpp, (swizzle >> i) & 1).ravel()] = values.ravel()
             if bpp == 8:
                 encoded = linear.tobytes()
             else:
@@ -231,7 +291,7 @@ def encode_images(images, bpp, swizzle=0, alpha='raw'):
     return bytes(pixels), palette or b''
 
 
-def make_headers(name, width, height, bpp, count, swizzle, pixels, palette, runtime_base=0, section_address=0):
+def make_headers(name, width, height, bpp, count, swizzle, pixels, palette, runtime_base=0, section_address=0, parameters=None, symbol_size=None):
     stem = Path(name).stem.encode('ascii')
     filename = (Path(name).stem + '.nto').encode('ascii') + b'\0'
     base = (0x102 + len(stem) + 1 + 15) & ~15
@@ -239,10 +299,10 @@ def make_headers(name, width, height, bpp, count, swizzle, pixels, palette, runt
     body[:4] = b'NTO2'
     struct.pack_into('<6I', body, 4, 3, 0, 0, 32, 176, 176 + len(pixels))
     body[28:32] = bytes(({4: 0x14, 8: 0x13, 32: 0}[bpp], count << 4, ((height.bit_length() - 1) << 4) | (width.bit_length() - 1), swizzle))
-    struct.pack_into('<f', body, 36, 1.0)
-    struct.pack_into('<ff', body, 72, 3.0, 3.0)
-    struct.pack_into('<7I', body, 112, 1, 1, 4, 0, 5, 64, 1)
-    struct.pack_into('<i', body, 144, -50)
+    for fields in NTO_PARAMETERS.values():
+        for offset, fmt, default in fields.values():
+            struct.pack_into('<' + fmt, body, offset, default)
+    write_parameters(body, parameters or {})
     body.extend(pixels)
     body.extend(palette)
     footer = bytearray(filename)
@@ -270,7 +330,7 @@ def make_headers(name, width, height, bpp, count, swizzle, pixels, palette, runt
     struct.pack_into('<I', header, 168, 1)
     struct.pack_into('<I', header, 180, base)
     struct.pack_into('<4I', header, 212, 1, 0, 0, 0x00010003)
-    struct.pack_into('<4I', header, 228, 2, 0, section_size, 0x00010011)
+    struct.pack_into('<4I', header, 228, 2, 0, section_size if symbol_size is None else symbol_size, 0x00010011)
     header[244:253] = b'\0.rodata\0'
     header[258:258 + len(stem) + 1] = stem + b'\0'
     return header, body, footer
@@ -299,7 +359,7 @@ def build_texture(images, bpp, name, settings=None):
     alpha = settings.get('alpha', 'raw')
     pixels, palette = encode_images(images, bpp, swizzle, alpha)
     width, height = images[0].size
-    header, body, footer = make_headers(name, width, height, bpp, len(images), swizzle, pixels, palette, settings.get('runtime_base', 0), settings.get('section_address', 0))
+    header, body, footer = make_headers(name, width, height, bpp, len(images), swizzle, pixels, palette, settings.get('runtime_base', 0), settings.get('section_address', 0), settings, settings.get('symbol_size'))
     apply_words(header, settings.get('xff_fields', {}), 'XFF')
     nto_header = bytearray(body[:176])
     apply_words(nto_header, settings.get('nto_fields', {}), 'NTO')
@@ -321,7 +381,9 @@ def needs_json(document, images, name):
         return True
     if settings.get('alpha', 'raw') != 'raw' or settings.get('swizzle', 0) != 0:
         return True
-    if settings.get('runtime_base', 0) or settings.get('section_address', 0):
+    if settings.get('runtime_base', 0) or settings.get('section_address', 0) or 'symbol_size' in settings:
+        return True
+    if any(settings.get(group) for group in NTO_PARAMETERS):
         return True
     return any(settings.get(key) for key in ('xff_fields', 'nto_fields', 'footer_fields'))
 
@@ -336,13 +398,18 @@ def describe_texture(data, name, alpha='raw'):
     if not 0 <= runtime_base <= 0xFFFFFFFF:
         raise ValueError('Unsupported XFF runtime base')
     pixels, palette = encode_images(images, document['bpp'], document['swizzle'], alpha)
-    header, body, footer = make_headers(name, images[0].width, images[0].height, document['bpp'], len(images), document['swizzle'], pixels, palette, runtime_base, section_address)
+    parameters = read_parameters(data[base:base + 176])
+    symbol_size = struct.unpack_from('<I', data, 236)[0]
+    header, body, footer = make_headers(name, images[0].width, images[0].height, document['bpp'], len(images), document['swizzle'], pixels, palette, runtime_base, section_address, parameters, symbol_size)
     if len(header) != base or struct.unpack_from('<8I', data, 80) != (196, 196, 256, 120, 184, 196, 112, 244):
         raise ValueError('Unsupported XFF name/offset layout')
     settings = {}
     for key, value, default in [('swizzle', document['swizzle'], 0), ('alpha', alpha, 'raw'), ('runtime_base', runtime_base, 0), ('section_address', section_address, 0)]:
         if value != default:
             settings[key] = value
+    settings.update(parameters)
+    if symbol_size != struct.unpack_from('<I', header, 160)[0]:
+        settings['symbol_size'] = symbol_size
     regions = [('xff_fields', data[:base], header), ('nto_fields', data[base:base + 176], body[:176]), ('footer_fields', data[document['palette_offset'] + document['palette_size']:], footer)]
     for key, original, expected in regions:
         differences = nonstandard_words(original, expected)
