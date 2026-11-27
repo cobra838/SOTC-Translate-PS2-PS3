@@ -32,6 +32,7 @@ button_offset_y (0): Vertical button shift in pixels; positive moves down. Butto
 font_scale_x (100): Horizontal scale in percent.
 bold, italic (false): Request the face or synthesize the missing style. Synthetic bold uses size-dependent fractional contour expansion rendered with oversampling.
 antialias (smooth): Text edge coverage: sharp (Sharp), crisp (Crisp), smooth (Smooth), strong (Strong), none (no smoothing). PhotoCraft coverage curves; Pillow still rasterizes the glyphs. Inline button glyphs keep their original alpha.
+text_blur (0): Gaussian blur radius in canvas pixels for text only, before outline and glow. Inline buttons stay sharp. Placement and line spacing keep their unblurred bounds.
 embedded_color (false): Use a font's embedded colors. Its palette supplies RGB; color AA controls overall opacity. Works globally or per text block.
 color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
@@ -52,7 +53,7 @@ Blocks are drawn in TXT order: rectangles replace pixels; text and polylines alp
 Each block is clipped to its rect. No original textures or game tables are loaded.
 --export-txt OUTPUT writes scaled settings without rendering;
 --canvas-width/--canvas-height use the input canvas as reference.
---auto-scale "rect, points, repeat_step, font_size, min_font_size, margin_x, margin_y, letter_spacing, line_spacing, outline_width, glow_radius, glow_spread, stroke_width"
+--auto-scale "rect, points, repeat_step, font_size, min_font_size, margin_x, margin_y, letter_spacing, line_spacing, text_blur, outline_width, glow_radius, glow_spread, stroke_width"
 X/Y coordinates and spacing scale per axis. Fonts, effects and strokes use the smaller ratio. Integer values and rect edges are rounded.
 --overwrite permits replacing the output TXT, never the source.
 
@@ -81,6 +82,7 @@ class Settings:
     bold: bool = False
     italic: bool = False
     antialias: str = 'smooth'
+    text_blur: float = 0.0
     embedded_color: bool = False
     button_font: str = ''
     button_font_size: float = 0.0
@@ -103,7 +105,7 @@ class Settings:
     wrap: bool = False
     overflow: str = 'error'
     min_font_size: float = 1.0
-SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'button_font_size', 'button_offset_y', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'outline_width', 'glow_radius', 'glow_spread'}
+SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'button_font_size', 'button_offset_y', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'text_blur', 'outline_width', 'glow_radius', 'glow_spread'}
 
 def scale_parameters(source_size, target_size, parameters: str | None, extra_keys=()) -> tuple[set[str], float, float]:
     if target_size is None and parameters is None:
@@ -301,7 +303,7 @@ BUTTON_CODES.update({name: BUTTON_CODES['dpad' + name] for name in ('up', 'left'
 BUTTON_TOKEN = re.compile(r'\{([A-Za-z0-9_]+)\}')
 
 
-def mixed_glyph(text, font, settings, bold, italic, button_font):
+def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False):
     runs = []
     start = 0
     for match in BUTTON_TOKEN.finditer(text):
@@ -317,6 +319,7 @@ def mixed_glyph(text, font, settings, bold, italic, button_font):
     if not runs:
         runs.append((text, False))
     placed = []
+    run_buttons = []
     cursor = 0.0
     count = 0
     cap = font.getbbox('H', anchor='ls')
@@ -346,22 +349,35 @@ def mixed_glyph(text, font, settings, bold, italic, button_font):
             bounds = selected.getbbox(part, anchor='ls')
             dy = (cap[1] + cap[3] - bounds[1] - bounds[3]) / 2 + settings.button_offset_y * font.size / settings.font_size
         placed.append((image, round(cursor + offset[0]), round(dy + offset[1])))
+        run_buttons.append(is_button)
         cursor += selected.getlength(part) + run_settings.letter_spacing * max(0, len(part) - 1)
         count += len(part)
     if not placed:
-        return Image.new('RGBA', (1, max(1, math.ceil(font.size))))
+        empty = Image.new('RGBA', (1, max(1, math.ceil(font.size))))
+        return (empty, empty.copy(), empty.copy()) if separate else empty
     left = min(x for _, x, _ in placed)
     right = max(x + image.width for image, x, _ in placed)
     top = min(y for _, _, y in placed)
     bottom = max(y + image.height for image, _, y in placed)
     result = Image.new('RGBA', (max(1, right - left), max(1, bottom - top)))
-    for image, x, y in placed:
-        result.alpha_composite(image, (x - left, y - top))
+    text_image = Image.new('RGBA', result.size) if separate else None
+    button_image = Image.new('RGBA', result.size) if separate else None
+    for (image, x, y), is_button in zip(placed, run_buttons):
+        position = (x - left, y - top)
+        result.alpha_composite(image, position)
+        if separate:
+            (button_image if is_button else text_image).alpha_composite(image, position)
     box = result.getbbox()
     result = result.crop(box) if box else Image.new('RGBA', (1, max(1, math.ceil(font.size))))
+    if separate:
+        text_image = text_image.crop(box) if box else Image.new('RGBA', result.size)
+        button_image = button_image.crop(box) if box else Image.new('RGBA', result.size)
     if settings.font_scale_x != 100:
         result = result.resize((max(1, round(result.width * settings.font_scale_x / 100)), result.height), Image.Resampling.BOX)
-    return result
+        if separate:
+            text_image = text_image.resize(result.size, Image.Resampling.BOX)
+            button_image = button_image.resize(result.size, Image.Resampling.BOX)
+    return (result, text_image, button_image) if separate else result
 
 
 def line_glyph(text, font, settings, bold, italic, button_font):
@@ -399,8 +415,14 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     radius = settings.outline_width
     masks = []
     color_lines = []
+    split_lines = []
+    separate_buttons = settings.text_blur > 0 and button_font is not None
     for line in lines:
-        glyph = line_glyph(line, font, settings, bold, italic, button_font)
+        if separate_buttons:
+            glyph, text_image, button_image = mixed_glyph(line, font, settings, bold, italic, button_font, separate=True)
+            split_lines.append((text_image, button_image))
+        else:
+            glyph = line_glyph(line, font, settings, bold, italic, button_font)
         color_lines.append(glyph if colored_text else None)
         if colored_text:
             glyph = glyph.getchannel('A')
@@ -409,7 +431,7 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         outline = body.filter(ImageFilter.MaxFilter(2 * radius + 1)) if radius else body
         masks.append((body, outline))
     glow_pad = settings.glow_spread if settings.glow_radius else 0
-    pad = math.ceil(settings.glow_radius * 4) + glow_pad + 2
+    pad = math.ceil(settings.glow_radius * 4) + glow_pad + math.ceil(settings.text_blur * 4) + 2
     body_width = max((m.width for m, _ in masks))
     positions = []
     cursor = 0
@@ -422,7 +444,9 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     size = (body_width + 2 * pad, body_height + 2 * pad)
     fill_mask, edge_mask = (Image.new('L', size), Image.new('L', size))
     color_fill = Image.new('RGBA', size) if colored_text else None
-    for line_y, (fill, edge), color_line in zip(positions, masks, color_lines):
+    text_fill = Image.new('RGBA', size) if separate_buttons else None
+    button_fill = Image.new('RGBA', size) if separate_buttons else None
+    for i, (line_y, (fill, edge), color_line) in enumerate(zip(positions, masks, color_lines)):
         x = pad + aligned(body_width, fill.width, settings.align)
         y = pad + line_y - top
         region = (x, y, x + fill.width, y + fill.height)
@@ -430,6 +454,22 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         edge_mask.paste(ImageChops.lighter(edge_mask.crop(region), edge), (x, y))
         if color_line is not None:
             color_fill.alpha_composite(color_line, (x + radius, y + radius))
+        if separate_buttons:
+            text_image, button_image = split_lines[i]
+            text_fill.alpha_composite(text_image, (x + radius, y + radius))
+            button_fill.alpha_composite(button_image, (x + radius, y + radius))
+    if settings.text_blur:
+        blur = ImageFilter.GaussianBlur(settings.text_blur)
+        if color_fill is not None:
+            # Premultiplication prevents black fringes from transparent RGB pixels.
+            source = text_fill if separate_buttons else color_fill
+            color_fill = source.convert('RGBa').filter(blur).convert('RGBA')
+            if separate_buttons:
+                color_fill.alpha_composite(button_fill)
+            fill_mask = color_fill.getchannel('A')
+        else:
+            fill_mask = fill_mask.filter(blur)
+        edge_mask = fill_mask.filter(ImageFilter.MaxFilter(2 * radius + 1)) if radius else fill_mask
     result = Image.new('RGBA', size)
     layers = []
     if settings.glow_radius:
@@ -583,7 +623,7 @@ def value_for(key: str, value: str, settings: Settings):
     return kind(value)
 
 def validate_style(s: Settings) -> None:
-    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'glow_radius', 'glow_spread'):
+    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'text_blur', 'glow_radius', 'glow_spread'):
         if not math.isfinite(getattr(s, key)):
             raise ValueError(f'{key} must be finite')
     if not math.isfinite(s.button_font_size) or s.button_font_size < 0 or 0 < s.button_font_size < 1:
@@ -592,8 +632,8 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_size must be >= 1 and min_font_size between 1 and font_size')
     if s.font_scale_x <= 0:
         raise ValueError('font_scale_x must be positive')
-    if s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
-        raise ValueError('outline_width, glow_radius and glow_spread must be nonnegative')
+    if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
+        raise ValueError('text_blur, outline_width, glow_radius and glow_spread must be nonnegative')
     for key, allowed in (('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
