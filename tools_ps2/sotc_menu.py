@@ -41,8 +41,9 @@ margin_x, margin_y (0): Signed placement; with center, positive shifts right/dow
 line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
-glow_radius (2), glow_color (#000000C0): Gaussian halo radius/color; radius 0 disables glow.
-glow_spread (0): Additional halo-mask expansion in integer pixels before blur; does not change outline width.
+glow_mode (gaussian): gaussian blurs an expanded mask; distance uses radial linear falloff from glyph coverage.
+glow_radius (2), glow_color (#000000C0): Gaussian blur radius or distance falloff width, in pixels; radius 0 disables glow.
+glow_spread (0): Additional halo expansion in integer pixels: square before Gaussian blur, radial before distance falloff; does not change outline width.
 Glow does not affect alignment or fit; it is clipped to rect.
 wrap (false): Wrap at spaces within rect; explicit newlines are preserved.
 overflow (error): error or shrink; --force permits clipping to rect.
@@ -99,6 +100,7 @@ class Settings:
     letter_spacing: float = 0.0
     outline_width: int = 1
     outline_color: str = '#000000FF'
+    glow_mode: str = 'gaussian'
     glow_radius: float = 2.0
     glow_spread: int = 0
     glow_color: str = '#000000C0'
@@ -408,6 +410,28 @@ def aligned(space: int, size: int, alignment: str) -> int:
         return 0
     return (space - size) // 2 if alignment == 'center' else space - size
 
+
+def distance_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
+    """Radial max of glyph coverage with a linear falloff, preserving soft edges."""
+    result = Image.new('L', mask.size)
+    if not mask.getbbox():
+        return result
+    reach = radius + spread
+    limit_x = min(mask.width - 1, math.ceil(reach))
+    limit_y = min(mask.height - 1, math.ceil(reach))
+    tables = {}
+    for dy in range(-limit_y, limit_y + 1):
+        for dx in range(-limit_x, limit_x + 1):
+            weight = max(0.0, 1.0 - max(0.0, math.hypot(dx, dy) - spread) / radius)
+            if not weight:
+                continue
+            if weight not in tables:
+                tables[weight] = [round(a * weight) for a in range(256)]
+            shifted = Image.new('L', mask.size)
+            shifted.paste(mask, (dx, dy))
+            result = ImageChops.lighter(result, shifted.point(tables[weight]))
+    return result
+
 def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
     """Return the effect layer, placement box, and visible text/outline bounds."""
     lines = wrapped_lines(text, font, settings, bold, italic, width, button_font)
@@ -431,7 +455,8 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         outline = body.filter(ImageFilter.MaxFilter(2 * radius + 1)) if radius else body
         masks.append((body, outline))
     glow_pad = settings.glow_spread if settings.glow_radius else 0
-    pad = math.ceil(settings.glow_radius * 4) + glow_pad + math.ceil(settings.text_blur * 4) + 2
+    glow_reach = settings.glow_radius * (4 if settings.glow_mode == 'gaussian' else 1)
+    pad = math.ceil(glow_reach) + glow_pad + math.ceil(settings.text_blur * 4) + 2
     body_width = max((m.width for m, _ in masks))
     positions = []
     cursor = 0
@@ -474,9 +499,13 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     layers = []
     if settings.glow_radius:
         glow_mask = edge_mask
-        if settings.glow_spread:
-            glow_mask = glow_mask.filter(ImageFilter.MaxFilter(2 * settings.glow_spread + 1))
-        layers.append((glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius)), rgba(settings.glow_color), False))
+        if settings.glow_mode == 'distance':
+            glow_mask = distance_glow(glow_mask, settings.glow_radius, settings.glow_spread)
+        else:
+            if settings.glow_spread:
+                glow_mask = glow_mask.filter(ImageFilter.MaxFilter(2 * settings.glow_spread + 1))
+            glow_mask = glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius))
+        layers.append((glow_mask, rgba(settings.glow_color), False))
     if radius:
         layers.append((edge_mask, rgba(settings.outline_color), True))
     if not colored_text:
@@ -634,7 +663,7 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_scale_x must be positive')
     if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
         raise ValueError('text_blur, outline_width, glow_radius and glow_spread must be nonnegative')
-    for key, allowed in (('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
+    for key, allowed in (('glow_mode', ('gaussian', 'distance')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
     for key in ('color', 'outline_color', 'glow_color'):
