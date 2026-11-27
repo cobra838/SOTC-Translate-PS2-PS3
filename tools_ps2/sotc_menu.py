@@ -31,6 +31,7 @@ button_font_size (0): Button size in pixels; 0 follows font_size. Shrinking a bl
 button_offset_y (0): Vertical button shift in pixels; positive moves down. Buttons otherwise align to the text's capital-letter height.
 font_scale_x (100): Horizontal scale in percent.
 bold, italic (false): Request the face or synthesize the missing style. Synthetic bold uses size-dependent fractional contour expansion rendered with oversampling.
+antialias (smooth): Text edge coverage: sharp (Sharp), crisp (Crisp), smooth (Smooth), strong (Strong), none (no smoothing). PhotoCraft coverage curves; Pillow still rasterizes the glyphs. Inline button glyphs keep their original alpha.
 embedded_color (false): Use a font's embedded colors. Its palette supplies RGB; color AA controls overall opacity. Works globally or per text block.
 color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
@@ -79,6 +80,7 @@ class Settings:
     font_scale_x: float = 100.0
     bold: bool = False
     italic: bool = False
+    antialias: str = 'smooth'
     embedded_color: bool = False
     button_font: str = ''
     button_font_size: float = 0.0
@@ -246,7 +248,7 @@ def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offs
     return (image, offset) if return_offset else image
 
 
-def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
+def _glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
     if not text:
         return Image.new('RGBA' if settings.embedded_color else 'L', (1, max(1, math.ceil(font.size))))
     if synthetic_bold:
@@ -265,9 +267,32 @@ def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synt
         scaled_width = max(1, round(image.width * settings.font_scale_x / 100))
         large_font = font.font_variant(size=font.size * 4)
         large_settings = replace(settings, font_scale_x=100, letter_spacing=settings.letter_spacing * 4)
-        large_mask = glyph_mask(text, large_font, large_settings, synthetic_bold, synthetic_italic)
+        large_mask = _glyph_mask(text, large_font, large_settings, synthetic_bold, synthetic_italic)
         image = large_mask.resize((scaled_width, image.height), Image.Resampling.BOX)
     return image
+
+
+def antialias_glyph(image: Image.Image, mode: str) -> Image.Image:
+    # PhotoCraft crates/text/src/render.rs::shape_antialias_coverage,
+    # revision 625dc57e815ec121a929217df0834c73fd55eef6.
+    # Apply once at output resolution, before text opacity, outline and glow.
+    if mode == 'smooth':
+        return image
+    if mode == 'none':
+        table = [255 if a >= 128 else 0 for a in range(256)]
+    else:
+        exponent = {'sharp': 2.2, 'crisp': 1.35, 'strong': 0.55}[mode]
+        table = [round(255 * (a / 255) ** exponent) for a in range(256)]
+    if image.mode == 'RGBA':
+        image = image.copy()
+        image.putalpha(image.getchannel('A').point(table))
+        return image
+    return image.point(table)
+
+
+def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
+    image = _glyph_mask(text, font, settings, synthetic_bold, synthetic_italic)
+    return antialias_glyph(image, settings.antialias)
 
 
 BUTTON_NAMES = ('L1', 'L2', 'R1', 'R2', 'Triangle', 'Circle', 'Cross', 'Square', 'Analog', 'Start', 'Select', 'Dpad', 'DpadUp', 'DpadLeft', 'DpadDown', 'DpadRight', 'L3', 'R3')
@@ -310,6 +335,8 @@ def mixed_glyph(text, font, settings, bold, italic, button_font):
         if scale != 1:
             image = image.resize((max(1, round(image.width / scale)), max(1, round(image.height / scale))), Image.Resampling.BOX)
             offset = (offset[0] / scale, offset[1] / scale)
+        if not is_button:
+            image = antialias_glyph(image, settings.antialias)
         if image.mode != 'RGBA':
             colored = Image.new('RGBA', image.size, (*rgba(settings.color)[:3], 255))
             colored.putalpha(image)
@@ -567,7 +594,7 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_scale_x must be positive')
     if s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
         raise ValueError('outline_width, glow_radius and glow_spread must be nonnegative')
-    for key, allowed in (('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
+    for key, allowed in (('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
     for key in ('color', 'outline_color', 'glow_color'):
