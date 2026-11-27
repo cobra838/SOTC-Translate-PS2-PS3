@@ -26,6 +26,9 @@ Before text =, blank lines and whole-line # or ; comments are ignored.
 Style settings may be global or per block; a block overrides only its own keys:
 font (Arial): System name or font file path relative to the TXT.
 font_size (15): Pixel size, including fractions such as 13.5.
+button_font (empty): Font file or system name for inline {R1}, {Triangle}, {L3}, etc.; button glyphs use their embedded colors.
+button_font_size (0): Button size in pixels; 0 follows font_size. Shrinking a block also shrinks buttons proportionally.
+button_offset_y (0): Vertical button shift in pixels; positive moves down. Buttons otherwise align to the text's capital-letter height.
 font_scale_x (100): Horizontal scale in percent.
 bold, italic (false): Request the face or synthesize the missing style. Synthetic bold uses size-dependent fractional contour expansion rendered with oversampling.
 embedded_color (false): Use a font's embedded colors. Its palette supplies RGB; color AA controls overall opacity. Works globally or per text block.
@@ -77,6 +80,9 @@ class Settings:
     bold: bool = False
     italic: bool = False
     embedded_color: bool = False
+    button_font: str = ''
+    button_font_size: float = 0.0
+    button_offset_y: int = 0
     alpha: int = 128
     color_mode: str = 'indexed'
     background: str = '#00000000'
@@ -95,7 +101,7 @@ class Settings:
     wrap: bool = False
     overflow: str = 'error'
     min_font_size: float = 1.0
-SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'outline_width', 'glow_radius', 'glow_spread'}
+SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'button_font_size', 'button_offset_y', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'outline_width', 'glow_radius', 'glow_spread'}
 
 def scale_parameters(source_size, target_size, parameters: str | None, extra_keys=()) -> tuple[set[str], float, float]:
     if target_size is None and parameters is None:
@@ -113,7 +119,7 @@ def scale_parameters(source_size, target_size, parameters: str | None, extra_key
 def scale_style(settings: Settings, names: set[str], sx: float, sy: float) -> Settings:
     values = {}
     for key in names & SCALE_STYLE_KEYS:
-        factor = sx if key in ('margin_x', 'letter_spacing') else sy if key in ('margin_y', 'line_spacing') else min(sx, sy)
+        factor = sx if key in ('margin_x', 'letter_spacing') else sy if key in ('margin_y', 'line_spacing', 'button_offset_y') else min(sx, sy)
         original = getattr(settings, key)
         value = original * factor
         if not math.isfinite(value):
@@ -207,7 +213,7 @@ def faux_bold_radius(size: float) -> float:
     return max(size / 72.0, min(size / 40.0, 0.45))
 
 
-def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic):
+def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offset=False):
     pieces = list(letter_positions(text, font, settings.letter_spacing)) if settings.letter_spacing else [(text, 0)]
     if settings.embedded_color:
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
@@ -221,14 +227,23 @@ def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic):
     draw = ImageDraw.Draw(image)
     for part, x in pieces:
         fill = (*rgba(settings.color)[:3], 255) if settings.embedded_color else 255
-        draw.text((2 - left + x, 2 - top), part, font=font, anchor='ls', fill=fill, stroke_width=stroke, stroke_fill=fill, embedded_color=settings.embedded_color)
+        draw.text((2 - left + x, 2 - top), part, font=font, anchor='ls', fill=fill, stroke_width=0 if settings.embedded_color else stroke, stroke_fill=fill, embedded_color=settings.embedded_color)
+    if settings.embedded_color and stroke:
+        # Keep the font palette when synthesizing bold; Pillow's text stroke
+        # otherwise paints the entire color glyph with the stroke color.
+        expanded = Image.merge('RGBA', tuple(channel.filter(ImageFilter.MaxFilter(2 * stroke + 1)) for channel in image.split()))
+        keep = image.getchannel('A').point([0] + [255] * 255)
+        body = Image.composite(image, expanded, keep)
+        body.putalpha(expanded.getchannel('A'))
+        image = body
     if synthetic_italic:
         shear = 0.22
         extra = math.ceil(image.height * shear)
         image = image.transform((image.width + extra, image.height), Image.Transform.AFFINE, (1, shear, -shear * (image.height - 1), 0, 1, 0), resample=Image.Resampling.BICUBIC)
     box = image.getbbox()
+    offset = (left - 2 + box[0], top - 2 + box[1]) if box else (0, 0)
     image = image.crop(box) if box else Image.new(image.mode, (1, max(1, math.ceil(font.size))))
-    return image
+    return (image, offset) if return_offset else image
 
 
 def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
@@ -254,7 +269,80 @@ def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synt
         image = large_mask.resize((scaled_width, image.height), Image.Resampling.BOX)
     return image
 
-def wrapped_lines(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int) -> list[str]:
+
+BUTTON_NAMES = ('L1', 'L2', 'R1', 'R2', 'Triangle', 'Circle', 'Cross', 'Square', 'Analog', 'Start', 'Select', 'Dpad', 'DpadUp', 'DpadLeft', 'DpadDown', 'DpadRight', 'L3', 'R3')
+BUTTON_CODES = {name.casefold(): chr(0xE000 + i) for i, name in enumerate(BUTTON_NAMES)}
+BUTTON_CODES.update({name: BUTTON_CODES['dpad' + name] for name in ('up', 'left', 'down', 'right')})
+BUTTON_TOKEN = re.compile(r'\{([A-Za-z0-9_]+)\}')
+
+
+def mixed_glyph(text, font, settings, bold, italic, button_font):
+    runs = []
+    start = 0
+    for match in BUTTON_TOKEN.finditer(text):
+        if match.start() > start:
+            runs.append((text[start:match.start()], False))
+        name = match[1].replace('_', '').casefold()
+        if name not in BUTTON_CODES:
+            raise ValueError(f'Unknown button: {match[0]}')
+        runs.append((BUTTON_CODES[name], True))
+        start = match.end()
+    if start < len(text):
+        runs.append((text[start:], False))
+    if not runs:
+        runs.append((text, False))
+    placed = []
+    cursor = 0.0
+    count = 0
+    cap = font.getbbox('H', anchor='ls')
+    for part, is_button in runs:
+        if not part:
+            continue
+        if count:
+            cursor += settings.letter_spacing
+        selected = button_font if is_button else font
+        run_settings = replace(settings, font_scale_x=100, letter_spacing=0 if is_button else settings.letter_spacing, embedded_color=True if is_button else settings.embedded_color)
+        scale = max(1, min(16, math.ceil(256 / font.size))) if bold and not is_button else 1
+        large = selected.font_variant(size=selected.size * scale)
+        large_settings = replace(run_settings, letter_spacing=run_settings.letter_spacing * scale)
+        stroke = round(faux_bold_radius(font.size) * scale) if bold and not is_button else 0
+        image, offset = _draw_glyph_mask(part, large, large_settings, stroke, italic and not is_button, return_offset=True)
+        if scale != 1:
+            image = image.resize((max(1, round(image.width / scale)), max(1, round(image.height / scale))), Image.Resampling.BOX)
+            offset = (offset[0] / scale, offset[1] / scale)
+        if image.mode != 'RGBA':
+            colored = Image.new('RGBA', image.size, (*rgba(settings.color)[:3], 255))
+            colored.putalpha(image)
+            image = colored
+        dy = 0
+        if is_button:
+            bounds = selected.getbbox(part, anchor='ls')
+            dy = (cap[1] + cap[3] - bounds[1] - bounds[3]) / 2 + settings.button_offset_y * font.size / settings.font_size
+        placed.append((image, round(cursor + offset[0]), round(dy + offset[1])))
+        cursor += selected.getlength(part) + run_settings.letter_spacing * max(0, len(part) - 1)
+        count += len(part)
+    if not placed:
+        return Image.new('RGBA', (1, max(1, math.ceil(font.size))))
+    left = min(x for _, x, _ in placed)
+    right = max(x + image.width for image, x, _ in placed)
+    top = min(y for _, _, y in placed)
+    bottom = max(y + image.height for image, _, y in placed)
+    result = Image.new('RGBA', (max(1, right - left), max(1, bottom - top)))
+    for image, x, y in placed:
+        result.alpha_composite(image, (x - left, y - top))
+    box = result.getbbox()
+    result = result.crop(box) if box else Image.new('RGBA', (1, max(1, math.ceil(font.size))))
+    if settings.font_scale_x != 100:
+        result = result.resize((max(1, round(result.width * settings.font_scale_x / 100)), result.height), Image.Resampling.BOX)
+    return result
+
+
+def line_glyph(text, font, settings, bold, italic, button_font):
+    if button_font is not None:
+        return mixed_glyph(text, font, settings, bold, italic, button_font)
+    return glyph_mask(text, font, settings, bold, italic)
+
+def wrapped_lines(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None) -> list[str]:
     lines = []
     for line in text.split('\n'):
         if not settings.wrap or not line.strip():
@@ -263,7 +351,7 @@ def wrapped_lines(text: str, font: ImageFont.FreeTypeFont, settings: Settings, b
         current = ''
         for word in line.split():
             candidate = f'{current} {word}' if current else word
-            mask = glyph_mask(candidate, font, settings, bold, italic)
+            mask = line_glyph(candidate, font, settings, bold, italic, button_font)
             if current and mask.width + 2 * settings.outline_width > width:
                 lines.append(current)
                 current = word
@@ -277,16 +365,17 @@ def aligned(space: int, size: int, alignment: str) -> int:
         return 0
     return (space - size) // 2 if alignment == 'center' else space - size
 
-def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
+def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
     """Return the effect layer, placement box, and visible text/outline bounds."""
-    lines = wrapped_lines(text, font, settings, bold, italic, width)
+    lines = wrapped_lines(text, font, settings, bold, italic, width, button_font)
+    colored_text = settings.embedded_color or button_font is not None
     radius = settings.outline_width
     masks = []
     color_lines = []
     for line in lines:
-        glyph = glyph_mask(line, font, settings, bold, italic)
-        color_lines.append(glyph if settings.embedded_color else None)
-        if settings.embedded_color:
+        glyph = line_glyph(line, font, settings, bold, italic, button_font)
+        color_lines.append(glyph if colored_text else None)
+        if colored_text:
             glyph = glyph.getchannel('A')
         body = Image.new('L', (glyph.width + 2 * radius, glyph.height + 2 * radius))
         body.paste(glyph, (radius, radius))
@@ -305,7 +394,7 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     body_height = bottom - top
     size = (body_width + 2 * pad, body_height + 2 * pad)
     fill_mask, edge_mask = (Image.new('L', size), Image.new('L', size))
-    color_fill = Image.new('RGBA', size) if settings.embedded_color else None
+    color_fill = Image.new('RGBA', size) if colored_text else None
     for line_y, (fill, edge), color_line in zip(positions, masks, color_lines):
         x = pad + aligned(body_width, fill.width, settings.align)
         y = pad + line_y - top
@@ -323,7 +412,7 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         layers.append((glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius)), rgba(settings.glow_color), False))
     if radius:
         layers.append((edge_mask, rgba(settings.outline_color), True))
-    if not settings.embedded_color:
+    if not colored_text:
         layers.append((fill_mask, rgba(settings.color), True))
     ink_boxes = []
     for mask, color, is_text in layers:
@@ -470,6 +559,8 @@ def validate_style(s: Settings) -> None:
     for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'glow_radius', 'glow_spread'):
         if not math.isfinite(getattr(s, key)):
             raise ValueError(f'{key} must be finite')
+    if not math.isfinite(s.button_font_size) or s.button_font_size < 0 or 0 < s.button_font_size < 1:
+        raise ValueError('button_font_size must be 0 or at least 1')
     if s.font_size < 1 or not 1 <= s.min_font_size <= s.font_size:
         raise ValueError('font_size must be >= 1 and min_font_size between 1 and font_size')
     if s.font_scale_x <= 0:
@@ -647,7 +738,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step']))
     return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'])
 
-def render_block(block: Block, font_spec, force: bool) -> tuple[Image.Image, float]:
+def render_block(block: Block, font_spec, force: bool, button_font_spec=None) -> tuple[Image.Image, float]:
     s = block.settings
     _, _, w, h = block.rect
     tile = Image.new('RGBA', (w, h))
@@ -670,7 +761,12 @@ def render_block(block: Block, font_spec, force: bool) -> tuple[Image.Image, flo
         for step in range(math.ceil(s.font_size - lower) + 1):
             size = max(lower, s.font_size - step)
             font = ImageFont.truetype(str(path), size, index=index)
-            layer, box, ink = text_layer(block.text, font, s, bold, italic, width)
+            button_font = None
+            if button_font_spec is not None:
+                button_path, button_index, _, _ = button_font_spec
+                button_size = s.button_font_size * size / s.font_size if s.button_font_size else size
+                button_font = ImageFont.truetype(str(button_path), button_size, index=button_index)
+            layer, box, ink = text_layer(block.text, font, s, bold, italic, width, button_font)
             x = s.margin_x + aligned(width, box[2] - box[0], s.align) - box[0]
             y = s.margin_y + aligned(height, box[3] - box[1], s.vertical_align) - box[1]
             outside = {} if ink is None else {'left': max(0, -(x + ink[0])), 'top': max(0, -(y + ink[1])), 'right': max(0, x + ink[2] - w), 'bottom': max(0, y + ink[3] - h)}
@@ -781,7 +877,16 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
             if not block.shape and key not in fonts:
                 fonts[key] = resolve_font(s, base)
                 print(f'Font: {fonts[key][0]} (face {fonts[key][1]})')
-            tile, size = render_block(block, fonts.get(key), force)
+            button_spec = None
+            tokens = list(BUTTON_TOKEN.finditer(block.text)) if not block.shape else []
+            if tokens and s.button_font:
+                button_key = (s.button_font, False, False)
+                if button_key not in fonts:
+                    fonts[button_key] = resolve_font(replace(s, font=s.button_font, bold=False, italic=False), base)
+                button_spec = fonts[button_key]
+            elif any(match[1].replace('_', '').casefold() in BUTTON_CODES for match in tokens):
+                raise ValueError('button_font is required for inline button tokens')
+            tile, size = render_block(block, fonts.get(key), force, button_spec)
         except (OSError, ValueError) as exc:
             raise ValueError(f'[{block.name}]: {exc}') from exc
         if block.shape:
