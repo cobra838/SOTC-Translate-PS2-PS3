@@ -191,11 +191,53 @@ def convert_alpha(values, mode, inverse=False):
             raise ValueError('PNG alpha must be even or 255 for exact PS2 conversion')
         values[..., 3] = np.where(alpha == 255, 128, alpha // 2)
     else:
-        if np.any(alpha > 128):
-            raise ValueError('Alpha above 128 requires --alpha raw')
-        values[..., 3] = np.where(alpha == 128, 255, alpha * 2)
+        values[..., 3] = np.minimum(alpha * 2, 255)
     return values
 
+
+
+def alpha_runs(values):
+    alpha = values[..., 3].ravel()
+    if not len(alpha):
+        return []
+    edges = np.concatenate(([0], np.flatnonzero(alpha[1:] != alpha[:-1]) + 1, [len(alpha)]))
+    return [[int(start), int(end - start), int(alpha[start])] for start, end in zip(edges[:-1], edges[1:]) if alpha[start] > 128]
+
+
+def read_alpha_overflow(data, document):
+    result = {}
+    if document['bpp'] == 32:
+        levels = {}
+        for i, level in enumerate(document['levels']):
+            values = np.frombuffer(data, dtype=np.uint8, count=level['size'], offset=level['offset']).reshape(-1, 4)
+            runs = alpha_runs(values)
+            if runs:
+                levels[str(i)] = runs
+        if levels:
+            result['levels'] = levels
+    else:
+        values = np.frombuffer(data, dtype=np.uint8, count=document['palette_size'], offset=document['palette_offset']).reshape(-1, 4)
+        runs = alpha_runs(values)
+        if runs:
+            result['palette'] = runs
+    return result
+
+
+def restore_alpha_overflow(values, runs):
+    alpha = values.reshape(-1, 4)[:, 3]
+    previous_end = 0
+    for start, length, value in runs:
+        if any(type(v) is not int for v in (start, length, value)):
+            raise ValueError('Alpha overflow runs must contain integers')
+        end = start + length
+        if start < previous_end or length <= 0 or end > len(alpha) or not 128 < value <= 255:
+            raise ValueError('Invalid alpha overflow run')
+        part = alpha[start:end]
+        # Preserve an original overflow only while PNG alpha is still 255.
+        # Transparent/translucent edits remain edits.
+        part[part == 128] = value
+        previous_end = end
+    return values
 
 def decode_levels(data, document):
     bpp, swizzle = document['bpp'], document['swizzle']
@@ -253,7 +295,10 @@ def load_images(source):
     return images, bpp
 
 
-def encode_images(images, bpp, swizzle=0, alpha='raw'):
+def encode_images(images, bpp, swizzle=0, alpha='raw', alpha_overflow=None):
+    alpha_overflow = alpha_overflow or {}
+    if alpha_overflow and alpha != 'png':
+        raise ValueError('Alpha overflow settings require alpha = png')
     if not isinstance(swizzle, int) or not 0 <= swizzle <= 255:
         raise ValueError('Swizzle must be an 8-bit mipmap mask')
     width, height = images[0].size
@@ -269,12 +314,16 @@ def encode_images(images, bpp, swizzle=0, alpha='raw'):
         if bpp == 32:
             if image.mode not in ('RGB', 'RGBA'):
                 raise ValueError('RGB/RGBA PNG required for all levels')
-            encoded = convert_alpha(np.array(image.convert('RGBA')), alpha, inverse=True).tobytes()
+            rgba = convert_alpha(np.array(image.convert('RGBA')), alpha, inverse=True)
+            restore_alpha_overflow(rgba, alpha_overflow.get('levels', {}).get(str(i), []))
+            encoded = rgba.tobytes()
         else:
             if image.mode != 'P':
                 raise ValueError('Indexed PNG required for all levels')
             current = palette_bytes(image, 1 << bpp)
-            current = convert_alpha(np.frombuffer(current, dtype=np.uint8).reshape(-1, 4), alpha, inverse=True).tobytes()
+            rgba = convert_alpha(np.frombuffer(current, dtype=np.uint8).reshape(-1, 4), alpha, inverse=True)
+            restore_alpha_overflow(rgba, alpha_overflow.get('palette', []))
+            current = rgba.tobytes()
             if palette is not None and palette != current:
                 raise ValueError('Every mipmap must use the same palette')
             palette = current
@@ -357,7 +406,7 @@ def build_texture(images, bpp, name, settings=None):
     settings = settings or {}
     swizzle = settings.get('swizzle', 0)
     alpha = settings.get('alpha', 'raw')
-    pixels, palette = encode_images(images, bpp, swizzle, alpha)
+    pixels, palette = encode_images(images, bpp, swizzle, alpha, settings.get('alpha_overflow'))
     width, height = images[0].size
     header, body, footer = make_headers(name, width, height, bpp, len(images), swizzle, pixels, palette, settings.get('runtime_base', 0), settings.get('section_address', 0), settings, settings.get('symbol_size'))
     apply_words(header, settings.get('xff_fields', {}), 'XFF')
@@ -391,13 +440,14 @@ def needs_json(document, images, name):
 def describe_texture(data, name, alpha='raw'):
     document = read_document(data)
     document['alpha'] = alpha
+    overflow = read_alpha_overflow(data, document) if alpha == 'png' else {}
     images = decode_levels(data, document)
     base = struct.unpack_from('<I', data, 180)[0]
     runtime_base = struct.unpack_from('<I', data, 32)[0] - 196
     section_address = struct.unpack_from('<I', data, 152)[0]
     if not 0 <= runtime_base <= 0xFFFFFFFF:
         raise ValueError('Unsupported XFF runtime base')
-    pixels, palette = encode_images(images, document['bpp'], document['swizzle'], alpha)
+    pixels, palette = encode_images(images, document['bpp'], document['swizzle'], alpha, overflow)
     parameters = read_parameters(data[base:base + 176])
     symbol_size = struct.unpack_from('<I', data, 236)[0]
     header, body, footer = make_headers(name, images[0].width, images[0].height, document['bpp'], len(images), document['swizzle'], pixels, palette, runtime_base, section_address, parameters, symbol_size)
@@ -407,6 +457,8 @@ def describe_texture(data, name, alpha='raw'):
     for key, value, default in [('swizzle', document['swizzle'], 0), ('alpha', alpha, 'raw'), ('runtime_base', runtime_base, 0), ('section_address', section_address, 0)]:
         if value != default:
             settings[key] = value
+    if overflow:
+        settings['alpha_overflow'] = overflow
     settings.update(parameters)
     if symbol_size != struct.unpack_from('<I', header, 160)[0]:
         settings['symbol_size'] = symbol_size
