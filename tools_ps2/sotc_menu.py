@@ -28,6 +28,7 @@ font (Arial): System name or font file path relative to the TXT.
 font_size (15): Pixel size, including fractions such as 13.5.
 font_scale_x (100): Horizontal scale in percent.
 bold, italic (false): Request the face or synthesize the missing style. Synthetic bold uses size-dependent fractional contour expansion rendered with oversampling.
+embedded_color (false): Use a font's embedded colors. Its palette supplies RGB; color AA controls overall opacity. Works globally or per text block.
 color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
 vertical_align (center): top/center/bottom within rect.
@@ -75,6 +76,7 @@ class Settings:
     font_scale_x: float = 100.0
     bold: bool = False
     italic: bool = False
+    embedded_color: bool = False
     alpha: int = 128
     color_mode: str = 'indexed'
     background: str = '#00000000'
@@ -207,26 +209,31 @@ def faux_bold_radius(size: float) -> float:
 
 def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic):
     pieces = list(letter_positions(text, font, settings.letter_spacing)) if settings.letter_spacing else [(text, 0)]
-    bounds = [tuple(font.getbbox(part, anchor='ls', stroke_width=stroke)) for part, _ in pieces]
+    if settings.embedded_color:
+        measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+        bounds = [measure.textbbox((0, 0), part, font=font, anchor='ls', stroke_width=stroke, embedded_color=True) for part, _ in pieces]
+    else:
+        bounds = [tuple(font.getbbox(part, anchor='ls', stroke_width=stroke)) for part, _ in pieces]
     left = math.floor(min((box[0] + x for box, (_, x) in zip(bounds, pieces))))
     right = math.ceil(max((box[2] + x for box, (_, x) in zip(bounds, pieces))))
     top, bottom = (min((b[1] for b in bounds)), max((b[3] for b in bounds)))
-    image = Image.new('L', (max(1, right - left + 4), max(1, bottom - top + 4)))
+    image = Image.new('RGBA' if settings.embedded_color else 'L', (max(1, right - left + 4), max(1, bottom - top + 4)))
     draw = ImageDraw.Draw(image)
     for part, x in pieces:
-        draw.text((2 - left + x, 2 - top), part, font=font, anchor='ls', fill=255, stroke_width=stroke, stroke_fill=255)
+        fill = (*rgba(settings.color)[:3], 255) if settings.embedded_color else 255
+        draw.text((2 - left + x, 2 - top), part, font=font, anchor='ls', fill=fill, stroke_width=stroke, stroke_fill=fill, embedded_color=settings.embedded_color)
     if synthetic_italic:
         shear = 0.22
         extra = math.ceil(image.height * shear)
         image = image.transform((image.width + extra, image.height), Image.Transform.AFFINE, (1, shear, -shear * (image.height - 1), 0, 1, 0), resample=Image.Resampling.BICUBIC)
     box = image.getbbox()
-    image = image.crop(box) if box else Image.new('L', (1, max(1, math.ceil(font.size))))
+    image = image.crop(box) if box else Image.new(image.mode, (1, max(1, math.ceil(font.size))))
     return image
 
 
 def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
     if not text:
-        return Image.new('L', (1, max(1, math.ceil(font.size))))
+        return Image.new('RGBA' if settings.embedded_color else 'L', (1, max(1, math.ceil(font.size))))
     if synthetic_bold:
         # Render the fractional contour expansion before reducing to canvas pixels.
         # Cap the oversampling factor for large text to avoid multiplying its memory use.
@@ -275,8 +282,12 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     lines = wrapped_lines(text, font, settings, bold, italic, width)
     radius = settings.outline_width
     masks = []
+    color_lines = []
     for line in lines:
         glyph = glyph_mask(line, font, settings, bold, italic)
+        color_lines.append(glyph if settings.embedded_color else None)
+        if settings.embedded_color:
+            glyph = glyph.getchannel('A')
         body = Image.new('L', (glyph.width + 2 * radius, glyph.height + 2 * radius))
         body.paste(glyph, (radius, radius))
         outline = body.filter(ImageFilter.MaxFilter(2 * radius + 1)) if radius else body
@@ -294,12 +305,15 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     body_height = bottom - top
     size = (body_width + 2 * pad, body_height + 2 * pad)
     fill_mask, edge_mask = (Image.new('L', size), Image.new('L', size))
-    for line_y, (fill, edge) in zip(positions, masks):
+    color_fill = Image.new('RGBA', size) if settings.embedded_color else None
+    for line_y, (fill, edge), color_line in zip(positions, masks, color_lines):
         x = pad + aligned(body_width, fill.width, settings.align)
         y = pad + line_y - top
         region = (x, y, x + fill.width, y + fill.height)
         fill_mask.paste(ImageChops.lighter(fill_mask.crop(region), fill), (x, y))
         edge_mask.paste(ImageChops.lighter(edge_mask.crop(region), edge), (x, y))
+        if color_line is not None:
+            color_fill.alpha_composite(color_line, (x + radius, y + radius))
     result = Image.new('RGBA', size)
     layers = []
     if settings.glow_radius:
@@ -309,7 +323,8 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
         layers.append((glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius)), rgba(settings.glow_color), False))
     if radius:
         layers.append((edge_mask, rgba(settings.outline_color), True))
-    layers.append((fill_mask, rgba(settings.color), True))
+    if not settings.embedded_color:
+        layers.append((fill_mask, rgba(settings.color), True))
     ink_boxes = []
     for mask, color, is_text in layers:
         layer = Image.new('RGBA', size, color)
@@ -320,6 +335,14 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
             if box:
                 ink_boxes.append(box)
         result = Image.alpha_composite(result, layer)
+    if color_fill is not None:
+        opacity = rgba(settings.color)[3]
+        alpha = color_fill.getchannel('A').point([round(a * opacity / 255) for a in range(256)])
+        color_fill.putalpha(alpha)
+        box = alpha.getbbox()
+        if box:
+            ink_boxes.append(box)
+        result = Image.alpha_composite(result, color_fill)
     ink_box = (min((b[0] for b in ink_boxes)), min((b[1] for b in ink_boxes)), max((b[2] for b in ink_boxes)), max((b[3] for b in ink_boxes))) if ink_boxes else None
     return (result, (pad, pad, pad + body_width, pad + body_height), ink_box)
 

@@ -1,0 +1,32 @@
+﻿SOTC Buttons Color
+
+Клавиши:
+1 = L1; 2 = L2; 3 = R1; 4 = R2; 5 = L3; 6 = R3
+T = △; O = ○; X = ×; Q = □
+A = Analog; P = START; S = SELECT; D = D-pad
+U = ↑; L = ←; V = ↓; R = →
+
+1 2 3 4 T O X Q A P S D U L V R 5 6
+
+В L3 и R3 кружок и надпись составляют один глиф.
+Цветной TTF: COLR/CPAL. Программа должна поддерживать цветные шрифты.
+
+Unicode:
+U+E000  = L1 (1)
+U+E001  = L2 (2)
+U+E002  = R1 (3)
+U+E003  = R2 (4)
+U+E004  = Triangle (T)
+U+E005  = Circle (O)
+U+E006  = Cross (X)
+U+E007  = Square (Q)
+U+E008  = Analog (A)
+U+E009  = Start (P)
+U+E00A  = Select (S)
+U+E00B  = Dpad (D)
+U+E00C  = DpadUp (U)
+U+E00D  = DpadLeft (L)
+U+E00E  = DpadDown (V)
+U+E00F  = DpadRight (R)
+U+E010  = L3 (5)
+U+E011  = R3 (6)
