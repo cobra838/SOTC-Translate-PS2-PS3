@@ -44,6 +44,8 @@ outline_width (1), outline_color (#000000FF): Outline radius/color.
 glow_mode (gaussian): gaussian blurs an expanded mask; distance uses radial linear falloff from glyph coverage.
 glow_radius (2), glow_color (#000000C0): Gaussian blur radius or distance falloff width, in pixels; radius 0 disables glow.
 glow_spread (0): Additional halo expansion in integer pixels: square before Gaussian blur, radial before distance falloff; does not change outline width.
+glow_strength (1): Multiplier for halo density before glow_color opacity; values above 1 darken the halo without reducing its reach.
+glow_noise (0): Repeatable opacity variation in the halo, 0..100 percent, without pixel dropout. Glyphs and outline are protected; 0 disables it.
 Glow does not affect alignment or fit; it is clipped to rect.
 wrap (false): Wrap at spaces within rect; explicit newlines are preserved.
 overflow (error): error or shrink; --force permits clipping to rect.
@@ -103,6 +105,8 @@ class Settings:
     glow_mode: str = 'gaussian'
     glow_radius: float = 2.0
     glow_spread: int = 0
+    glow_strength: float = 1.0
+    glow_noise: float = 0.0
     glow_color: str = '#000000C0'
     wrap: bool = False
     overflow: str = 'error'
@@ -411,6 +415,31 @@ def aligned(space: int, size: int, alignment: str) -> int:
     return (space - size) // 2 if alignment == 'center' else space - size
 
 
+
+def effect_noise(mask: Image.Image, percent: float, origin=(0, 0)) -> Image.Image:
+    """Adapted from PhotoCraft effects/paint.rs::hash_noise and noise.
+    Revision 625dc57e815ec121a929217df0834c73fd55eef6.
+    Use its continuous opacity jitter throughout, without falloff pixel dropout.
+    """
+    if percent == 0:
+        return mask
+    amount = percent / 100.0
+    ox, oy = origin
+    pixels = bytearray(mask.tobytes())
+    for i, alpha in enumerate(pixels):
+        if not alpha:
+            continue
+        x, y = ox + i % mask.width, oy + i // mask.width
+        h = ((x * 0x8DA6B343) & 0xFFFFFFFF) ^ ((y * 0xD8163841) & 0xFFFFFFFF) ^ 0x9E3779B9
+        h ^= h >> 15
+        h = (h * 0x2C1B3C6D) & 0xFFFFFFFF
+        h ^= h >> 12
+        n = (h & 0xFFFF) / 65536.0
+        value = alpha / 255.0
+        value *= 1.0 + (n - 0.5) * 2.0 * amount
+        pixels[i] = max(1, round(min(1.0, value) * 255))
+    return Image.frombytes('L', mask.size, bytes(pixels))
+
 def distance_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
     """Radial max of glyph coverage with a linear falloff, preserving soft edges."""
     result = Image.new('L', mask.size)
@@ -432,7 +461,7 @@ def distance_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
             result = ImageChops.lighter(result, shifted.point(tables[weight]))
     return result
 
-def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
+def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None, canvas_rect=None) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
     """Return the effect layer, placement box, and visible text/outline bounds."""
     lines = wrapped_lines(text, font, settings, bold, italic, width, button_font)
     colored_text = settings.embedded_color or button_font is not None
@@ -505,6 +534,18 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
             if settings.glow_spread:
                 glow_mask = glow_mask.filter(ImageFilter.MaxFilter(2 * settings.glow_spread + 1))
             glow_mask = glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius))
+        if settings.glow_strength != 1:
+            glow_mask = glow_mask.point([round(min(255, a * settings.glow_strength)) for a in range(256)])
+        if settings.glow_noise:
+            origin = (-pad, -pad)
+            if canvas_rect is not None:
+                rx, ry, _, rh = canvas_rect
+                height = rh if settings.vertical_align == 'center' else rh - 2 * settings.margin_y
+                origin = (rx + settings.margin_x + aligned(width, body_width, settings.align) - pad, ry + settings.margin_y + aligned(height, body_height, settings.vertical_align) - pad)
+            noisy = effect_noise(glow_mask, settings.glow_noise, origin)
+            # Noise belongs outside the glyph and its outline, including AA pixels.
+            protected = edge_mask.point([0] + [255] * 255)
+            glow_mask = Image.composite(glow_mask, noisy, protected)
         layers.append((glow_mask, rgba(settings.glow_color), False))
     if radius:
         layers.append((edge_mask, rgba(settings.outline_color), True))
@@ -652,17 +693,19 @@ def value_for(key: str, value: str, settings: Settings):
     return kind(value)
 
 def validate_style(s: Settings) -> None:
-    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'text_blur', 'glow_radius', 'glow_spread'):
+    for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'text_blur', 'glow_radius', 'glow_spread', 'glow_strength', 'glow_noise'):
         if not math.isfinite(getattr(s, key)):
             raise ValueError(f'{key} must be finite')
+    if not 0 <= s.glow_noise <= 100:
+        raise ValueError('glow_noise must be between 0 and 100')
     if not math.isfinite(s.button_font_size) or s.button_font_size < 0 or 0 < s.button_font_size < 1:
         raise ValueError('button_font_size must be 0 or at least 1')
     if s.font_size < 1 or not 1 <= s.min_font_size <= s.font_size:
         raise ValueError('font_size must be >= 1 and min_font_size between 1 and font_size')
     if s.font_scale_x <= 0:
         raise ValueError('font_scale_x must be positive')
-    if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0:
-        raise ValueError('text_blur, outline_width, glow_radius and glow_spread must be nonnegative')
+    if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0 or s.glow_strength < 0:
+        raise ValueError('text_blur, outline_width, glow_radius, glow_spread and glow_strength must be nonnegative')
     for key, allowed in (('glow_mode', ('gaussian', 'distance')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
@@ -862,7 +905,7 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
                 button_path, button_index, _, _ = button_font_spec
                 button_size = s.button_font_size * size / s.font_size if s.button_font_size else size
                 button_font = ImageFont.truetype(str(button_path), button_size, index=button_index)
-            layer, box, ink = text_layer(block.text, font, s, bold, italic, width, button_font)
+            layer, box, ink = text_layer(block.text, font, s, bold, italic, width, button_font, canvas_rect=block.rect)
             x = s.margin_x + aligned(width, box[2] - box[0], s.align) - box[0]
             y = s.margin_y + aligned(height, box[3] - box[1], s.vertical_align) - box[1]
             outside = {} if ink is None else {'left': max(0, -(x + ink[0])), 'top': max(0, -(y + ink[1])), 'right': max(0, x + ink[2] - w), 'bottom': max(0, y + ink[3] - h)}
@@ -878,6 +921,65 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
     if s.debug_bounds:
         ImageDraw.Draw(tile).rectangle((0, 0, w - 1, h - 1), outline=(255, 0, 0, 255))
     return (tile, size)
+
+
+def neutral_palette(image: Image.Image, count: int, fixed_colors, normalize_alpha):
+    """Fit black halo alpha separately so its noise cannot consume text shades."""
+    def pixels(raw):
+        return zip(raw[0::4], raw[1::4], raw[2::4], raw[3::4])
+
+    raw = image.tobytes()
+    frequencies = Counter(pixels(raw))
+    candidates = [(0, 0, 0, 0)]
+    for r, g, b, a in fixed_colors:
+        a = normalize_alpha(a)
+        pixel = (r, g, b, a) if a else (0, 0, 0, 0)
+        if pixel in frequencies and pixel not in candidates:
+            candidates.append(pixel)
+    reserved = set(candidates)
+    black, ink = bytearray(), bytearray()
+    for pixel in pixels(raw):
+        if pixel not in reserved:
+            (black if pixel[:3] == (0, 0, 0) else ink).extend(pixel)
+    available = count - len(candidates)
+    if available < 2 or not black or not ink:
+        return None
+    black_slots = min(len(set(pixels(black))), available // 2)
+    ink_slots = min(len(set(pixels(ink))), available - black_slots)
+    black_slots = min(len(set(pixels(black))), available - ink_slots)
+    for data, slots, is_black in ((black, black_slots, True), (ink, ink_slots, False)):
+        source = Image.frombytes('RGBA', (len(data) // 4, 1), bytes(data))
+        channel = source.getchannel('A') if is_black else ImageChops.multiply(source.getchannel('R'), source.getchannel('A'))
+        reduced = channel.convert('RGB').quantize(colors=slots, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        groups = {}
+        for (index, pixel), frequency in Counter(zip(reduced.tobytes(), pixels(data))).items():
+            groups.setdefault(index, Counter())[pixel] = frequency
+        for group in groups.values():
+            total = sum(group.values())
+            total_alpha = sum(pixel[3] * n for pixel, n in group.items())
+            a = normalize_alpha(round(total_alpha / total))
+            rgb = tuple(round(sum(pixel[c] * pixel[3] * n for pixel, n in group.items()) / total_alpha) for c in range(3))
+            candidate = (*rgb, a) if a else (0, 0, 0, 0)
+            if candidate not in candidates:
+                candidates.append(candidate)
+
+    def ink_value(pixel):
+        return tuple(c * pixel[3] for c in pixel[:3])
+
+    black_candidates = [pixel for pixel in candidates if pixel[:3] == (0, 0, 0)]
+    encoded_candidates = [(pixel, ink_value(pixel)) for pixel in candidates]
+    mapping = {}
+    for pixel in frequencies:
+        if pixel in reserved:
+            best = pixel
+        elif pixel[:3] == (0, 0, 0):
+            best = min(black_candidates, key=lambda candidate: abs(pixel[3] - candidate[3]))
+        else:
+            # Preserve letter intensity first; alpha variations belong to the halo.
+            value = ink_value(pixel)
+            best, _ = min(encoded_candidates, key=lambda item: (sum((x - y) ** 2 for x, y in zip(value, item[1])), abs(pixel[3] - item[0][3])))
+        mapping[pixel] = bytes(best)
+    return Image.frombytes('RGBA', image.size, b''.join(mapping[pixel] for pixel in pixels(raw)))
 
 def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=128) -> Image.Image:
 
@@ -897,6 +999,11 @@ def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=
         raw = im.tobytes()
         return zip(raw[0::4], raw[1::4], raw[2::4], raw[3::4])
     colors = set(pixels(image))
+    if len(colors | {(0, 0, 0, 0)}) > count and all(max(pixel[:3]) - min(pixel[:3]) <= 2 for pixel in colors):
+        reduced = neutral_palette(image, count, fixed_colors, normalize_alpha)
+        if reduced is not None:
+            image = reduced
+            colors = set(pixels(image))
     if len(colors | {(0, 0, 0, 0)}) > count:
         candidates = [(0, 0, 0, 0)]
         for r, g, b, a in fixed_colors:
@@ -911,12 +1018,19 @@ def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=
         available = count - len(candidates)
         if available:
             source = image
-            if fixed_colors or single_rgb:
-                reserved = set(candidates)
-                remaining = b''.join((bytes(pixel) for pixel in pixels(image) if pixel not in reserved))
-                source = Image.frombytes('RGBA', (len(remaining) // 4, 1), remaining)
+            # Reserved colors already have entries; omit them from palette fitting.
+            reserved = set(candidates)
+            remaining = b''.join((bytes(pixel) for pixel in pixels(image) if pixel not in reserved))
+            source = Image.frombytes('RGBA', (len(remaining) // 4, 1), remaining)
             if single_rgb:
                 reduced = source.getchannel('A').convert('RGB').quantize(colors=available, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+            elif all(max(pixel[:3]) - min(pixel[:3]) <= 2 for pixel in colors):
+                # Keep both visible intensity and opacity for near-neutral text/halos.
+                # RGBA octree fitting can collapse a noisy halo to a few alpha bands.
+                alpha = source.getchannel('A')
+                luminance = ImageChops.multiply(source.getchannel('R'), alpha)
+                encoded = Image.merge('RGB', (luminance, alpha, Image.new('L', source.size)))
+                reduced = encoded.quantize(colors=available, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
             else:
                 reduced = source.quantize(colors=available, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
             for (index, pixel), frequency in Counter(zip(reduced.tobytes(), pixels(source))).items():
@@ -936,17 +1050,15 @@ def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=
                 candidate = (*rgb, alpha) if alpha else (0, 0, 0, 0)
             if candidate not in candidates:
                 candidates.append(candidate)
-        by_rgb = {}
-        for candidate in candidates:
-            if candidate[3]:
-                by_rgb.setdefault(candidate[:3], []).append(candidate)
+        def features(pixel):
+            r, g, b, a = pixel
+            return (r * a, g * a, b * a, 255 * a)
+        encoded_candidates = [(candidate, features(candidate)) for candidate in candidates]
         mapping = {}
         for pixel in colors:
-            if not pixel[3] or not by_rgb:
-                best = candidates[0]
-            else:
-                rgb = min(by_rgb, key=lambda rgb: sum(((a - b) ** 2 for a, b in zip(pixel[:3], rgb))))
-                best = min([candidates[0], *by_rgb[rgb]], key=lambda candidate: abs(pixel[3] - candidate[3]))
+            # Compare premultiplied RGBA together; RGB-first matching loses alpha.
+            source_features = features(pixel)
+            best, _ = min(encoded_candidates, key=lambda item: sum((x - y) ** 2 for x, y in zip(source_features, item[1])))
             mapping[pixel] = bytes(best)
         image = Image.frombytes('RGBA', image.size, b''.join((mapping[pixel] for pixel in pixels(image))))
         print(f'Palette: reduced rendered colors to fit {count} entries')
