@@ -1,0 +1,344 @@
+texture = bonus_font
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_mode = gaussian
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
+button_font_size = 21.3333333333
+embedded_color = false
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_47]
+rect = 0, 96, 241, 14
+font = Lucida Sans Unicode
+font_size = 13.25
+font_scale_x = 105.0
+bold = true
+italic = false
+margin_x = 2
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+Please note Bonus Materials section
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_10]
+rect = 202, 216, 8, 14
+shape = polygon
+antialias = none
+points = 3,4; 4,4; 4,5; 5,5; 5,6; 6,6; 6,7; 7,7; 7,9; 0,9; 0,7; 1,7; 1,6; 2,6; 2,5; 3,5
+color = #FEFEFEFE
+
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_11]
+rect = 159, 126, 25, 14
+font = Lucida Sans Unicode
+font_size = 14.0
+font_scale_x = 92.0
+bold = true
+italic = false
+margin_x = 2
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+Yes
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_12]
+rect = 87, 126, 69, 14
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 103.0
+bold = true
+italic = false
+margin_x = 1
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+Continue?
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_14]
+rect = 187, 126, 22, 14
+font = Lucida Sans Unicode
+font_size = 14.0
+font_scale_x = 105.0
+bold = true
+italic = false
+margin_x = 2
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+No
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_15]
+rect = 0, 126, 84, 14
+font = Lucida Sans Unicode
+font_size = 13.0
+font_scale_x = 108.0
+bold = true
+italic = false
+margin_x = 2
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+50Hz mode.
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_11]
+rect = 39, 156, 199, 14
+font = Lucida Sans Unicode
+font_size = 13.0
+font_scale_x = 108.0
+bold = true
+italic = false
+margin_x = 1
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+then you will remain in 50Hz
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_13]
+rect = 0, 171, 51, 14
+font = Lucida Sans Unicode
+font_size = 13.25
+font_scale_x = 105.0
+bold = true
+italic = false
+margin_x = 1
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+mode)?
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_14]
+rect = 0, 141, 238, 14
+font = Lucida Sans Unicode
+font_size = 13.0
+font_scale_x = 107.0
+bold = true
+italic = false
+margin_x = 2
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+Return to 60Hz mode (if you select
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_16]
+rect = 4, 156, 33, 14
+font = Lucida Sans Unicode
+font_size = 14.0
+font_scale_x = 107.0
+bold = true
+italic = false
+margin_x = 1
+margin_y = 0
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+"No"
+
+[UK_TITLE_LAYOUT_TITLE_BONUS_ALERT_10]
+rect = 0, 111, 225, 14
+font = Lucida Sans Unicode
+font_size = 12.5
+font_scale_x = 110
+bold = true
+italic = false
+margin_x = 1
+margin_y = 1
+outline_width = 0
+glow_radius = 0.0
+glow_strength = 1.0
+text =
+This video will be played in 50Hz.
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_1]
+rect = 127, 0, 103, 23
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 20.5
+font_scale_x = 97
+bold = false
+italic = false
+margin_x = 0
+margin_y = 2
+outline_width = 1
+glow_radius = 0.6
+glow_strength = 1.0
+text =
+{DpadLeft} Previous
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_2]
+rect = 127, 24, 78, 23
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 18.5
+font_scale_x = 94
+bold = false
+italic = false
+margin_x = 0
+margin_y = 3
+outline_width = 1
+glow_radius = 0.6
+glow_strength = 1.0
+text =
+{Triangle} Menu
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_3]
+rect = 127, 48, 78, 23
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 17.5
+font_scale_x = 93
+bold = false
+italic = false
+margin_x = 2
+margin_y = 3
+outline_width = 1
+glow_radius = 0.6
+glow_strength = 1.0
+text =
+{DpadRight} Next
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_1]
+rect = 0, 0, 120, 23
+font = Lucida Sans Unicode
+font_size = 12.75
+font_scale_x = 100.0
+bold = true
+italic = false
+margin_x = 9
+margin_y = 6
+outline_width = 0
+glow_radius = 4
+glow_strength = 0.85
+glow_mode = distance
+glow_spread = 1
+text =
+Bonus Material
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_1]
+rect = 0, 24, 120, 23
+font = Lucida Sans Unicode
+font_size = 14.25
+font_scale_x = 90.0
+bold = true
+italic = false
+margin_x = 11
+margin_y = 5
+outline_width = 0
+glow_radius = 4
+glow_strength = 0.85
+glow_mode = distance
+glow_spread = 1
+text =
+Ico Trailer
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_2]
+rect = 0, 48, 120, 23
+font = Lucida Sans Unicode
+font_size = 12.5
+font_scale_x = 102.0
+bold = true
+italic = false
+margin_x = 11
+margin_y = 6
+outline_width = 0
+glow_radius = 4
+glow_strength = 0.85
+glow_mode = distance
+glow_spread = 1
+text =
+Making of Movie
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_3]
+rect = 0, 72, 120, 23
+font = Lucida Sans Unicode
+font_size = 14.5
+font_scale_x = 90.0
+bold = true
+italic = false
+margin_x = 10
+margin_y = 5
+outline_width = 0
+glow_radius = 4
+glow_strength = 0.85
+glow_mode = distance
+glow_spread = 1
+text =
+Gallery
+
+[figure_selection_arrow]
+rect = 146, 74, 18, 19
+shape = bitmap
+pixel_palette = #00000000; #0F0F0FB0; #00000016; #040404FE; #3C3C3CFF; #0000003E; #B4B4B4FC; #737373F4; #D8D8D8FE; #FEFEFEFE; #01010170
+pixels =
+....11112.........
+....34432.........
+.53336735.........
+.53447635.........
+.537686335........
+.5334687331.......
+...1378664331.....
+....36644674335...
+....36633468731...
+....3663336964A...
+....36633767331...
+....3664764332....
+...537867331......
+..133697335.......
+..1468633.........
+..1446735.........
+..1337735.........
+..2234432.........
+....11112.........
+
+[figure_right_arrow]
+rect = 216, 216, 8, 14
+shape = polygon
+antialias = none
+points = 0,3; 2,3; 2,4; 3,4; 3,5; 4,5; 4,6; 5,6; 5,7; 4,7; 4,8; 3,8; 3,9; 2,9; 2,10; 0,10
+color = #FEFEFEFE
+
+
+[figure_black_patch]
+rect = 227, 216, 29, 14
+shape = rectangle
+color = #040404FE

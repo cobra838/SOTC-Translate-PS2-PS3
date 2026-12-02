@@ -1,0 +1,70 @@
+texture = wanda_cap_uk_tutorial_dormin_01
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[SAVE_TUTORIAL1_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = 3
+margin_y = -3
+line_spacing = -2
+text =
+If thou should findst
+an altar similar to that one,
+
+[SAVE_TUTORIAL1_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 4
+margin_y = -1
+line_spacing = -8
+text =
+offer a prayer before it
+and thy wounds shall be healed.
+
+[SWORD_TUTORIAL1_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 9
+margin_y = 0
+line_spacing = -7
+text =
+Raise thy sword where the sun's rays reach thee.
+Doing so, the light shall serve as thy guide...
+
+[WEAK_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = -2
+margin_y = -3
+line_spacing = -8
+text =
+Hold up thy sword to reflect the light onto
+the colossus. Its vitals shall be revealed...
+
+[DEMO2_GAME_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = -3
+margin_y = 12
+text =
+Now, be on thy way.

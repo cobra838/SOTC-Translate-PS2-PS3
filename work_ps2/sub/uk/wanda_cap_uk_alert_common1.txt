@@ -1,0 +1,123 @@
+texture = wanda_cap_uk_alert_common1
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 256
+
+font = Franklin Gothic Medium
+button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
+embedded_color = true
+button_font_size = 21.333333333333332
+button_offset_y = 0
+
+antialias = strong
+#Значения:
+#- sharp — Резкий.
+#- crisp — Чёткий.
+#- smooth — Плавный.
+#- strong — Жирный/Насыщенный.
+#- none — без сглаживания.
+
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = -1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[caption_background]
+rect = 80, 8, 350, 48
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_left]
+rect = 79, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_right]
+rect = 430, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[JUMP_ALERT_CAPTION]
+rect = 0, 0, 512, 64
+font = Franklin Gothic Medium
+text =
+Press {Triangle} to Jump.
+
+[RIDE_ALERT_CAPTION]
+rect = 0, 64, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 121
+text =
+Press {Triangle} when you're next to the horse to
+get on.
+
+[ACCEL_ALERT_CAPTION]
+rect = 0, 128, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 87
+text =
+Kick the side of the horse to make him run by using
+{Cross}. The horse goes faster every time you kick.
+
+[BRAKE_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 104
+text =
+Control the reins with {Analog} [left analog stick].
+To stop, pull {Analog} [left analog stick] towards you.
+
+[BACKJUMP_ALERT_CAPTION_1]
+rect = 0, 256, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 99
+text =
+While still holding on, press and hold {Triangle}
+then use {Analog} [left analog stick] to aim your jump.
+
+[BACKJUMP_ALERT_CAPTION_2]
+rect = 0, 320, 512, 64
+font = Franklin Gothic Medium
+text =
+Release {Triangle} to jump in the chosen direction.
+
+[MAP_ALERT_CAPTION]
+rect = 0, 384, 512, 64
+font = Franklin Gothic Medium
+text =
+{Start} [START button]
+to display map and current location.
+
+[R_STICK_ALERT_CAPTION]
+rect = 0, 448, 512, 64
+font = Franklin Gothic Medium
+text =
+Use {Analog} [right analog stick] to adjust camera.

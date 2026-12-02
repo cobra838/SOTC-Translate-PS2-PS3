@@ -1,0 +1,68 @@
+texture = wanda_cap_uk_op2_01
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[DEMO2_CUT31_CAPTION_1]
+rect = 0, 192, 512, 64
+margin_x = 6
+margin_y = 1
+line_spacing = -2
+text =
+Hmm?
+Thou possess the Ancient Sword?
+
+[DEMO2_CUT31_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = 8
+margin_y = 11
+text =
+So thou art mortal...
+
+[DEMO2_CUT32_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 8
+margin_y = 13
+text =
+Are you Dormin?
+
+[DEMO2_CUT33_CAPTION_1]
+rect = 0, 384, 512, 64
+margin_x = 7
+margin_y = -4
+line_spacing = -8
+text =
+I was told that in this place
+at the ends of the world--
+
+[DEMO2_CUT33_CAPTION_2]
+rect = 0, 448, 512, 64
+margin_x = -6
+margin_y = -4
+line_spacing = -7
+text =
+there exists a being who can
+control the souls of the dead.

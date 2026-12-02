@@ -1,0 +1,77 @@
+texture = wanda_cap_uk_ed_02
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[ED_S1_CUT19_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = -5
+margin_y = 0
+line_spacing = -7
+text =
+Not only did you steal the sword
+and trespass upon this cursed land,
+
+[ED_S1_CUT19_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 8
+margin_y = 0
+line_spacing = -7
+text =
+you used the
+forbidden spell as well...
+
+[ED_S1_CUT20_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 3
+margin_y = -1
+line_spacing = -3
+text =
+To be reduced to
+such a sight...
+
+[ED_S1_CUT21_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = -1
+margin_y = 10
+text =
+You were only being used.
+
+[ED_S1_CUT22_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 8
+margin_y = 11
+text =
+Eradicate the source of the evil.
+
+[ED_S1_CUT23_CAPTION]
+rect = 0, 448, 512, 64
+margin_x = 3
+margin_y = -1
+line_spacing = -2
+text =
+Look...
+He's possessed by the dead.

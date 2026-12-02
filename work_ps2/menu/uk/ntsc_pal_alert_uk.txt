@@ -1,0 +1,154 @@
+# Original English atlas. Shared source regions are drawn once; XFF is unchanged.
+texture = ntsc_pal_alert_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_12]
+rect = 0, 1, 82, 14
+font_size = 15.25
+font_scale_x = 105
+margin_x = 0
+margin_y = 1
+text =
+WARNING!
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_11]
+rect = 85, 1, 170, 14
+font_size = 14.25
+font_scale_x = 91
+margin_x = 0
+margin_y = 0
+text =
+The screen mode will now
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_10]
+rect = 0, 16, 103, 14
+font_size = 13.75
+font_scale_x = 98
+margin_x = 0
+margin_y = 0
+text =
+switch to NTSC.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_6]
+rect = 108, 16, 135, 14
+font_size = 13.5
+font_scale_x = 92
+margin_x = 1
+margin_y = 0
+text =
+This is not supported
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_5]
+rect = 0, 31, 111, 14
+font_size = 14.25
+font_scale_x = 91
+margin_x = 1
+margin_y = 0
+text =
+by all Televisions.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_4]
+rect = 0, 46, 242, 14
+font_size = 13.25
+font_scale_x = 97
+margin_x = 1
+margin_y = 0
+text =
+If the screen is not correctly displayed
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_3]
+rect = 0, 61, 232, 14
+font_size = 14
+font_scale_x = 90
+margin_x = 1
+margin_y = 0
+text =
+then do not press any buttons on the
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_2]
+rect = 0, 76, 254, 14
+font_size = 13
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+controller and wait a few seconds and it
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_9]
+rect = 0, 91, 226, 14
+font_size = 13.25
+font_scale_x = 98
+margin_x = 1
+margin_y = 0
+text =
+will change back to PAL.  Continue?
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3_4]
+rect = 0, 121, 236, 14
+font_size = 14.25
+font_scale_x = 92
+margin_x = 3
+margin_y = 0
+text =
+Do you want to continue in NTSC?
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_8]
+rect = 0, 226, 22, 14
+font_size = 14.25
+font_scale_x = 91
+margin_x = 0
+margin_y = 2
+text =
+Yes
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_7]
+rect = 30, 226, 20, 14
+font_size = 14
+font_scale_x = 105
+margin_x = 1
+margin_y = 2
+text =
+No
+
+[atlas_179_214_8_6]
+rect = 179, 214, 8, 6
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+...11...
+..1111..
+.111111.
+11111111
+11111111
+11111111
+
+[atlas_230_248_26_8]
+rect = 230, 248, 26, 8
+shape = rectangle
+color = #00000082

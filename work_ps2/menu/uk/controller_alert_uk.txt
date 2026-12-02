@@ -1,0 +1,159 @@
+# Original English atlas; XFF is unchanged. Shared source regions are drawn once.
+texture = controller_alert_uk
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_23]
+rect = 34, 0, 94, 14
+font_size = 14.25
+font_scale_x = 107
+margin_x = 2
+margin_y = 0
+text =
+DUALSHOCK
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_25]
+rect = 0, 15, 11, 14
+font_size = 12
+font_scale_x = 110
+margin_x = 2
+margin_y = 1
+text =
+2
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_19]
+rect = 15, 15, 45, 14
+font_size = 13.75
+font_scale_x = 98
+margin_x = 0
+margin_y = 0
+text =
+analog
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_24]
+rect = 80, 15, 15, 14
+font_size = 18.25
+font_scale_x = 90
+margin_x = 1
+margin_y = 0
+font = Arial
+bold = false
+text =
+®
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_12]
+rect = 0, 30, 68, 14
+font_size = 14
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+controller
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_16]
+rect = 71, 30, 25, 14
+font_size = 12.75
+font_scale_x = 104
+margin_x = 0
+margin_y = 0
+text =
+The
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_29]
+rect = 0, 45, 127, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 1
+margin_y = 1
+text =
+has been removed.
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_11]
+rect = 0, 60, 96, 14
+font_size = 13
+font_scale_x = 105
+margin_x = 2
+margin_y = 0
+text =
+Please insert a
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_22]
+rect = 101, 60, 26, 14
+font_size = 12.75
+font_scale_x = 107
+margin_x = 0
+margin_y = 1
+text =
+into
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_17]
+rect = 1, 75, 126, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 0
+margin_y = 1
+text =
+port 1 to continue.
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_14]
+rect = 1, 90, 5, 14
+font_size = 12.25
+font_scale_x = 100
+margin_x = 0
+margin_y = 1
+text =
+(
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_13]
+rect = 9, 90, 5, 14
+font_size = 13.5
+font_scale_x = 92
+margin_x = 1
+margin_y = 0
+text =
+)
+
+[atlas_0_0_32_14]
+rect = 0, 0, 32, 14
+font_size = 14.25
+font_scale_x = 104
+margin_x = 1
+margin_y = 0
+text =
+THE
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_1]
+rect = 112, 120, 15, 8
+shape = rectangle
+color = #000000C0
+
+[atlas_127_120_1_8]
+rect = 127, 120, 1, 8
+shape = rectangle
+color = #000000C0

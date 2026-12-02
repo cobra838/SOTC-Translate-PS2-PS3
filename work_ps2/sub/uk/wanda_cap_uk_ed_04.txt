@@ -1,0 +1,80 @@
+texture = wanda_cap_uk_ed_04
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[ED_S2_CUT21_CAPTION_3]
+rect = 0, 0, 512, 64
+margin_x = 14
+margin_y = 9
+text =
+We, Dormin, have arisen anew...
+
+[ED_S2_CUT22_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 13
+margin_y = 8
+text =
+He's been resurrected...!
+
+[ED_S2_CUT23_3_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 7
+margin_y = -5
+line_spacing = -2
+text =
+Place a seal over the entire
+shrine before it's too late!
+
+[ED_S3_CUT2_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = 6
+margin_y = 12
+text =
+Ready my horse.
+
+[ED_S3_CUT8_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = 8
+margin_y = 12
+text =
+Be gone foul beast!
+
+[ED_S7_CUT5_CAPTION_1]
+rect = 0, 320, 512, 64
+margin_x = 7
+margin_y = 11
+text =
+Poor ungodly soul...
+
+[ED_S7_CUT5_CAPTION_2]
+rect = 0, 384, 512, 64
+margin_x = 9
+margin_y = 0
+line_spacing = -2
+text =
+Now, no man shall ever
+trespass upon this place again.

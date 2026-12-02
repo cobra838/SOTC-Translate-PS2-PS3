@@ -1,0 +1,184 @@
+# Original English atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = ntsc_pal_select_en2
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_15]
+rect = 0, 0, 7, 14
+font_size = 13.5
+font_scale_x = 106
+margin_x = 3
+margin_y = 0
+text =
+[
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_14]
+rect = 10, 0, 7, 14
+font_size = 13.25
+font_scale_x = 90
+margin_x = 2
+margin_y = 0
+text =
+]
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_19]
+rect = 20, 0, 19, 14
+font_size = 13.25
+font_scale_x = 97
+margin_x = 2
+margin_y = 1
+text =
+50
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_11]
+rect = 41, 0, 19, 14
+font_size = 13.25
+font_scale_x = 93
+margin_x = 2
+margin_y = 1
+text =
+60
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_13]
+rect = 63, 0, 21, 14
+font_size = 14.75
+font_scale_x = 99
+margin_x = 2
+margin_y = 1
+text =
+Hz
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_10]
+rect = 1, 15, 84, 14
+font_size = 12.75
+font_scale_x = 109
+margin_x = 1
+margin_y = 1
+text =
+display. Can
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_17]
+rect = 87, 15, 18, 14
+font_size = 13.25
+font_scale_x = 103
+margin_x = 2
+margin_y = 1
+text =
+be
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_4]
+rect = 1, 30, 106, 14
+font_size = 12.5
+font_scale_x = 110
+margin_x = 1
+margin_y = 1
+text =
+displayed on all
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2]
+rect = 2, 45, 106, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+text =
+PAL televisions.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_8]
+rect = 2, 60, 71, 14
+font_size = 12.25
+font_scale_x = 110
+margin_x = 2
+margin_y = 2
+text =
+Requires a
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_7]
+rect = 1, 75, 93, 14
+font_size = 13.5
+font_scale_x = 95
+margin_x = 2
+margin_y = 1
+text =
+television that
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_6]
+rect = 1, 90, 59, 14
+font_size = 12.5
+font_scale_x = 108
+margin_x = 1
+margin_y = 3
+text =
+supports
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3]
+rect = 63, 90, 40, 14
+font_size = 13.25
+font_scale_x = 107
+margin_x = 2
+margin_y = 1
+text =
+NTSC
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_5]
+rect = 1, 105, 44, 14
+font_size = 13
+font_scale_x = 102
+margin_x = 1
+margin_y = 1
+text =
+signal.
+
+[atlas_120_108_6_8]
+rect = 120, 108, 6, 8
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+111...
+1111..
+11111.
+111111
+111111
+11111.
+1111..
+111...
+
+[atlas_88_9_3_4]
+rect = 88, 9, 3, 4
+shape = bitmap
+pixel_palette = #00000000; #FFFFFF40; #FFFFFF80; #FFFFFF26; #FFFFFFF0; #FFFFFFFF; #FFFFFFA8; #FFFFFFC0; #FFFFFF10
+pixels =
+123
+456
+752
+.8.
+
+[atlas_0_120_128_8]
+rect = 0, 120, 128, 8
+shape = rectangle
+color = #000000FF

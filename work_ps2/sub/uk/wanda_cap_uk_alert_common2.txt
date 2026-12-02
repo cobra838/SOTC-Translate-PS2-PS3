@@ -1,0 +1,160 @@
+texture = wanda_cap_uk_alert_common2
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 256
+
+font = Franklin Gothic Medium
+button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
+embedded_color = true
+button_font_size = 21.333333333333332
+button_offset_y = 0
+
+antialias = smooth
+#Значения:
+#- sharp — Резкий.
+#- crisp — Чёткий.
+#- smooth — Плавный.
+#- strong — Жирный/Насыщенный.
+#- none — без сглаживания.
+
+text_blur = 0.4
+
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = -1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[unlock_background]
+rect = 80, 8, 350, 48
+shape = rectangle
+color = #1F1F1FFF
+repeat = 2
+repeat_step = 0, 64
+
+[unlock_border_top]
+rect = 80, 8, 350, 1
+shape = rectangle
+color = #E2E2E2FE
+repeat = 2
+repeat_step = 0, 64
+
+[unlock_border_bottom]
+rect = 80, 55, 350, 1
+shape = rectangle
+color = #E2E2E2FE
+repeat = 2
+repeat_step = 0, 64
+
+[unlock_border_left]
+rect = 79, 9, 1, 46
+shape = rectangle
+color = #E2E2E2FE
+repeat = 2
+repeat_step = 0, 64
+
+[unlock_border_right]
+rect = 430, 9, 1, 46
+shape = rectangle
+color = #E2E2E2FE
+repeat = 2
+repeat_step = 0, 64
+
+[caption_background]
+rect = 80, 136, 350, 48
+shape = rectangle
+color = #00000080
+repeat = 5
+repeat_step = 0, 64
+
+[caption_background_left]
+rect = 79, 137, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 5
+repeat_step = 0, 64
+
+[caption_background_right]
+rect = 430, 137, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 5
+repeat_step = 0, 64
+
+[ENDDEMO_ALERT_CAPTION1]
+rect = 0, 0, 512, 64
+font = Franklin Gothic Medium
+text =
+Now you can enter Time Attack Mode by praying
+({Circle}) in front of the colossus statue in the shrine.
+
+[ENDDEMO_ALERT_CAPTION2]
+rect = 0, 64, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 137
+text =
+You can now choose HARD Mode
+when starting a new game.
+
+[AVOID_ALERT_CAPTION]
+rect = 0, 128, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 137
+text =
+Press {R1} and {Triangle} at the same time
+to execute a dive roll.
+
+[BROWN_HORSE_ALERT_CAPTION_1]
+rect = 0, 192, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 113
+text =
+To use the brown horse, hold {Square}
+while making a selection on the title screen.
+
+[BROWN_HORSE_ALERT_CAPTION_2]
+rect = 0, 256, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 113
+text =
+To go back to the black horse, hold {Square}
+while making a selection on the title screen.
+
+[WHITE_HORSE_ALERT_CAPTION_1]
+rect = 0, 320, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 113
+text =
+To use the white horse, hold {Circle}
+while making a selection on the title screen.
+
+[WHITE_HORSE_ALERT_CAPTION_2]
+rect = 0, 384, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 113
+text =
+To go back to the black horse, hold {Circle}
+while making a selection on the title screen.

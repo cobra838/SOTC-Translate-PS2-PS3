@@ -1,0 +1,130 @@
+texture = wanda_cap_uk_alert_temple1
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 256
+
+font = Franklin Gothic Medium
+button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
+embedded_color = true
+button_font_size = 21.333333333333332
+button_offset_y = 0
+
+antialias = smooth
+#Значения:
+#- sharp — Резкий.
+#- crisp — Чёткий.
+#- smooth — Плавный.
+#- strong — Жирный/Насыщенный.
+#- none — без сглаживания.
+
+text_blur = 0.4
+
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = -1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[caption_background]
+rect = 80, 8, 350, 48
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_left]
+rect = 79, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_right]
+rect = 430, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[R1_HANG_ALERT_CAPTION_1]
+rect = 0, 0, 512, 64
+font = Franklin Gothic Medium
+text =
+By using {R1} , you can grab on to places.
+
+[R1_HANG_ALERT_CAPTION_2]
+rect = 0, 64, 512, 64
+font = Franklin Gothic Medium
+text =
+Press {Triangle} to jump up, then hold {R1} to hold on.
+
+[R1_MOVE_ALERT_CAPTION]
+rect = 0, 128, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 146
+text =
+While using {R1} to grab on,
+use {Analog} [left analog stick] to Climb.
+
+[WEAPON_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 85
+text =
+To switch weapons, use {DpadLeft} [left directional button]
+and {DpadRight} [right directional button].
+
+[L1_ALERT_CAPTION]
+rect = 0, 256, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 120
+text =
+Use {L1} to look at the colossus.
+Hold {L1} to fix camera on the colossus.
+
+[SEARCH_ALERT_CAPTION]
+rect = 0, 320, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 109
+text =
+In a sunlit place, hold up the sword using {Circle}
+and look to where the light beam focuses.
+
+[R1_ATTACK_ALERT_CAPTION_1]
+rect = 0, 384, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 85
+text =
+Raise your sword by using {Square} while still holding on
+with {R1} . Press {Square} again to perform a stab attack.
+
+[R1_ATTACK_ALERT_CAPTION_2]
+rect = 0, 448, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 88
+text =
+Attack the place you're holding on to.  The longer
+you gather power, the greater the damage will be.

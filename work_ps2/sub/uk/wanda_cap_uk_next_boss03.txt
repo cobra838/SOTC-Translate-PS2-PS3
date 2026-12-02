@@ -1,0 +1,95 @@
+texture = wanda_cap_uk_next_boss03
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[NEXT_BIRD_C5_CAPTION_2]
+rect = 0, 0, 512, 64
+margin_x = 8
+margin_y = 0
+line_spacing = -2
+text =
+It casts a colossal shadow
+across a misty lake...
+
+[NEXT_BIRD_C5_CAPTION_3]
+rect = 0, 64, 512, 64
+margin_x = 4
+margin_y = 0
+line_spacing = -7
+text =
+as it soars through the sky...
+To reach it is no easy task...
+
+[NEXT_LEO_C4_CAPTION_2]
+rect = 0, 128, 512, 64
+margin_x = 14
+margin_y = 9
+text =
+An altar overlooks the lake...
+
+[NEXT_LEO_C4_CAPTION_3]
+rect = 0, 192, 512, 64
+margin_x = 3
+margin_y = 0
+line_spacing = -7
+text =
+A guardian set loose...
+It keeps the flames alive.
+
+[NEXT_MINO_B_C4_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = -1
+margin_y = 11
+text =
+A giant lurks underneath the temple...
+
+[NEXT_MINO_B_C4_CAPTION_3]
+rect = 0, 320, 512, 64
+margin_x = 6
+margin_y = -3
+line_spacing = -2
+text =
+It lusts for destruction...
+but a fool, it is not.
+
+[NEXT_NARGA_C4_CAPTION_2]
+rect = 0, 384, 512, 64
+margin_x = 6
+margin_y = -3
+line_spacing = -2
+text =
+An isolated sand dune...
+Its tracks are well hidden...
+
+[NEXT_NARGA_C4_CAPTION_3]
+rect = 0, 448, 512, 64
+margin_x = 0
+margin_y = 0
+line_spacing = -7
+text =
+Shaking the earth,
+its gaze is upon thee...

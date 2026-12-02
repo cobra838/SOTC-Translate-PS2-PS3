@@ -1,0 +1,701 @@
+# Original English atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = option_font2_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_59]
+rect = 0, 0, 45, 14
+font_size = 13.5
+font_scale_x = 104
+margin_x = 0
+margin_y = 0
+text =
+Screen
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_62]
+rect = 50, 0, 68, 14
+font_size = 12.5
+font_scale_x = 106
+margin_x = 2
+margin_y = 0
+text =
+Brightness
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_60]
+rect = 123, 0, 70, 14
+font_size = 13
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+Placement
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_58]
+rect = 196, 0, 46, 14
+font_size = 14.25
+font_scale_x = 96
+margin_x = 0
+margin_y = 0
+text =
+Aspect
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_57]
+rect = 0, 15, 34, 14
+font_size = 14.25
+font_scale_x = 97
+margin_x = 1
+margin_y = 0
+text =
+Ratio
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_56]
+rect = 39, 15, 111, 14
+font_size = 14
+font_scale_x = 98
+margin_x = 1
+margin_y = 0
+text =
+Progressive Scan
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_55]
+rect = 154, 15, 41, 14
+font_size = 13.25
+font_scale_x = 103
+margin_x = 1
+margin_y = 0
+text =
+Audio
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_54]
+rect = 199, 15, 42, 14
+font_size = 14
+font_scale_x = 99
+margin_x = 0
+margin_y = 0
+text =
+Stereo
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_53]
+rect = 0, 30, 39, 14
+font_size = 13.75
+font_scale_x = 104
+margin_x = 1
+margin_y = 0
+text =
+Mono
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_52]
+rect = 40, 30, 64, 14
+font_size = 13.25
+font_scale_x = 105
+margin_x = 1
+margin_y = 0
+text =
+Vibration
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_41]
+rect = 145, 30, 54, 14
+font_size = 13.25
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+Vertical
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_40]
+rect = 201, 30, 53, 14
+font_size = 14
+font_scale_x = 100
+margin_x = 0
+margin_y = 0
+text =
+Camera
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_37]
+rect = 0, 45, 51, 14
+font_size = 13
+font_scale_x = 109
+margin_x = 0
+margin_y = 0
+text =
+Control
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_32]
+rect = 52, 45, 50, 14
+font_size = 13
+font_scale_x = 110
+margin_x = 1
+margin_y = 0
+text =
+Normal
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_31]
+rect = 104, 45, 55, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 1
+margin_y = 0
+text =
+Inverted
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_36]
+rect = 163, 45, 68, 14
+font_size = 13.25
+font_scale_x = 101
+margin_x = 2
+margin_y = 0
+text =
+Horizontal
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_20]
+rect = 232, 45, 24, 14
+font_size = 15
+font_scale_x = 101
+margin_x = 1
+margin_y = 2
+text =
+ON
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_18]
+rect = 0, 60, 96, 14
+font_size = 13
+font_scale_x = 107
+margin_x = 0
+margin_y = 0
+text =
+Camera Speed
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_38]
+rect = 100, 60, 37, 14
+font_size = 14
+font_scale_x = 97
+margin_x = 1
+margin_y = 0
+text =
+Reset
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_35]
+rect = 170, 60, 27, 14
+font_size = 14.5
+font_scale_x = 95
+margin_x = 0
+margin_y = 0
+text =
+Aim
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_29]
+rect = 202, 60, 44, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 1
+margin_y = 0
+text =
+Return
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_30]
+rect = 0, 75, 142, 14
+font_size = 13
+font_scale_x = 106
+margin_x = 2
+margin_y = 0
+text =
+Button Configuration
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_52]
+rect = 142, 75, 36, 14
+font_size = 14
+font_scale_x = 93
+margin_x = 2
+margin_y = 0
+text =
+Jump
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_51]
+rect = 181, 75, 45, 14
+font_size = 14.5
+font_scale_x = 96
+margin_x = 1
+margin_y = 0
+text =
+Action
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_19]
+rect = 226, 75, 30, 14
+font_size = 14.25
+font_scale_x = 107
+margin_x = 1
+margin_y = 2
+text =
+OFF
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_23]
+rect = 0, 90, 40, 14
+font_size = 14.25
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+Horse
+
+[atlas_40_90_54_14]
+rect = 40, 90, 54, 14
+font_size = 13
+font_scale_x = 102
+margin_x = 5
+margin_y = 0
+text =
+Control
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_50]
+rect = 95, 90, 44, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 0
+margin_y = 0
+text =
+Attack
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_49]
+rect = 141, 90, 34, 14
+font_size = 13.5
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+Grab
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_24]
+rect = 178, 90, 34, 14
+font_size = 13.75
+font_scale_x = 106
+margin_x = 0
+margin_y = 0
+text =
+View
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_48]
+rect = 0, 105, 58, 14
+font_size = 13
+font_scale_x = 102
+margin_x = 1
+margin_y = 0
+text =
+Colossus
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_44]
+rect = 62, 105, 114, 14
+font_size = 13.25
+font_scale_x = 102
+margin_x = 1
+margin_y = 0
+text =
+Change weapons
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_46]
+rect = 180, 105, 62, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 0
+margin_y = 0
+text =
+(Forward)
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_45]
+rect = 0, 120, 41, 14
+font_size = 13.25
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+(Back)
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_42]
+rect = 46, 120, 37, 14
+font_size = 14
+font_scale_x = 94
+margin_x = 2
+margin_y = 0
+text =
+Reset
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_39]
+rect = 86, 120, 69, 14
+font_size = 13
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+to Default
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_37]
+rect = 157, 120, 44, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 1
+margin_y = 0
+text =
+Return
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_40]
+rect = 204, 120, 37, 14
+font_size = 13
+font_scale_x = 104
+margin_x = 1
+margin_y = 3
+text =
+zoom
+
+[atlas_0_135_152_14]
+rect = 0, 135, 152, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 1
+margin_y = 0
+text =
+Left directional button
+
+[atlas_156_135_36_14]
+rect = 156, 135, 36, 14
+font_size = 12.75
+font_scale_x = 107
+margin_x = 1
+margin_y = 0
+text =
+Right
+
+[atlas_194_135_20_14]
+rect = 194, 135, 20, 14
+font_size = 14.25
+font_scale_x = 105
+margin_x = 1
+margin_y = 0
+text =
+Up
+
+[atlas_218_135_38_14]
+rect = 218, 135, 38, 14
+font_size = 14
+font_scale_x = 94
+margin_x = 1
+margin_y = 0
+text =
+Down
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_25]
+rect = 0, 180, 50, 14
+font_size = 13
+font_scale_x = 109
+margin_x = 0
+margin_y = 0
+text =
+Control
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_27]
+rect = 239, 90, 14, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+..............
+..............
+........1.....
+........11....
+........111...
+111111111111..
+1111111111111.
+11111111111111
+1111111111111.
+111111111111..
+........111...
+........11....
+........1.....
+..............
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_64]
+rect = 1, 150, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #8080807E
+pixels =
+..........
+..........
+..........
+.11111111.
+.1......1.
+.1......1.
+.1......1.
+.1......1.
+.1......1.
+.1......1.
+.11111111.
+..........
+..........
+..........
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_2]
+rect = 11, 150, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+..........
+..........
+..........
+.11111111.
+.11111111.
+.11111111.
+.11111111.
+.11111111.
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_26]
+rect = 164, 150, 16, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+................
+................
+..111111111111..
+..1..........1..
+..1..........1..
+..1..........1..
+..1..........1..
+..1..........1..
+..1..........1..
+..1..........1..
+..111111111111..
+................
+................
+................
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_25]
+rect = 184, 150, 16, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+................
+................
+.11111111111111.
+.1............1.
+.1............1.
+.1............1.
+.1............1.
+.1............1.
+.1............1.
+.1............1.
+.11111111111111.
+................
+................
+................
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_86]
+rect = 205, 150, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+..........
+..........
+..........
+..........
+....11....
+...1111...
+..111111..
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+..........
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_26]
+rect = 218, 150, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+..........
+..........
+..........
+..111.....
+..1111....
+..11111...
+..111111..
+..111111..
+..11111...
+..1111....
+..111.....
+..........
+..........
+..........
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_27]
+rect = 232, 150, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #8080807E
+pixels =
+..........
+..........
+..........
+..........
+....11....
+...1111...
+..111111..
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+..........
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_1]
+rect = 0, 165, 112, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+................................................................................................................
+................................................................................................................
+................................................................................................................
+..................................................................................11111111..11111111..11111111..
+..................................................................................11111111..11111111..11111111..
+..............................................................11111111..11111111..11111111..11111111..11111111..
+....................................................11111111..11111111..11111111..11111111..11111111..11111111..
+..........................................11111111..11111111..11111111..11111111..11111111..11111111..11111111..
+......................11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..
+............11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..
+..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..11111111..
+................................................................................................................
+................................................................................................................
+................................................................................................................
+
+[atlas_114_165_31_14]
+rect = 114, 165, 31, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+11111111111.........11111111111
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+...............................
+...............................
+...............................
+
+[atlas_148_165_31_14]
+rect = 148, 165, 31, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+...............................
+...............................
+...............................
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+1.............................1
+11111111111.........11111111111
+
+[UK_OPTIONS_LAYOUT_SCR_POS_CURSOR_1]
+rect = 181, 165, 16, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+1111111111111111
+1111111111111111
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+.......11.......
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_24]
+rect = 201, 165, 23, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+.......................
+.......................
+.......................
+.......................
+....11..........111111.
+...111..........11.111.
+..1111.....1....1..111.
+..1111....111....11111.
+.11.11....111....11111.
+111.11..............111
+11111111.......11...111
+1111111...111..1111111.
+....11....111...111111.
+.......................
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_23]
+rect = 227, 165, 29, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+.............................
+.............................
+.............................
+.............................
+.111....11111..........11111.
+1111...111.11.........111.11.
+1111...11........11...11..111
+..11..1111111...111...11..111
+..11..1111.11....11...1111111
+..11..111..111.........111111
+..11...11..111............111
+..11...111111...111...111111.
+..11....1111....111....1111..
+.............................
+
+[UK_OPTIONS_LAYOUT_OPTION_TOP_28]
+rect = 0, 241, 161, 14
+shape = rectangle
+color = #00000000

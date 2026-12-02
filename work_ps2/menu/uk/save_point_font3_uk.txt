@@ -1,0 +1,188 @@
+texture = save_point_font3_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.50
+font_scale_x = 100
+bold = true
+italic = false
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[SAVEPOINT_NAME23]
+rect = 0, 0, 128, 14
+text =
+Shrine of Worship
+
+[SAVEPOINT_NAME0]
+rect = 128, 0, 128, 14
+text =
+New file
+
+[SAVEPOINT_NAME2]
+rect = 0, 16, 128, 14
+text =
+Dried Marsh
+
+[SAVEPOINT_NAME3]
+rect = 128, 16, 128, 14
+text =
+Desert Fortress
+
+[SAVEPOINT_NAME4]
+rect = 0, 31, 128, 14
+text =
+Stone Arch Gorge
+
+[SAVEPOINT_NAME5]
+rect = 128, 31, 128, 14
+text =
+Northern Span
+
+[SAVEPOINT_NAME9]
+rect = 0, 46, 128, 14
+text =
+Western Plain
+
+[SAVEPOINT_NAME10]
+rect = 128, 46, 128, 14
+text =
+Stone Bridge Cliff
+
+[SAVEPOINT_NAME7]
+rect = 0, 61, 128, 14
+text =
+Half-moon Canyon
+
+[SAVEPOINT_NAME12]
+rect = 128, 61, 128, 14
+text =
+Western Cape
+
+[SAVEPOINT_NAME13]
+rect = 0, 76, 128, 14
+text =
+Arch Bridge Plain
+
+[SAVEPOINT_NAME14]
+rect = 128, 76, 128, 14
+text =
+Blasted Lands
+
+[SAVEPOINT_NAME15]
+rect = 0, 91, 128, 14
+text =
+Autumn Forest
+
+[SAVEPOINT_NAME16]
+rect = 128, 91, 128, 14
+text =
+Valley Plain
+
+[SAVEPOINT_NAME21]
+rect = 0, 106, 128, 14
+text =
+Green Cape
+
+[SAVEPOINT_NAME22]
+rect = 128, 106, 128, 14
+text =
+The Broken Seal
+
+[SAVEPOINT_NAME1]
+rect = 0, 121, 128, 14
+text =
+Umbral Glade
+
+[SAVEPOINT_NAME18]
+rect = 128, 121, 128, 14
+text =
+Eastern Bluff
+
+[SAVEPOINT_NAME19]
+rect = 0, 136, 128, 14
+text =
+Southwestern Cape
+
+[SAVEPOINT_NAME20]
+rect = 128, 136, 128, 14
+text =
+Southern Plain
+
+[SAVEPOINT_NAME6]
+rect = 0, 151, 128, 14
+text =
+Ravine Entrance
+
+[SAVEPOINT_NAME8]
+rect = 128, 151, 128, 14
+text =
+Lair to the West
+
+[SAVEPOINT_NAME11]
+rect = 0, 166, 128, 14
+text =
+Cliff Path
+
+[SAVEPOINT_NAME24]
+rect = 128, 166, 128, 14
+text =
+Round Stone Hill
+
+[SAVEPOINT_NAME25]
+rect = 0, 181, 128, 14
+text =
+
+
+[SAVEPOINT_NAME26]
+rect = 128, 181, 128, 14
+text =
+Lair on the Mesa
+
+[SAVEPOINT_NAME17]
+rect = 0, 196, 128, 14
+text =
+Misty Falls
+
+[SAVEPOINT_NAME99]
+rect = 0, 232, 123, 15
+text =
+Debug saved
+
+[SP_FILE_NAME_child2]
+rect = 130, 232, 62, 14
+text =
+Defeated
+
+[/16] 
+rect = 212, 232, 28, 14
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 1
+text =
+/ 16
+
+
+[SP_FILE_NAME_child5]
+rect = 243, 232, 10, 13
+text =
+h

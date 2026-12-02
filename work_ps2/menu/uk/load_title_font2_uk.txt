@@ -1,0 +1,379 @@
+# Original English atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = load_title_font2_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFE
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_NOTHING_11]
+rect = 0, 0, 154, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+text =
+No memory card (PS2)
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_NOTHING_10]
+rect = 0, 15, 217, 14
+font_size = 14
+font_scale_x = 104
+margin_x = 0
+margin_y = 0
+text =
+inserted in MEMORY CARD slot
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_24]
+rect = 219, 15, 15, 14
+font_size = 13.75
+font_scale_x = 91
+margin_x = 3
+margin_y = 1
+text =
+1.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MAMOCA_EJECT_ALERT_SP0_2]
+rect = 236, 15, 14, 14
+font_size = 14.25
+font_scale_x = 90
+margin_x = 2
+margin_y = 1
+text =
+2.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_CHECK_12]
+rect = 0, 30, 64, 14
+font_size = 13
+font_scale_x = 108
+margin_x = 1
+margin_y = 1
+text =
+Checking
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_4]
+rect = 67, 30, 103, 14
+font_size = 14.25
+font_scale_x = 98
+margin_x = 2
+margin_y = 1
+text =
+Do not remove
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_8]
+rect = 172, 30, 47, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 1
+margin_y = 1
+text =
+analog
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_6]
+rect = 0, 45, 196, 14
+font_size = 13.5
+font_scale_x = 110
+margin_x = 0
+margin_y = 1
+text =
+controller (DUALSHOCK®2)
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_2]
+rect = 199, 45, 6, 14
+font_size = 13.25
+font_scale_x = 109
+margin_x = 1
+margin_y = 10
+text =
+,
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_1]
+rect = 0, 60, 210, 14
+font_size = 14.25
+font_scale_x = 96
+margin_x = 1
+margin_y = 0
+text =
+or reset/switch off the console.
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_20]
+rect = 230, 60, 25, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 1
+margin_y = 2
+text =
+Yes
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_13]
+rect = 0, 75, 58, 14
+font_size = 13.75
+font_scale_x = 103
+margin_x = 2
+margin_y = 1
+text =
+Memory
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_10]
+rect = 60, 75, 41, 14
+font_size = 13.75
+font_scale_x = 105
+margin_x = 1
+margin_y = 1
+text =
+error!
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_12]
+rect = 104, 75, 87, 14
+font_size = 14
+font_scale_x = 99
+margin_x = 2
+margin_y = 0
+text =
+Please check
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_15]
+rect = 193, 75, 50, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 1
+margin_y = 0
+text =
+and try
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_2]
+rect = 0, 90, 41, 14
+font_size = 13.75
+font_scale_x = 98
+margin_x = 1
+margin_y = 1
+text =
+again.
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT2_6]
+rect = 0, 105, 109, 23
+font_size = 13
+font_scale_x = 104
+margin_x = 8
+margin_y = 6
+glow_mode = distance
+glow_radius = 4
+glow_spread = 1
+glow_strength = 0.85
+text =
+New Game
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_3]
+rect = 110, 105, 113, 23
+font_size = 13
+font_scale_x = 100
+margin_x = 8
+margin_y = 6
+glow_mode = distance
+glow_radius = 4
+glow_spread = 1
+glow_strength = 0.85
+text =
+Load Game
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_2]
+rect = 0, 129, 64, 23
+font_size = 13
+font_scale_x = 96
+margin_x = 9
+margin_y = 6
+glow_mode = distance
+glow_radius = 4
+glow_spread = 1
+glow_strength = 0.85
+text =
+Options
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT2_5]
+rect = 112, 129, 95, 23
+font_size = 12.25
+font_scale_x = 107
+margin_x = 6
+margin_y = 6
+glow_mode = distance
+glow_radius = 4
+glow_spread = 1
+glow_strength = 0.85
+text =
+(Hard Mode)
+
+[UK_LOAD_SEQUENCE_LAYOUT_SAVEDATA_NOTHING_13]
+rect = 0, 153, 230, 14
+font_size = 13.5
+font_scale_x = 92
+margin_x = 4
+margin_y = 1
+text =
+No Shadow of the Colossus save data
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_19]
+rect = 234, 153, 22, 14
+font_size = 14
+font_scale_x = 105
+margin_x = 2
+margin_y = 1
+text =
+No
+
+[UK_LOAD_SEQUENCE_LAYOUT_SAVEDATA_NOTHING_10]
+rect = 0, 168, 66, 14
+font_size = 12.75
+font_scale_x = 95
+margin_x = 2
+margin_y = 3
+text =
+present on
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_17]
+rect = 0, 183, 141, 14
+font_size = 12.25
+font_scale_x = 103
+margin_x = 3
+margin_y = 2
+text =
+Would you like to load
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_5]
+rect = 0, 198, 84, 14
+font_size = 12.5
+font_scale_x = 99
+margin_x = 2
+margin_y = 1
+text =
+Loading data.
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_8]
+rect = 0, 213, 73, 14
+font_size = 14
+font_scale_x = 90
+margin_x = 2
+margin_y = 0
+text =
+Load failed!
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_7]
+rect = 75, 213, 41, 14
+font_size = 13
+font_scale_x = 98
+margin_x = 2
+margin_y = 1
+text =
+Check
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_3]
+rect = 118, 213, 39, 14
+font_size = 13.25
+font_scale_x = 93
+margin_x = 2
+margin_y = 1
+text =
+Please
+
+[atlas_0_228_64_16]
+rect = 0, 228, 64, 16
+font_size = 13
+font_scale_x = 106
+margin_x = 3
+margin_y = 1
+text =
+Options
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_18]
+rect = 240, 0, 13, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+.............
+.............
+...111.......
+...1111......
+...11111.....
+...111111....
+...1111111...
+...111111....
+...11111.....
+...1111......
+...111.......
+.............
+.............
+.............
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_8]
+rect = 224, 105, 16, 23
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+................
+................
+................
+................
+................
+................
+................
+.....111........
+.....1111.......
+.....11111......
+.....111111.....
+.....1111111....
+.....111111.....
+.....11111......
+.....1111.......
+.....111........
+................
+................
+................
+................
+................
+................
+................
+
+[atlas_178_0_38_15]
+rect = 178, 0, 38, 15
+shape = bitmap
+pixel_palette = #00000000; #FFFFFF20; #FFFFFF80; #FFFFFFC0; #FFFFFFA6; #FFFFFF4A; #FFFFFFFE; #FFFFFFD8
+pixels =
+......................................
+...12345.......235....................
+...234661......664....................
+......662......662....................
+.....4665......762....................
+....5664.......465....................
+....3671.......261....................
+....465........57.....................
+....1462.......12.....................
+.....11........15.......15.......15...
+....5661.......762.....1662.....1661..
+....5661.......662.....1662.....566...
+.....55........15.......15......465...
+................................74....
+....................1551.......171....

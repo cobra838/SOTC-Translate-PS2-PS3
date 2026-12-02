@@ -1,0 +1,68 @@
+texture = wanda_cap_uk_next_boss05
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[NEXT_EVIS_C3_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = 13
+margin_y = 13
+text =
+Finally, the last colossus...
+
+[NEXT_EVIS_C3_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 4
+margin_y = 0
+line_spacing = -7
+text =
+The ritual is nearly over...
+Thy wish is nearly granted...
+
+[NEXT_EVIS_C3_CAPTION_3]
+rect = 0, 128, 512, 64
+margin_x = 6
+margin_y = -1
+line_spacing = -3
+text =
+But someone now stands
+to get in thy way...
+
+[NEXT_EVIS_C3_CAPTION_4]
+rect = 0, 192, 512, 64
+margin_x = 4
+margin_y = -3
+line_spacing = -2
+text =
+Make haste,
+for time is short...
+
+[NEXT_BIRD_C5_CAPTION_1]
+rect = 0, 256, 512, 64
+margin_x = 9
+margin_y = 13
+text =
+Thy next foe is...

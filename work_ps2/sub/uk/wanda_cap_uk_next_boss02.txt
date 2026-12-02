@@ -1,0 +1,93 @@
+texture = wanda_cap_uk_next_boss02
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[NEXT_EEL_C4_CAPTION_2]
+rect = 0, 0, 512, 64
+margin_x = 8
+margin_y = 11
+text =
+A ruin hidden in the lake...
+
+[NEXT_EEL_C5_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 0
+margin_y = -4
+line_spacing = -8
+text =
+A ripple of thunder
+lurks underwater...
+
+[NEXT_KNIGHT_C4_CAPTION_2]
+rect = 0, 128, 512, 64
+margin_x = 1
+margin_y = -5
+line_spacing = -8
+text =
+A giant canopy
+soars to the heavens...
+
+[NEXT_KNIGHT_C4_CAPTION_3]
+rect = 0, 192, 512, 64
+margin_x = 11
+margin_y = -4
+line_spacing = -8
+text =
+The anger of the sleeping giant
+shatters the earth...
+
+[NEXT_SNAKE_C8_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = 11
+margin_y = 0
+line_spacing = -3
+text =
+The vast desert lands...
+A giant trail drifts through the sky...
+
+[NEXT_SNAKE_C8_CAPTION_3]
+rect = 0, 320, 512, 64
+margin_x = 9
+margin_y = 11
+text =
+Thou art not alone...
+
+[NEXT_YAMORI_C4_CAPTION_2]
+rect = 0, 384, 512, 64
+margin_x = 6
+margin_y = 0
+line_spacing = -8
+text =
+A tail trapped within a pail
+deep within the forest...
+
+[NEXT_YAMORI_C4_CAPTION_3]
+rect = 0, 448, 512, 64
+margin_x = 9
+margin_y = 8
+text =
+A shadow that crawls on the walls.

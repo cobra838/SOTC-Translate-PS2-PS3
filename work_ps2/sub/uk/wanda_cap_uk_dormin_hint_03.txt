@@ -1,0 +1,96 @@
+texture = wanda_cap_uk_dormin_hint_03
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #dbdadade
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = -6
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 1
+glow_spread = 1
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[YAMO_HINT1_CAPTION]
+rect = 0, 0, 512, 64
+margin_x = 2
+margin_y = -1
+line_spacing = -2
+text =
+Draw it out to
+higher ground...
+
+[YAMO_HINT2_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 2
+margin_y = 0
+line_spacing = -7
+text =
+Find a way to seal its
+quick movement...
+
+[KAME_HINT1_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 5
+margin_y = -4
+line_spacing = -8
+text =
+The power of the earth
+shall shake even the colossus...
+
+[KAME_HINT2_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = 8
+margin_y = 0
+line_spacing = -8
+text =
+Aim for the legs that support the
+body of the floating colossus...
+
+[NARGA_HINT1_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = 7
+margin_y = 0
+line_spacing = -8
+text =
+Thy legs cannot possibly
+carry thee away from its danger...
+
+[NARGA_HINT2_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 9
+margin_y = 13
+text =
+Aim for its eyes...
+
+[LEO_HINT1_CAPTION]
+rect = 0, 384, 512, 64
+margin_x = 5
+margin_y = 0
+line_spacing = -8
+text =
+Perhaps thou can use the
+pedestal of flames...
+
+[LEO_HINT2_CAPTION]
+rect = 0, 448, 512, 64
+margin_x = 6
+margin_y = 9
+text =
+It fears the flames...

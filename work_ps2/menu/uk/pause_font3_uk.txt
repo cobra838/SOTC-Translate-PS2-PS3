@@ -1,0 +1,400 @@
+# Original English atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = pause_font3_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFE
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_15]
+rect = 0, 0, 32, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 2
+margin_y = 2
+outline_width = 0
+text =
+Item
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_17]
+rect = 57, 0, 77, 14
+font_size = 13.75
+font_scale_x = 104
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Quit Game
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_16]
+rect = 153, 0, 56, 14
+font_size = 13
+font_scale_x = 106
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Options
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_10]
+rect = 0, 15, 168, 14
+font_size = 13.75
+font_scale_x = 99
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Are you sure you want to
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_14]
+rect = 0, 30, 98, 14
+font_size = 12.25
+font_scale_x = 109
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+quit the game?
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_1]
+rect = 128, 30, 128, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Shaman's Mask
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_2]
+rect = 0, 45, 128, 14
+font_size = 13
+font_scale_x = 107
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Whistling Arrow
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_3]
+rect = 128, 45, 128, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Mask of Strength
+
+[UK_REPLAY_MODE_PAUSE_ITEM_CHECKBOX_SP1_4]
+rect = 0, 60, 128, 14
+font_size = 12.5
+font_scale_x = 100
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Harpoon of Thunder
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_5]
+rect = 128, 60, 128, 14
+font_size = 13
+font_scale_x = 107
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Mask of Power
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_6]
+rect = 0, 75, 128, 14
+font_size = 12.75
+font_scale_x = 104
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Eye of the Colossus
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_7]
+rect = 128, 75, 128, 14
+font_size = 13
+font_scale_x = 104
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Mask of the Titans
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_8]
+rect = 0, 90, 128, 14
+font_size = 13.75
+font_scale_x = 102
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Fruit Tree Map
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_9]
+rect = 128, 90, 128, 14
+font_size = 13.75
+font_scale_x = 101
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Shaman's Cloak
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_10]
+rect = 0, 105, 128, 14
+font_size = 12
+font_scale_x = 95
+margin_x = 2
+margin_y = 2
+outline_width = 0
+text =
+Lizard Detection Stone
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_11]
+rect = 128, 105, 128, 14
+font_size = 12.5
+font_scale_x = 110
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Cloak of Force
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_12]
+rect = 0, 120, 128, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 3
+margin_y = 1
+outline_width = 0
+text =
+Sword of the Sun
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_13]
+rect = 128, 120, 128, 14
+font_size = 12
+font_scale_x = 103
+margin_x = 2
+margin_y = 2
+outline_width = 0
+text =
+Cloth of Desperation
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_14]
+rect = 0, 135, 128, 14
+font_size = 12.75
+font_scale_x = 105
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Cloak of Deception
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_15]
+rect = 128, 135, 128, 14
+font_size = 13
+font_scale_x = 108
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Flash Arrow
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_16]
+rect = 0, 150, 128, 14
+font_size = 13.5
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+outline_width = 0
+text =
+Queen's Sword
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_13]
+rect = 0, 165, 25, 14
+font_size = 12.5
+font_scale_x = 104
+margin_x = 1
+margin_y = 2
+outline_width = 0
+text =
+Yes
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_12]
+rect = 28, 165, 21, 14
+font_size = 13.5
+font_scale_x = 110
+margin_x = 1
+margin_y = 2
+outline_width = 0
+text =
+No
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_22]
+rect = 15, 210, 67, 14
+font_size = 12
+font_scale_x = 109
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+MAP Move
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_6]
+rect = 0, 225, 50, 14
+font_size = 11.5
+font_scale_x = 106
+margin_x = 1
+margin_y = 0
+outline_width = 1
+text =
+Confirm
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_56]
+rect = 51, 225, 31, 14
+font_size = 12.5
+font_scale_x = 99
+margin_x = 2
+margin_y = 0
+outline_width = 1
+text =
+Back
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_23]
+rect = 84, 225, 118, 14
+font_size = 13
+font_scale_x = 95
+margin_x = 0
+margin_y = 0
+outline_width = 1
+text =
+Zoom In/Zoom Out
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_26]
+rect = 2, 240, 108, 14
+font_size = 11.75
+font_scale_x = 103
+margin_x = 0
+margin_y = 0
+outline_width = 1
+text =
+Right Analog Stick
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_25]
+rect = 112, 240, 24, 14
+font_size = 12.5
+font_scale_x = 90
+margin_x = 1
+margin_y = 0
+outline_width = 1
+text =
+Left
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_11]
+rect = 177, 15, 11, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+...........
+...........
+...........
+..111......
+..1111.....
+..11111....
+..111111...
+..1111111..
+..111111...
+..11111....
+..1111.....
+..111......
+...........
+...........
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_18]
+rect = 189, 15, 14, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+..............
+..............
+..1111111111..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1111111111..
+..............
+..............
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP0_2]
+rect = 205, 15, 14, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+..............
+..............
+..1111111111..
+..11......11..
+..1.1....1.1..
+..1..1111..1..
+..1..1111..1..
+..1..1111..1..
+..1..1111..1..
+..1.1....1.1..
+..11......11..
+..1111111111..
+..............
+..............
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_3]
+rect = 1, 210, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #00000088; #020202FC; #828282FC; #FFFFFFFE; #3D3D3DFE; #00000042
+pixels =
+..........
+..........
+..........
+..........
+1222222221
+1344444431
+1533333351
+1222222221
+1344444431
+1533333351
+6111111116
+..........
+..........
+..........

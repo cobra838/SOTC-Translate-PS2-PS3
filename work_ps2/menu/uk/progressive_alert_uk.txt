@@ -1,0 +1,578 @@
+# Original English word atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = progressive_alert_uk
+canvas_width = 256
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_49]
+rect = 0, 0, 70, 14
+font_size = 13.75
+font_scale_x = 106
+margin_x = 1
+margin_y = 0
+text =
+WARNING
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_14]
+rect = 72, 0, 4, 14
+font_size = 11.75
+font_scale_x = 90
+margin_x = 0
+margin_y = 9
+text =
+.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_47]
+rect = 77, 0, 12, 14
+font_size = 12.5
+font_scale_x = 105
+margin_x = 1
+margin_y = 0
+text =
+If
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_46]
+rect = 90, 0, 33, 14
+font_size = 13
+font_scale_x = 108
+margin_x = 0
+margin_y = 3
+text =
+your
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_45]
+rect = 125, 0, 65, 14
+font_size = 13.25
+font_scale_x = 103
+margin_x = 1
+margin_y = 0
+text =
+television
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_44]
+rect = 193, 0, 34, 14
+font_size = 13.25
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+does
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_43]
+rect = 230, 0, 24, 14
+font_size = 13.75
+font_scale_x = 110
+margin_x = 1
+margin_y = 0
+text =
+NO
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_42]
+rect = 0, 15, 24, 14
+font_size = 14.5
+font_scale_x = 93
+margin_x = 1
+margin_y = 1
+text =
+not
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_41]
+rect = 25, 15, 55, 14
+font_size = 14.5
+font_scale_x = 94
+margin_x = 2
+margin_y = 1
+text =
+support
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_13]
+rect = 82, 15, 79, 14
+font_size = 13.75
+font_scale_x = 97
+margin_x = 2
+margin_y = 0
+text =
+progressive
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_12]
+rect = 163, 15, 32, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 1
+margin_y = 3
+text =
+scan
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_35]
+rect = 196, 15, 3, 14
+font_size = 11.75
+font_scale_x = 90
+margin_x = 0
+margin_y = 8
+text =
+,
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_38]
+rect = 202, 15, 33, 14
+font_size = 13
+font_scale_x = 108
+margin_x = 1
+margin_y = 3
+text =
+your
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_37]
+rect = 235, 15, 10, 14
+font_size = 12.25
+font_scale_x = 90
+margin_x = 3
+margin_y = 1
+text =
+?
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_16]
+rect = 0, 30, 45, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 0
+margin_y = 3
+text =
+screen
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_15]
+rect = 47, 30, 25, 14
+font_size = 13.25
+font_scale_x = 108
+margin_x = 1
+margin_y = 0
+text =
+will
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_33]
+rect = 74, 30, 19, 14
+font_size = 14.25
+font_scale_x = 90
+margin_x = 2
+margin_y = 2
+text =
+go
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_32]
+rect = 95, 30, 32, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 1
+margin_y = 0
+text =
+dark
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_31]
+rect = 130, 30, 31, 14
+font_size = 14.5
+font_scale_x = 90
+margin_x = 2
+margin_y = 0
+text =
+Wait
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_30]
+rect = 162, 30, 11, 14
+font_size = 13.25
+font_scale_x = 108
+margin_x = 2
+margin_y = 3
+text =
+a
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_29]
+rect = 174, 30, 28, 14
+font_size = 13.25
+font_scale_x = 109
+margin_x = 2
+margin_y = 0
+text =
+few
+
+[atlas_204_30_52_14]
+rect = 204, 30, 52, 14
+font_size = 13.25
+font_scale_x = 101
+margin_x = 0
+margin_y = 0
+text =
+seconds
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_28]
+rect = 0, 45, 26, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 0
+margin_y = 0
+text =
+and
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_27]
+rect = 28, 45, 24, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 1
+margin_y = 0
+text =
+the
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_26]
+rect = 55, 45, 38, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 0
+margin_y = 3
+text =
+menu
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_25]
+rect = 96, 45, 43, 14
+font_size = 12
+font_scale_x = 107
+margin_x = 2
+margin_y = 2
+text =
+return.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_28]
+rect = 142, 45, 37, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 0
+margin_y = 0
+text =
+there
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_27]
+rect = 181, 45, 13, 14
+font_size = 13.75
+font_scale_x = 90
+margin_x = 2
+margin_y = 0
+text =
+is
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_26]
+rect = 196, 45, 19, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 1
+margin_y = 3
+text =
+no
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_36]
+rect = 217, 45, 29, 14
+font_size = 13.5
+font_scale_x = 99
+margin_x = 1
+margin_y = 0
+text =
+YES
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_25]
+rect = 0, 60, 62, 14
+font_size = 12.5
+font_scale_x = 106
+margin_x = 1
+margin_y = 3
+text =
+response,
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_24]
+rect = 64, 60, 24, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 2
+margin_y = 0
+text =
+the
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_23]
+rect = 90, 60, 16, 14
+font_size = 14
+font_scale_x = 90
+margin_x = 2
+margin_y = 1
+text =
+to
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_23]
+rect = 108, 60, 39, 14
+font_size = 14
+font_scale_x = 98
+margin_x = 2
+margin_y = 3
+text =
+menu
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_22]
+rect = 150, 60, 13, 14
+font_size = 14.25
+font_scale_x = 95
+margin_x = 2
+margin_y = 0
+text =
+in
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_21]
+rect = 165, 60, 11, 14
+font_size = 14
+font_scale_x = 100
+margin_x = 2
+margin_y = 3
+text =
+a
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_20]
+rect = 177, 60, 28, 14
+font_size = 13.25
+font_scale_x = 105
+margin_x = 2
+margin_y = 0
+text =
+few
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_22]
+rect = 207, 60, 21, 14
+font_size = 14.25
+font_scale_x = 103
+margin_x = 1
+margin_y = 0
+text =
+Do
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_21]
+rect = 230, 60, 26, 14
+font_size = 12.75
+font_scale_x = 104
+margin_x = 2
+margin_y = 3
+text =
+you
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_19]
+rect = 0, 75, 56, 14
+font_size = 13.25
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+seconds.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_20]
+rect = 58, 75, 32, 14
+font_size = 13.25
+font_scale_x = 101
+margin_x = 2
+margin_y = 0
+text =
+wish
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_19]
+rect = 93, 75, 30, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 2
+margin_y = 0
+text =
+play
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_18]
+rect = 125, 75, 14, 14
+font_size = 14.5
+font_scale_x = 90
+margin_x = 3
+margin_y = 0
+text =
+in
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_17]
+rect = 142, 75, 39, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 2
+margin_y = 0
+text =
+mode
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_46]
+rect = 183, 75, 28, 14
+font_size = 13.25
+font_scale_x = 104
+margin_x = 2
+margin_y = 0
+text =
+The
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_18]
+rect = 214, 75, 6, 14
+font_size = 12.25
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+(
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_17]
+rect = 224, 75, 6, 14
+font_size = 12.5
+font_scale_x = 99
+margin_x = 1
+margin_y = 0
+text =
+)
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_31]
+rect = 0, 90, 49, 14
+font_size = 12.75
+font_scale_x = 107
+margin_x = 0
+margin_y = 0
+text =
+display
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_44]
+rect = 51, 90, 30, 14
+font_size = 13
+font_scale_x = 109
+margin_x = 1
+margin_y = 3
+text =
+now
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_43]
+rect = 83, 90, 36, 14
+font_size = 14
+font_scale_x = 100
+margin_x = 2
+margin_y = 1
+text =
+want
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_42]
+rect = 121, 90, 33, 14
+font_size = 13.25
+font_scale_x = 100
+margin_x = 2
+margin_y = 0
+text =
+keep
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_41]
+rect = 156, 90, 27, 14
+font_size = 13.25
+font_scale_x = 99
+margin_x = 2
+margin_y = 0
+text =
+this
+
+[atlas_0_105_24_14]
+rect = 0, 105, 24, 14
+font_size = 13
+font_scale_x = 101
+margin_x = 1
+margin_y = 0
+text =
+has
+
+[atlas_24_105_65_14]
+rect = 24, 105, 65, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 3
+margin_y = 0
+text =
+occurred
+
+[atlas_89_105_28_14]
+rect = 89, 105, 28, 14
+font_size = 13
+font_scale_x = 105
+margin_x = 2
+margin_y = 0
+text =
+this
+
+[atlas_117_105_54_14]
+rect = 117, 105, 54, 14
+font_size = 14
+font_scale_x = 97
+margin_x = 2
+margin_y = 0
+text =
+setting?
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_36]
+rect = 246, 15, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000080
+pixels =
+..........
+..........
+..........
+..........
+....11....
+...1111...
+..111111..
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+.22.......
+
+[atlas_127_30_3_14]
+rect = 127, 30, 3, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFF0; #FFFFFFD8; #FFFFFFFF; #FFFFFF30; #FFFFFF9A; #FFFFFF80
+pixels =
+...
+...
+...
+...
+...
+...
+...
+...
+12.
+334
+56.
+...
+...
+...
+
+[atlas_231_120_25_8]
+rect = 231, 120, 25, 8
+shape = rectangle
+color = #00000080

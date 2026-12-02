@@ -15,6 +15,10 @@ Rectangles fill every pixel of rect, replacing RGBA even where alpha is zero.
 Polyline blocks use shape = polyline, points = X,Y; X,Y; ... and stroke_width = 1.
 Points are relative to rect; fractional coordinates and widths are supported.
 Polylines use color and antialiasing; they do not close automatically.
+Polygon blocks use shape = polygon and points to draw a closed filled figure.
+For polylines and polygons, antialias = none preserves hard pixel edges.
+Bitmap blocks use shape = bitmap, pixel_palette = #RRGGBBAA; ... and pixels = followed by rows of hexadecimal palette indices (a dot means index 0).
+Bitmap pixels retain their palette colors; canvas scaling uses nearest-neighbor sampling.
 Shapes may use repeat = N and repeat_step = DX, DY (integer pixels).
 N includes the first copy; all copies must fit the canvas.
 Font, alignment, margins, outline and glow do not affect shapes.
@@ -736,6 +740,7 @@ class Block:
     stroke_width: float = 1.0
     repeat: int = 1
     repeat_step: tuple[int, int] = (0, 0)
+    pixel_palette: tuple[tuple[int, int, int, int], ...] = ()
 
 @dataclass
 class Menu:
@@ -795,7 +800,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             if not name or name.casefold() in names:
                 raise ValueError(f'line {number}: empty or duplicate block name {name!r}')
             names.add(name.casefold())
-            current = {'name': name, 'settings': replace(defaults), 'rect': None, 'assigned': set(), 'lines': [], 'has_text': False, 'shape': None, 'points': (), 'stroke_width': 1.0, 'repeat': 1, 'repeat_step': (0, 0)}
+            current = {'name': name, 'settings': replace(defaults), 'rect': None, 'assigned': set(), 'lines': [], 'has_text': False, 'shape': None, 'points': (), 'stroke_width': 1.0, 'repeat': 1, 'repeat_step': (0, 0), 'pixel_palette': ()}
             raw_blocks.append(current)
             in_text = False
             continue
@@ -812,14 +817,22 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             used = assigned if current is None else current['assigned']
             if key in used:
                 raise ValueError(f'repeated setting {key}')
-            if key == 'text' and current is not None:
+            if key in ('text', 'pixels') and current is not None:
+                if key == 'pixels' and current['shape'] != 'bitmap':
+                    raise ValueError('pixels requires shape = bitmap')
+                if key == 'text' and current['shape'] == 'bitmap':
+                    raise ValueError('bitmap requires pixels instead of text')
                 current['has_text'] = in_text = True
                 if value:
                     current['lines'].append(value)
             elif key == 'shape' and current is not None:
-                if value not in ('rectangle', 'polyline'):
-                    raise ValueError('shape must be rectangle or polyline')
+                if value not in ('rectangle', 'polyline', 'polygon', 'bitmap'):
+                    raise ValueError('shape must be rectangle, polyline, polygon or bitmap')
                 current['shape'] = value
+            elif key == 'pixel_palette' and current is not None:
+                current['pixel_palette'] = tuple(rgba(v.strip()) for v in value.split(';'))
+                if not 1 <= len(current['pixel_palette']) <= 16:
+                    raise ValueError('pixel_palette requires 1..16 RGBA colors')
             elif key == 'points' and current is not None:
                 points = tuple((tuple((float(v.strip()) for v in pair.split(','))) for pair in value.split(';')))
                 if len(points) < 2 or any((len(pair) != 2 for pair in points)):
@@ -891,16 +904,33 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         name = raw['name']
         if raw['rect'] is None:
             raise ValueError(f'[{name}]: rect is required')
-        if raw['shape'] and raw['has_text']:
+        if raw['shape'] and raw['shape'] != 'bitmap' and raw['has_text']:
             raise ValueError(f'[{name}]: shape and text cannot be combined')
         if not raw['shape'] and (not raw['has_text']):
             raise ValueError(f'[{name}]: text or shape is required')
-        if raw['shape'] == 'polyline' and (not raw['points']):
-            raise ValueError(f'[{name}]: polyline requires points')
-        if raw['shape'] != 'polyline' and raw['assigned'] & {'points', 'stroke_width'}:
-            raise ValueError(f'[{name}]: points and stroke_width require shape = polyline')
+        if raw['shape'] in ('polyline', 'polygon') and (not raw['points']):
+            raise ValueError(f'[{name}]: {raw["shape"]} requires points')
+        if raw['shape'] == 'polygon' and len(raw['points']) < 3:
+            raise ValueError(f'[{name}]: polygon requires at least three points')
+        if raw['shape'] not in ('polyline', 'polygon') and 'points' in raw['assigned']:
+            raise ValueError(f'[{name}]: points require shape = polyline or polygon')
+        if raw['shape'] != 'polyline' and 'stroke_width' in raw['assigned']:
+            raise ValueError(f'[{name}]: stroke_width requires shape = polyline')
         if not raw['shape'] and raw['assigned'] & {'repeat', 'repeat_step'}:
             raise ValueError(f'[{name}]: repeat and repeat_step require a shape')
+        if raw['shape'] == 'bitmap':
+            rows = [line.strip() for line in raw['lines'] if line.strip()]
+            bw, bh = raw['rect'][2:]
+            if not raw['has_text'] or not raw['pixel_palette']:
+                raise ValueError(f'[{name}]: bitmap requires pixel_palette and pixels')
+            if len(rows) != bh or any(len(row) != bw for row in rows):
+                raise ValueError(f'[{name}]: bitmap rows must match rect dimensions')
+            for row in rows:
+                if any(c not in '.0123456789abcdefABCDEF' or (0 if c == '.' else int(c, 16)) >= len(raw['pixel_palette']) for c in row):
+                    raise ValueError(f'[{name}]: invalid bitmap palette index')
+            raw['lines'] = rows
+        elif raw['pixel_palette']:
+            raise ValueError(f'[{name}]: pixel_palette requires shape = bitmap')
         raw['settings'] = scale_style(raw['settings'], names, sx, sy)
         if 'rect' in names:
             x, y, w, h = raw['rect']
@@ -939,7 +969,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             lines.pop(0)
         while lines and (not lines[-1].strip()):
             lines.pop()
-        blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step']))
+        blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step'], raw['pixel_palette']))
     return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'])
 
 def render_block(block: Block, font_spec, force: bool, button_font_spec=None) -> tuple[Image.Image, float]:
@@ -949,10 +979,19 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
     size = s.font_size
     if block.shape == 'rectangle':
         tile.paste(rgba(s.color), (0, 0, w, h))
-    elif block.shape == 'polyline':
-        scale = 8
+    elif block.shape == 'bitmap':
+        rows = block.text.splitlines()
+        data = bytes(channel for row in rows for c in row for channel in block.pixel_palette[0 if c == '.' else int(c, 16)])
+        tile = Image.frombytes('RGBA', (len(rows[0]), len(rows)), data)
+        tile = tile.resize((w, h), Image.Resampling.NEAREST)
+    elif block.shape in ('polyline', 'polygon'):
+        scale = 1 if s.antialias == 'none' else 8
         mask = Image.new('L', (w * scale, h * scale))
-        ImageDraw.Draw(mask).line([(round(x * scale), round(y * scale)) for x, y in block.points], fill=255, width=max(1, round(block.stroke_width * scale)), joint='curve')
+        points = [(round(x * scale), round(y * scale)) for x, y in block.points]
+        if block.shape == 'polygon':
+            ImageDraw.Draw(mask).polygon(points, fill=255)
+        else:
+            ImageDraw.Draw(mask).line(points, fill=255, width=max(1, round(block.stroke_width * scale)), joint='curve')
         mask = mask.resize((w, h), Image.Resampling.BOX)
         color = rgba(s.color)
         tile.paste(color, (0, 0, w, h))
@@ -1064,6 +1103,15 @@ def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=
         raw = im.tobytes()
         return zip(raw[0::4], raw[1::4], raw[2::4], raw[3::4])
     colors = set(pixels(image))
+    chromatic = {pixel for pixel in colors if pixel[3] and max(pixel[:3]) - min(pixel[:3]) > 2}
+    if len(colors | {(0, 0, 0, 0)}) > count and 0 < len(chromatic) <= count // 4:
+        # Reserve small icon palettes separately from neutral text and halo shades.
+        neutral = Image.frombytes('RGBA', image.size, b''.join(bytes((0, 0, 0, 0) if pixel in chromatic else pixel) for pixel in pixels(image)))
+        neutral_fixed = [pixel for pixel in fixed_colors if max(pixel[:3]) - min(pixel[:3]) <= 2]
+        reduced = neutral_palette(neutral, count - len(chromatic), neutral_fixed, normalize_alpha)
+        if reduced is not None:
+            image = Image.frombytes('RGBA', image.size, b''.join(bytes(original if original in chromatic else grey) for original, grey in zip(pixels(image), pixels(reduced))))
+            colors = set(pixels(image))
     if len(colors | {(0, 0, 0, 0)}) > count and all(max(pixel[:3]) - min(pixel[:3]) <= 2 for pixel in colors):
         reduced = neutral_palette(image, count, fixed_colors, normalize_alpha)
         if reduced is not None:
@@ -1169,7 +1217,10 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
                     canvas.paste(tile, position)
                 else:
                     canvas.alpha_composite(tile, position)
-            fixed_colors.append(rgba(s.color))
+            if block.shape == 'bitmap':
+                fixed_colors.extend(block.pixel_palette)
+            else:
+                fixed_colors.append(rgba(s.color))
             print(f'[{block.name}]: rect={block.rect}, shape={block.shape}')
         else:
             canvas.alpha_composite(tile, block.rect[:2])

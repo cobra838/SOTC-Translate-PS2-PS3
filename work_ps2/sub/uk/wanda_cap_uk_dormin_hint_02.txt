@@ -1,0 +1,91 @@
+texture = wanda_cap_uk_dormin_hint_02
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #dbdadade
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = -6
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 1
+glow_spread = 1
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[KIRIN_HINT1_CAPTION]
+rect = 0, 0, 512, 64
+margin_x = 4
+margin_y = 0
+line_spacing = -7
+text =
+One strategy to consider is to
+hide thyself underground...
+
+[KIRIN_HINT2_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 7
+margin_y = -4
+line_spacing = -2
+text =
+Deceive the colossus
+to reach its back...
+
+[MINO_B_HINT1_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 3
+margin_y = -4
+line_spacing = -7
+text =
+Use thy sword
+to find its vitals...
+
+[MINO_B_HINT2_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = 4
+margin_y = -4
+line_spacing = -8
+text =
+Find a place where
+thou art hidden...
+
+[EEL_HINT1_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = 5
+margin_y = -4
+line_spacing = -3
+text =
+Swim on the lake surface
+to draw out the colossus...
+
+[EEL_HINT2_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 4
+margin_y = -5
+line_spacing = -2
+text =
+Grab on to the
+colossus's tail...
+
+[EEL_HINT3_CAPTION]
+rect = 0, 384, 512, 64
+margin_x = 5
+margin_y = 0
+line_spacing = -8
+text =
+Sever the power of the
+radiating horn at its root...

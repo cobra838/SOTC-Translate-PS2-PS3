@@ -1,0 +1,239 @@
+texture = time_attack_font_uk
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_TIME_ATTACK_END_TIME_ATTACK_END_16]
+rect = 0, 0, 35, 14
+font_size = 14
+font_scale_x = 97
+margin_x = 0
+margin_y = 1
+text =
+Time
+
+[UK_TIME_ATTACK_END_TIME_ATTACK_END_15]
+rect = 37, 0, 46, 14
+font_size = 14
+font_scale_x = 100
+margin_x = 1
+margin_y = 0
+text =
+Attack
+
+[UK_REPLAY_MODE_END_REPLAY_END_11]
+rect = 85, 0, 40, 14
+font_size = 13.25
+font_scale_x = 108
+margin_x = 2
+margin_y = 1
+text =
+Mode
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_IN_15]
+rect = 0, 15, 97, 14
+font_size = 13
+font_scale_x = 105
+margin_x = 3
+margin_y = 1
+text =
+Challenge this
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_IN_12]
+rect = 106, 15, 11, 14
+font_size = 14.5
+font_scale_x = 90
+margin_x = 1
+margin_y = 0
+text =
+#
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_IN_14]
+rect = 0, 30, 58, 14
+font_size = 13
+font_scale_x = 101
+margin_x = 3
+margin_y = 1
+text =
+colossus
+
+[UK_REPLAY_MODE_END_REPLAY_END_15]
+rect = 60, 30, 8, 14
+font_size = 12.25
+font_scale_x = 102
+margin_x = 1
+margin_y = 1
+text =
+?
+
+[UK_REPLAY_MODE_IN_REPLAY_IN_10]
+rect = 70, 30, 39, 14
+font_size = 13
+font_scale_x = 102
+margin_x = 3
+margin_y = 1
+text =
+Begin
+
+[UK_REPLAY_MODE_END_REPLAY_END_14]
+rect = 0, 45, 26, 14
+font_size = 13.75
+font_scale_x = 99
+margin_x = 2
+margin_y = 0
+text =
+End
+
+[UK_REPLAY_MODE_OVER_ALERT_REPLAY_OVER_3]
+rect = 31, 45, 37, 14
+font_size = 13.75
+font_scale_x = 100
+margin_x = 2
+margin_y = 1
+text =
+Retry
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_IN_13]
+rect = 69, 45, 36, 14
+font_size = 14.25
+font_scale_x = 98
+margin_x = 2
+margin_y = 1
+text =
+Limit
+
+[UK_REPLAY_MODE_PAUSE_REPLAY_PAUSE_15]
+rect = 0, 60, 63, 14
+font_size = 13.75
+font_scale_x = 100
+margin_x = 2
+margin_y = 1
+text =
+Continue
+
+[UK_TIME_ATTACK_TIME_TIME_ATTACK_TIME_6]
+rect = 67, 60, 57, 14
+font_size = 13.75
+font_scale_x = 102
+margin_x = 1
+margin_y = 1
+text =
+Running
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_IN_21]
+rect = 1, 75, 105, 14
+font_size = 13.25
+font_scale_x = 107
+margin_x = 1
+margin_y = 1
+text =
+Current Record
+
+[UK_TIME_ATTACK_TIME_TIME_ATTACK_TIME_4]
+rect = 0, 90, 72, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 2
+margin_y = 2
+text =
+Remaining
+
+[UK_REPLAY_MODE_END_REPLAY_END_13]
+rect = 76, 90, 25, 14
+font_size = 14.25
+font_scale_x = 95
+margin_x = 1
+margin_y = 1
+text =
+Yes
+
+[UK_REPLAY_MODE_END_REPLAY_END_12]
+rect = 104, 90, 21, 14
+font_size = 14.25
+font_scale_x = 109
+margin_x = 1
+margin_y = 1
+text =
+No
+
+[UK_REPLAY_MODE_END_REPLAY_END_10]
+rect = 0, 105, 91, 14
+font_size = 14.25
+font_scale_x = 94
+margin_x = 2
+margin_y = 1
+text =
+Reminiscence
+
+[UK_REPLAY_MODE_END_REPLAY_END_16]
+rect = 117, 15, 11, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+...........
+...........
+...........
+..111......
+..1111.....
+..11111....
+..111111...
+..111111...
+..11111....
+..1111.....
+..111......
+...........
+...........
+...........
+
+[UK_TIME_ATTACK_IN_TIME_ATTACK_CHECK_1]
+rect = 93, 105, 35, 23
+shape = bitmap
+pixel_palette = #00000000; #0000004E; #030303CC; #4B4B4BF4; #D2D2D2FF; #FFFFFFFF
+pixels =
+............................122221.
+...........................2345542.
+.........................124555321.
+........................23455431...
+......................124555421....
+.....................13455532......
+....................23555431.......
+...................24555421........
+.................12455532..........
+122221..........13455532...........
+2455431........13555531............
+13455531......13555531.............
+.1355542.....13555531..............
+..2355542...13555531...............
+...2455531.13555531................
+...135555313455531.................
+....1355553455531..................
+.....24555555542...................
+.....1355555542....................
+......245555531....................
+......13455431.....................
+.......122221......................
+...................................

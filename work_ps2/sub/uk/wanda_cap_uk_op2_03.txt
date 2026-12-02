@@ -1,0 +1,77 @@
+texture = wanda_cap_uk_op2_03
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[DEMO2_CUT37_1_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = 9
+margin_y = 0
+line_spacing = -2
+text =
+With that sword, however...
+it may not be impossible.
+
+[DEMO2_CUT37_1_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 4
+margin_y = 13
+text =
+Really?!
+
+[DEMO2_CUT37_1_CAPTION_3]
+rect = 0, 128, 512, 64
+margin_x = -4
+margin_y = -1
+line_spacing = -7
+text =
+That is, of course, if thou manage
+to accomplish what we asketh.
+
+[DEMO2_CUT37_1_CAPTION_4]
+rect = 0, 192, 512, 64
+margin_x = 7
+margin_y = 8
+text =
+What do I have to do?
+
+[DEMO2_CUT37_3_CAPTION_1]
+rect = 0, 256, 512, 64
+margin_x = 3
+margin_y = 0
+line_spacing = -7
+text =
+Behold the idols that stand along the wall...
+Thou art to destroy all of them.
+
+[DEMO2_CUT37_3_CAPTION_2]
+rect = 0, 320, 512, 64
+margin_x = 12
+margin_y = -1
+line_spacing = -7
+text =
+But those idols cannot be destroyed--
+by the mere hands of a mortal...

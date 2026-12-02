@@ -1,0 +1,140 @@
+texture = game_over_layout_uk
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_4]
+rect = 0, 0, 37, 14
+font = Lucida Sans Unicode
+font_size = 14.75
+font_scale_x = 93
+margin_x = 1
+margin_y = 0
+text =
+Retry
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_3]
+rect = 39, 0, 31, 14
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 109
+margin_x = 1
+margin_y = 0
+text =
+Quit
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_12]
+rect = 0, 15, 115, 14
+font = Lucida Sans Unicode
+font_size = 13
+font_scale_x = 103
+margin_x = 0
+margin_y = 0
+text =
+Would you like to
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_11]
+rect = 0, 30, 117, 14
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+margin_x = 0
+margin_y = 0
+text =
+quit and return to
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_10]
+rect = 0, 45, 113, 14
+font = Lucida Sans Unicode
+font_size = 13.25
+font_scale_x = 105
+margin_x = 0
+margin_y = 0
+text =
+the Title Screen?
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_15]
+rect = 0, 60, 24, 14
+font = Lucida Sans Unicode
+font_size = 14.5
+font_scale_x = 90
+margin_x = 0
+margin_y = 0
+text =
+Yes
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_14]
+rect = 27, 60, 20, 14
+font = Lucida Sans Unicode
+font_size = 14
+font_scale_x = 105
+margin_x = 1
+margin_y = 0
+text =
+No
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_1]
+rect = 0, 75, 128, 29
+font = Palatino Linotype
+font_size = 14
+font_scale_x = 98
+margin_x = 26
+margin_y = 9
+glow_mode = distance
+glow_radius = 5
+glow_spread = 1
+glow_strength = 0.7
+text =
+Game Over
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_13]
+rect = 93, 0, 11, 14
+shape = bitmap
+pixel_palette = #00000000; #FEFEFEFE
+pixels =
+...........
+...........
+...........
+..111......
+..1111.....
+..11111....
+..111111...
+..1111111..
+..111111...
+..11111....
+..1111.....
+..111......
+...........
+...........
+
+[atlas_105_0_23_14]
+rect = 105, 0, 23, 14
+shape = rectangle
+color = #02020282

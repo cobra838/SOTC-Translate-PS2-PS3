@@ -1,0 +1,83 @@
+texture = wanda_cap_uk_dormin_hint_05
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #dbdadade
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = -6
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 1
+glow_spread = 1
+glow_color = #000000FF
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[MINO_C_HINT1_CAPTION]
+rect = 0, 0, 512, 64
+margin_x = -6
+margin_y = 0
+line_spacing = -7
+text =
+A fight on the ground is unfavourable...
+Find a place where thou hast an advantage.
+
+[MINO_C_HINT2_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 4
+margin_y = 12
+text =
+Find much higher ground...
+
+[MINO_C_HINT3_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 7
+margin_y = 9
+text =
+Find its hidden vitals...
+
+[EVIS_HINT1_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = -1
+margin_y = 0
+line_spacing = -8
+text =
+There should be a place where
+thee can approach whilst hiding...
+
+[EVIS_HINT2_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = -1
+margin_y = 12
+text =
+Its response will be thy road...
+
+[EVIS_HINT3_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 11
+margin_y = 12
+text =
+Climb higher from that place...
+
+[EVIS_HINT4_CAPTION]
+rect = 0, 384, 512, 64
+margin_x = 11
+margin_y = -4
+line_spacing = -8
+text =
+The vitals are in a place
+thou cannot reach from there...

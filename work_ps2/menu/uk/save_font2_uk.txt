@@ -1,0 +1,439 @@
+# Original English atlas. Shared source pixels are drawn once; XFF is unchanged.
+texture = save_font2_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_11]
+rect = 0, 0, 154, 14
+font_size = 13.25
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+text =
+No memory card (PS2)
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_10]
+rect = 0, 15, 55, 14
+font_size = 14.25
+font_scale_x = 95
+margin_x = 1
+margin_y = 0
+text =
+inserted
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_7]
+rect = 58, 15, 14, 14
+font_size = 14.25
+font_scale_x = 95
+margin_x = 1
+margin_y = 1
+text =
+in
+
+[UK_SAVE_SEQUENCE_LAYOUT_SLOT_SELECT_10]
+rect = 74, 15, 115, 14
+font_size = 13.75
+font_scale_x = 110
+margin_x = 3
+margin_y = 1
+text =
+MEMORY CARD
+
+[UK_SAVE_SEQUENCE_LAYOUT_SLOT_SELECT_11]
+rect = 191, 15, 26, 14
+font_size = 14
+font_scale_x = 97
+margin_x = 1
+margin_y = 0
+text =
+slot
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_14]
+rect = 220, 15, 14, 14
+font_size = 13.75
+font_scale_x = 91
+margin_x = 2
+margin_y = 1
+text =
+1.
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_3]
+rect = 236, 15, 15, 14
+font_size = 14.25
+font_scale_x = 90
+margin_x = 2
+margin_y = 1
+text =
+2.
+
+[UK_SAVE_SEQUENCE_LAYOUT_MEMOCA_CHECK_18]
+rect = 0, 30, 64, 14
+font_size = 13
+font_scale_x = 108
+margin_x = 1
+margin_y = 1
+text =
+Checking
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_19]
+rect = 67, 30, 103, 14
+font_size = 14.25
+font_scale_x = 98
+margin_x = 2
+margin_y = 1
+text =
+Do not remove
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_12]
+rect = 172, 30, 47, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 1
+margin_y = 1
+text =
+analog
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_10]
+rect = 0, 45, 196, 14
+font_size = 13.5
+font_scale_x = 110
+margin_x = 0
+margin_y = 1
+text =
+controller (DUALSHOCK®2)
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_11]
+rect = 199, 45, 6, 14
+font_size = 13.25
+font_scale_x = 109
+margin_x = 1
+margin_y = 10
+text =
+,
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_16]
+rect = 0, 60, 210, 14
+font_size = 14.25
+font_scale_x = 96
+margin_x = 1
+margin_y = 0
+text =
+or reset/switch off the console.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_19]
+rect = 230, 60, 25, 14
+font_size = 12.5
+font_scale_x = 109
+margin_x = 1
+margin_y = 2
+text =
+Yes
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_6]
+rect = 0, 75, 170, 14
+font_size = 13.75
+font_scale_x = 100
+margin_x = 2
+margin_y = 0
+text =
+Insufficient free space on
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_6]
+rect = 173, 75, 73, 14
+font_size = 14.5
+font_scale_x = 97
+margin_x = 1
+margin_y = 0
+text =
+Shadow of
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_5]
+rect = 0, 90, 144, 14
+font_size = 13.25
+font_scale_x = 101
+margin_x = 2
+margin_y = 1
+text =
+the Colossus requires
+
+[UK_SAVE_SEQUENCE_LAYOUT_MEMOCA_NOTHING_13]
+rect = 147, 90, 14, 14
+font_size = 13.75
+font_scale_x = 90
+margin_x = 3
+margin_y = 0
+text =
+#
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_7]
+rect = 164, 90, 20, 14
+font_size = 14.75
+font_scale_x = 92
+margin_x = 2
+margin_y = 1
+text =
+KB
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_8]
+rect = 186, 90, 46, 14
+font_size = 14.75
+font_scale_x = 91
+margin_x = 2
+margin_y = 0
+text =
+of free
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_4]
+rect = 0, 105, 127, 14
+font_size = 13.25
+font_scale_x = 103
+margin_x = 1
+margin_y = 1
+text =
+space to save data.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_14]
+rect = 149, 105, 59, 14
+font_size = 12.75
+font_scale_x = 110
+margin_x = 3
+margin_y = 2
+text =
+Memory
+
+[UK_SAVE_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_10]
+rect = 214, 105, 36, 14
+font_size = 13.75
+font_scale_x = 103
+margin_x = 1
+margin_y = 4
+text =
+error
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_13]
+rect = 0, 120, 88, 14
+font_size = 13.25
+font_scale_x = 103
+margin_x = 3
+margin_y = 1
+text =
+Please check
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_12]
+rect = 89, 120, 94, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 2
+margin_y = 1
+text =
+and try again.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_13]
+rect = 0, 135, 103, 14
+font_size = 14.5
+font_scale_x = 94
+margin_x = 1
+margin_y = 0
+text =
+is unformatted.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_11]
+rect = 106, 135, 50, 14
+font_size = 14.5
+font_scale_x = 94
+margin_x = 2
+margin_y = 1
+text =
+Format
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_15]
+rect = 0, 150, 75, 14
+font_size = 13.75
+font_scale_x = 102
+margin_x = 1
+margin_y = 1
+text =
+Formatting
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATED_10]
+rect = 80, 150, 120, 14
+font_size = 13
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+text =
+Format complete.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_18]
+rect = 234, 150, 22, 14
+font_size = 13.5
+font_scale_x = 110
+margin_x = 2
+margin_y = 1
+text =
+No
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_10]
+rect = 0, 165, 44, 14
+font_size = 12.75
+font_scale_x = 110
+margin_x = 1
+margin_y = 1
+text =
+failed!
+
+[UK_SAVE_SEQUENCE_LAYOUT_SAVE_START_ALERT_10]
+rect = 53, 165, 162, 14
+font_size = 12.75
+font_scale_x = 108
+margin_x = 5
+margin_y = 1
+text =
+Would you like to save?
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_10]
+rect = 219, 165, 37, 14
+font_size = 13.75
+font_scale_x = 103
+margin_x = 1
+margin_y = 1
+text =
+Retry
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_11]
+rect = 0, 180, 63, 14
+font_size = 13.5
+font_scale_x = 103
+margin_x = 1
+margin_y = 1
+text =
+Continue
+
+[UK_SAVE_SEQUENCE_LAYOUT_CONTINUE_GAME_10]
+rect = 65, 180, 100, 14
+font_size = 12.5
+font_scale_x = 110
+margin_x = 2
+margin_y = 1
+text =
+without saving
+
+[UK_SAVE_SEQUENCE_LAYOUT_SAVEFILE_OVERWRITE_ALERT_12]
+rect = 0, 195, 66, 14
+font_size = 13.75
+font_scale_x = 106
+margin_x = 0
+margin_y = 1
+text =
+overwrite
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVING_ALERT_19]
+rect = 70, 195, 79, 14
+font_size = 12.5
+font_scale_x = 108
+margin_x = 2
+margin_y = 1
+text =
+Saving data
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVE_FAIL_16]
+rect = 0, 210, 78, 14
+font_size = 14.25
+font_scale_x = 98
+margin_x = 1
+margin_y = 0
+text =
+Save failed!
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVE_FAIL_15]
+rect = 81, 210, 44, 14
+font_size = 13
+font_scale_x = 106
+margin_x = 2
+margin_y = 1
+text =
+Check
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVE_FAIL_11]
+rect = 128, 210, 72, 14
+font_size = 12.75
+font_scale_x = 106
+margin_x = 1
+margin_y = 1
+text =
+and please
+
+[UK_SAVE_SEQUENCE_LAYOUT_CONTINUE_GAME_14]
+rect = 0, 225, 37, 14
+font_size = 12.5
+font_scale_x = 110
+margin_x = 0
+margin_y = 4
+text =
+game
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_12]
+rect = 218, 0, 13, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+.............
+.............
+...111.......
+...1111......
+...11111.....
+...111111....
+...1111111...
+...111111....
+...11111.....
+...1111......
+...111.......
+.............
+.............
+.............
+
+[atlas_178_0_38_15]
+rect = 178, 0, 38, 15
+shape = bitmap
+pixel_palette = #00000000; #FFFFFF28; #FFFFFF90; #FFFFFFC0; #FFFFFFA0; #FFFFFF5A; #FFFFFF40; #FFFFFF80; #FFFFFFFF; #FFFFFFB0; #FFFFFFF0; #FFFFFFD0; #FFFFFF70; #FFFFFF10; #FFFFFFE0
+pixels =
+......................................
+...12345.......236....................
+...734881......889....................
+......A87......882....................
+.....4886......B8C....................
+....6884.......986....................
+....38BD.......78D....................
+....985........6E.....................
+....1982.......D2.....................
+.....11........16.......16.......15...
+....6881.......E87.....DA8C.....1A81..
+....6881.......A82.....DA8C.....58A...
+.....66........15.......15......485...
+................................E4....
+....................D661.......1ED....

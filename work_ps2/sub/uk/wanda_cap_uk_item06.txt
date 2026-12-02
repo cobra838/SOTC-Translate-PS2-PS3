@@ -1,0 +1,79 @@
+texture = wanda_cap_uk_item06
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Papyrus
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+color = #FFFFFFFF
+align = center
+vertical_align = center
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+letter_spacing = 0
+outline_width = 1
+outline_color = #000000FF
+glow_radius = 2
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[INVISIBLE_MANTLE_CAPTION_3]
+rect = 0, 0, 512, 64
+margin_x = 3
+margin_y = -4
+line_spacing = 1
+text =
+thou shalt become
+invisible to the colossus...
+
+[EXPLODE_ARROW_CAPTION_1]
+rect = 0, 64, 512, 64
+margin_x = 5
+margin_y = -3
+line_spacing = -3
+text =
+That is a
+Flash Arrow...
+
+[EXPLODE_ARROW_CAPTION_2]
+rect = 0, 128, 512, 64
+margin_x = 7
+margin_y = 12
+text =
+That arrow explodes...
+
+[EXPLODE_ARROW_CAPTION_3]
+rect = 0, 192, 512, 64
+margin_x = 9
+margin_y = 2
+line_spacing = -11
+text =
+Thou may be able to injure a colossus
+without aiming for the vitals...
+
+[QUEEN_SWORD_CAPTION_1]
+rect = 0, 256, 512, 64
+margin_x = 7
+margin_y = -2
+line_spacing = -2
+text =
+Ahh...
+That is the Queen's Sword...
+
+[QUEEN_SWORD_CAPTION_2]
+rect = 0, 320, 512, 64
+margin_x = 3
+margin_y = -4
+line_spacing = -2
+text =
+It can inflict a mortal blow
+with one strike to the vitals.
