@@ -1,0 +1,34 @@
+texture = scei_C_l
+canvas_width = 512
+canvas_height = 16
+strip_width = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+font = Lucida Sans Unicode
+font_size = 13.25
+font_scale_x = 105
+bold = false
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = left
+vertical_align = top
+margin_x = 3
+margin_y = 1
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[scei_C_l]
+rect = 0, 0, 512, 16
+text =
+© 2005 Sony Computer Entertainment Inc. All Rights Reserved.

@@ -2,7 +2,10 @@
 
 Global settings before the first [block]:
 texture (required): Output name, with no extension or ending in .nto or .png. Output is always PNG; no source image or NTO is opened.
-canvas_width (512), canvas_height (256): Output dimensions in pixels.
+canvas_width (512), canvas_height (256): Logical canvas dimensions in pixels.
+strip_width (0): 0 keeps the canvas layout. A positive width cuts the finished canvas into vertical strips and stacks them top to bottom, as in ICO subtitles.
+For scei_C_l use canvas_width = 512, canvas_height = 16, strip_width = 128: output is 128x64.
+Rectangles and text placement refer to the logical canvas, before packing.
 color_mode (indexed): indexed uses a palette; rgba saves pixels without a palette.
 colors (16): Palette size, 16 or 256; ignored when color_mode = rgba.
 alpha (128): Output PNG alpha for fully opaque pixels, integer 0..255. 128 keeps PS2 alpha; 255 uses ordinary PNG alpha. Applies to the whole sheet, including shapes, outline and glow. Color AA still specifies opacity 0..255.
@@ -727,7 +730,7 @@ def rewrite_txt(source: Path, target: Path, updates: list[dict], *, menu: bool=F
         stream.write((b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + ''.join(result).encode('utf-8'))
     print(f'Created {target} (scaled settings)')
 STYLE_KEYS = {field.name for field in fields(Settings)} - {'canvas_width', 'canvas_height', 'background', 'alpha', 'color_mode'}
-SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode'}
+SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode', 'strip_width'}
 
 @dataclass
 class Block:
@@ -751,6 +754,7 @@ class Menu:
     blocks: list[Block]
     alpha: int = 128
     color_mode: str = 'indexed'
+    strip_width: int = 0
 
 def value_for(key: str, value: str, settings: Settings):
     if len(value) >= 2 and value[0] in '"\'' and (value[-1] == value[0]):
@@ -786,7 +790,7 @@ def validate_style(s: Settings) -> None:
 
 def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_keys: str | None=None, updates: list | None=None) -> Menu:
     defaults = Settings(font_size=15.0, margin_x=0, margin_y=0)
-    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed'}
+    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed', 'strip_width': 0}
     assigned = set()
     names = set()
     raw_blocks = []
@@ -876,11 +880,16 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         raise ValueError('texture must be a name without an extension, or end in .nto or .png')
     output_name(name)
     width, height = (sheet['canvas_width'], sheet['canvas_height'])
-    names, sx, sy = scale_parameters((width, height), canvas_size, scale_keys, {'rect', 'points', 'repeat_step', 'stroke_width'})
+    names, sx, sy = scale_parameters((width, height), canvas_size, scale_keys, {'rect', 'points', 'repeat_step', 'stroke_width', 'strip_width'})
     if canvas_size is not None:
         width, height = canvas_size
     if width < 1 or height < 1:
         raise ValueError('canvas_width and canvas_height must be positive')
+    strip_width = sheet['strip_width']
+    if 'strip_width' in names:
+        strip_width = round(strip_width * sx)
+    if strip_width < 0 or strip_width > width or (sheet['strip_width'] and not strip_width):
+        raise ValueError('strip_width must be 0 or between 1 and canvas_width')
     if sheet['color_mode'] not in ('indexed', 'rgba'):
         raise ValueError('color_mode must be indexed or rgba')
     if sheet['color_mode'] == 'indexed':
@@ -898,7 +907,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         if not names:
             raise ValueError('--export-txt requires --canvas-width, --canvas-height and --auto-scale')
         scaled = scale_style(defaults, names, sx, sy)
-        updates.append(dict(canvas_width=width, canvas_height=height, **{key: getattr(scaled, key) for key in sorted(names & SCALE_STYLE_KEYS)}))
+        updates.append(dict(canvas_width=width, canvas_height=height, **({'strip_width': strip_width} if 'strip_width' in names else {}), **{key: getattr(scaled, key) for key in sorted(names & SCALE_STYLE_KEYS)}))
     blocks = []
     for raw in raw_blocks:
         name = raw['name']
@@ -970,7 +979,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         while lines and (not lines[-1].strip()):
             lines.pop()
         blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step'], raw['pixel_palette']))
-    return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'])
+    return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'], strip_width)
 
 def render_block(block: Block, font_spec, force: bool, button_font_spec=None) -> tuple[Image.Image, float]:
     s = block.settings
@@ -1187,6 +1196,21 @@ def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=
     result.info['transparency'] = bytes(((128 if entry[3] == 255 else entry[3] // 2) if alpha_max == 128 else entry[3] * alpha_max // 255 for entry in entries))
     return result
 
+def pack_strips(canvas: Image.Image, strip_width: int) -> Image.Image:
+    # Generalized from ICO tools/ico_subtitles.py::render crop/paste packing.
+    if strip_width == 0:
+        return canvas
+    if strip_width < 1 or strip_width > canvas.width:
+        raise ValueError('strip_width must be between 1 and canvas width')
+    packed = Image.new(canvas.mode, (strip_width, math.ceil(canvas.width / strip_width) * canvas.height))
+    if canvas.mode == 'P':
+        packed.putpalette(canvas.getpalette())
+        packed.info.update(canvas.info)
+    for i, left in enumerate(range(0, canvas.width, strip_width)):
+        packed.paste(canvas.crop((left, 0, min(left + strip_width, canvas.width), canvas.height)), (0, i * canvas.height))
+    return packed
+
+
 def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
     canvas = Image.new('RGBA', (menu.width, menu.height))
     fonts = {}
@@ -1226,8 +1250,10 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
             canvas.alpha_composite(tile, block.rect[:2])
             print(f'[{block.name}]: rect={block.rect}, font_size={size:g}')
     if menu.color_mode == 'rgba':
-        return rgba_png(canvas, menu.alpha)
-    return indexed_png(canvas, menu.colors, fixed_colors, menu.alpha)
+        image = rgba_png(canvas, menu.alpha)
+    else:
+        image = indexed_png(canvas, menu.colors, fixed_colors, menu.alpha)
+    return pack_strips(image, menu.strip_width)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1236,7 +1262,7 @@ def main() -> None:
     parser.add_argument('--alpha', type=int, metavar='0..255', help='override alpha from TXT')
     parser.add_argument('--overwrite', action='store_true', help='replace the output PNG')
     parser.add_argument('--force', action='store_true', help='allow text clipping to each rect')
-    add_export_arguments(parser, {'rect', 'points', 'repeat_step', 'stroke_width'})
+    add_export_arguments(parser, {'rect', 'points', 'repeat_step', 'stroke_width', 'strip_width'})
     args = parser.parse_args()
     try:
         if args.export_txt:
@@ -1263,7 +1289,7 @@ def main() -> None:
         with target.open('wb' if args.overwrite else 'xb') as stream:
             image.save(stream, format='PNG', **{'bits': 4 if menu.colors == 16 else 8} if image.mode == 'P' else {})
         mode = 'RGBA' if menu.color_mode == 'rgba' else f'{menu.colors} colors'
-        print(f'Created {target} ({menu.width}x{menu.height}, {mode})')
+        print(f'Created {target} ({image.width}x{image.height}, {mode})')
     except (OSError, ValueError) as exc:
         parser.exit(1, f'Error: {exc}\n')
 if __name__ == '__main__':

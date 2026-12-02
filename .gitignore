@@ -2,6 +2,7 @@ __pycache__/
 work_build*
 .idea*/
 text_*/
+build*/
 
 menu_png*/
 menu_new/
