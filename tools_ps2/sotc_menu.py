@@ -41,7 +41,7 @@ margin_x, margin_y (0): Signed placement; with center, positive shifts right/dow
 line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
-glow_mode (gaussian): gaussian blurs an expanded mask; distance uses radial linear falloff from glyph coverage.
+glow_mode (gaussian): gaussian expands and blurs a solid glyph silhouette taken before text_blur; distance uses radial falloff with accumulated opacity where separate contours overlap.
 glow_radius (2), glow_color (#000000C0): Gaussian blur radius or distance falloff width, in pixels; radius 0 disables glow.
 glow_spread (0): Additional halo expansion in integer pixels: square before Gaussian blur, radial before distance falloff; does not change outline width.
 glow_strength (1): Multiplier for halo density before glow_color opacity; values above 1 darken the halo without reducing its reach.
@@ -461,6 +461,68 @@ def distance_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
             result = ImageChops.lighter(result, shifted.point(tables[weight]))
     return result
 
+
+def mask_fragments(mask: Image.Image):
+    """Yield 8-connected mask fragments before text blur and outline expansion."""
+    width, height = mask.size
+    data = mask.tobytes()
+    seen = bytearray(len(data))
+    for start, alpha in enumerate(data):
+        if not alpha or seen[start]:
+            continue
+        seen[start] = 1
+        pending, points = [start], []
+        left, right = start % width, start % width
+        top, bottom = start // width, start // width
+        while pending:
+            i = pending.pop()
+            points.append(i)
+            x, y = i % width, i // width
+            left, right = min(left, x), max(right, x)
+            top, bottom = min(top, y), max(bottom, y)
+            for ny in range(max(0, y - 1), min(height, y + 2)):
+                for nx in range(max(0, x - 1), min(width, x + 2)):
+                    j = ny * width + nx
+                    if data[j] and not seen[j]:
+                        seen[j] = 1
+                        pending.append(j)
+        size = (right - left + 1, bottom - top + 1)
+        fragment = bytearray(size[0] * size[1])
+        for i in points:
+            fragment[(i // width - top) * size[0] + i % width - left] = data[i]
+        yield Image.frombytes('L', size, bytes(fragment)), (left, top)
+
+
+def overlapping_distance_glow(edge_mask, masks, positions, top, pad, body_width, settings):
+    """Accumulate neighboring contours without extending the original halo support."""
+    base = distance_glow(edge_mask, settings.glow_radius, settings.glow_spread)
+    fragments = []
+    for line_y, (fill, _) in zip(positions, masks):
+        x = pad + aligned(body_width, fill.width, settings.align)
+        y = pad + line_y - top
+        for fragment, (fx, fy) in mask_fragments(fill):
+            fragments.append((fragment, x + fx, y + fy))
+    if len(fragments) < 2:
+        return base
+    accumulated = Image.new('L', edge_mask.size)
+    border = math.ceil(settings.glow_radius + settings.glow_spread + 4 * settings.text_blur) + settings.outline_width + 1
+    for fragment, x, y in fragments:
+        size = (fragment.width + 2 * border, fragment.height + 2 * border)
+        seed = Image.new('L', size)
+        seed.paste(fragment, (border, border))
+        if settings.text_blur:
+            seed = seed.filter(ImageFilter.GaussianBlur(settings.text_blur))
+        if settings.outline_width:
+            seed = seed.filter(ImageFilter.MaxFilter(2 * settings.outline_width + 1))
+        box = (x - border, y - border, x + fragment.width + border, y + fragment.height + border)
+        # Each seed stays within the actual combined mask, preserving its reach.
+        seed = ImageChops.darker(seed, edge_mask.crop(box))
+        halo = distance_glow(seed, settings.glow_radius, settings.glow_spread)
+        accumulated.paste(ImageChops.screen(accumulated.crop(box), halo), box[:2])
+    result = ImageChops.lighter(base, accumulated)
+    protected = edge_mask.point([0] + [255] * 255)
+    return Image.composite(base, result, protected)
+
 def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None, canvas_rect=None) -> tuple[Image.Image, tuple[int, int, int, int], tuple[int, int, int, int] | None]:
     """Return the effect layer, placement box, and visible text/outline bounds."""
     lines = wrapped_lines(text, font, settings, bold, italic, width, button_font)
@@ -512,6 +574,8 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
             text_image, button_image = split_lines[i]
             text_fill.alpha_composite(text_image, (x + radius, y + radius))
             button_fill.alpha_composite(button_image, (x + radius, y + radius))
+    # Build the soft shadow from the visible glyph silhouette before text blur.
+    glow_silhouette = fill_mask.point([0] + [255] * 255) if settings.glow_mode == 'gaussian' and settings.glow_radius else None
     if settings.text_blur:
         blur = ImageFilter.GaussianBlur(settings.text_blur)
         if color_fill is not None:
@@ -529,8 +593,9 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     if settings.glow_radius:
         glow_mask = edge_mask
         if settings.glow_mode == 'distance':
-            glow_mask = distance_glow(glow_mask, settings.glow_radius, settings.glow_spread)
+            glow_mask = overlapping_distance_glow(edge_mask, masks, positions, top, pad, body_width, settings)
         else:
+            glow_mask = glow_silhouette
             if settings.glow_spread:
                 glow_mask = glow_mask.filter(ImageFilter.MaxFilter(2 * settings.glow_spread + 1))
             glow_mask = glow_mask.filter(ImageFilter.GaussianBlur(settings.glow_radius))
