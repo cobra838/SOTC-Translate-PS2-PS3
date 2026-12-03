@@ -45,6 +45,7 @@ class Editor(DropTk):
         self.image = None
         self.display_image = None
         self.image_path = None
+        self.image_directory = None
         self.records = []
         self.selected = None
         self.zoom = 2.0
@@ -353,6 +354,7 @@ class Editor(DropTk):
             with Image.open(path) as source:
                 image = source.convert('RGBA')
             self.image_path = Path(path)
+            self.image_directory = self.image_path.parent
             self.image = image
             alpha_max = image.getchannel('A').getextrema()[1]
             self.alpha_var.set(0 < alpha_max <= 128)
@@ -371,16 +373,21 @@ class Editor(DropTk):
     def texture_changed(self, event=None):
         self.selected = None
         self.populate()
-        if self.image_path and self.image_path.stem.casefold() != Path(self.texture_var.get()).stem.casefold():
-            sibling = self.image_path.with_name(Path(self.texture_var.get()).stem + '.png')
-            if sibling.is_file():
-                self.load_image(sibling)
-            else:
-                self.image = None
-                self.display_image = None
-                self.image_path = None
-                self.draw()
-                self.set_status('status_need_png')
+        stem = Path(self.texture_var.get()).stem
+        if self.image_path and self.image_path.stem.casefold() == stem.casefold():
+            return
+        if self.image_directory is None:
+            return
+        sibling = self.image_directory / (stem + '.png')
+        if sibling.is_file():
+            self.load_image(sibling)
+        else:
+            self.image = None
+            self.display_image = None
+            self.image_path = None
+            self.update_title()
+            self.draw()
+            self.set_status('status_need_png')
 
     def populate(self):
         self.drag = None

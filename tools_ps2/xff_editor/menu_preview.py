@@ -69,10 +69,15 @@ class MenuPreview(tk.Toplevel):
         self.geometry('1000x700')
         self.minsize(480, 300)
         self.table = tk.StringVar()
+        self.current_texture_only = tk.BooleanVar(value=False)
         self.width_var = tk.StringVar(value='512')
         self.height_var = tk.StringVar(value='448')
         self.ps2_alpha = tk.BooleanVar(value=owner.alpha_var.get())
-        self.folder = owner.image_path.parent if owner.image_path else None
+        self.folder = owner.image_directory
+        self._follow_image_folder = True
+        self._source_refresh_job = None
+        self._source_trace = None
+        self._background_trace = None
         self.png_paths = {}
         self.enabled = {}
         self.records = []
@@ -99,6 +104,17 @@ class MenuPreview(tk.Toplevel):
             entry.pack(side='left')
             entry.bind('<Return>', lambda event: self.render())
         ttk.Checkbutton(options, text=self.t('ps2_alpha'), variable=self.ps2_alpha, command=self.render).pack(side='left', padx=8)
+        ttk.Label(options, text=self.t('png_preview')).pack(side='left', padx=(8, 4))
+        self.background_box = ttk.Combobox(options, values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')], textvariable=owner.background_var, state='readonly', width=14)
+        self.background_box.pack(side='left', padx=4)
+        self.background_box.bind('<<ComboboxSelected>>', owner.background_changed)
+        filters = ttk.Frame(self, padding=(6, 0, 6, 6))
+        filters.pack(fill='x')
+        ttk.Label(filters, text=self.t('texture_label')).pack(side='left')
+        self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_var, values=owner.project.textures, state='readonly', width=48)
+        self.texture_box.pack(side='left', padx=6)
+        self.texture_box.bind('<<ComboboxSelected>>', owner.texture_changed)
+        ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
         body = ttk.Panedwindow(self, orient='horizontal')
         body.pack(fill='both', expand=True, padx=6)
         left = ttk.Frame(body, width=220)
@@ -141,8 +157,28 @@ class MenuPreview(tk.Toplevel):
         ttk.Label(self, text=self.t('menu_preview_limit'), wraplength=950, padding=(6, 0, 6, 6)).pack(fill='x')
         self._display_job = None
         self.refresh(initial_table)
+        self._source_trace = owner.texture_var.trace_add('write', self.source_texture_changed)
+        self._background_trace = owner.background_var.trace_add('write', lambda *_: self.schedule_display())
         self.bind('<FocusIn>', self.sync_theme, add='+')
         self.deiconify()
+
+    def source_texture_changed(self, *_):
+        # Wait until the main editor has finished loading the corresponding PNG.
+        if self._source_refresh_job is None:
+            self._source_refresh_job = self.after_idle(self.refresh_from_source)
+
+    def refresh_from_source(self):
+        self._source_refresh_job = None
+        project = self.owner.project
+        if not project:
+            return
+        if self._follow_image_folder:
+            self.folder = self.owner.image_directory
+        texture = self.owner.texture_var.get()
+        names = sorted({record.table for record in project.records if record.texture == texture})
+        current = self.table.get()
+        initial = current if current in names else names[0] if names else None
+        self.refresh(initial)
 
     def sync_theme(self, event=None):
         if event is not None and event.widget is not self:
@@ -156,6 +192,7 @@ class MenuPreview(tk.Toplevel):
     def choose_folder(self):
         path = filedialog.askdirectory(parent=self, title=self.t('menu_preview_png_folder'))
         if path:
+            self._follow_image_folder = False
             self.folder = Path(path)
             self.refresh()
 
@@ -163,16 +200,25 @@ class MenuPreview(tk.Toplevel):
         if not self.owner.project:
             self.message.set(self.t('no_folder'))
             return
-        names = sorted({r.table for r in self.owner.project.records})
-        self.tables.configure(values=names)
-        current = initial_table or self.table.get()
-        self.table.set(current if current in names else names[0])
+        self.texture_box.configure(values=self.owner.project.textures)
         self.png_paths = {}
         if self.folder:
-            for path in self.folder.rglob('*'):
+            for path in self.folder.iterdir():
                 if path.is_file() and path.suffix.casefold() == '.png':
                     self.png_paths.setdefault(path.stem.casefold(), []).append(path)
+        records = self.owner.project.records
+        if self.current_texture_only.get():
+            texture = self.owner.texture_var.get()
+            names = sorted({record.table for record in records if record.texture == texture})
+        else:
+            names = sorted({record.table for record in records})
+        self.tables.configure(values=names)
+        current = initial_table or self.table.get()
+        self.table.set(current if current in names else names[0] if names else '')
         self.table_changed()
+        if not names:
+            self.message.set(self.t('menu_preview_no_current_texture'))
+
 
     def table_changed(self, event=None):
         project = self.owner.project
@@ -308,8 +354,9 @@ class MenuPreview(tk.Toplevel):
         if self._fit_pending and min(width, height) > 2:
             self.fit()
             return
+        from ui import background
         color = '#ffffff' if self.owner.background_mode == 'light' else '#181d25'
-        frame = Image.new('RGBA', self.screen.size, color)
+        frame = background(self.screen.size, self.owner.background_mode)
         frame.alpha_composite(self.screen)
         ox, oy = self.origin
         # Allocate only the viewport, even at very large zoom levels.
@@ -321,6 +368,15 @@ class MenuPreview(tk.Toplevel):
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
     def destroy(self):
+        if self._background_trace is not None:
+            self.owner.background_var.trace_remove('write', self._background_trace)
+            self._background_trace = None
+        if self._source_trace is not None:
+            self.owner.texture_var.trace_remove('write', self._source_trace)
+            self._source_trace = None
+        if self._source_refresh_job is not None:
+            self.after_cancel(self._source_refresh_job)
+            self._source_refresh_job = None
         if self._display_job is not None:
             self.after_cancel(self._display_job)
             self._display_job = None
