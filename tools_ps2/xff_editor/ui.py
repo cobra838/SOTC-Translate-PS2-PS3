@@ -259,7 +259,6 @@ class Editor(DropTk):
             entry.grid(row=row, column=1, padx=5, sticky='ew')
             entry.bind('<Return>', lambda event: self.apply_fields())
             self.entries[name] = entry
-        ttk.Button(right, textvariable=self.localized('apply_button'), command=self.apply_fields).pack(fill='x', pady=3)
         ttk.Button(right, textvariable=self.localized('reset_button'), command=self.reset_record).pack(fill='x', pady=3)
         ttk.Label(right, textvariable=self.bounds, wraplength=265).pack(fill='x', pady=6)
         ttk.Separator(right).pack(fill='x', pady=6)
