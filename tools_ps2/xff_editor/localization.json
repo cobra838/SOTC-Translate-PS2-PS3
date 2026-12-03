@@ -85,7 +85,22 @@
     "crop_x_heading": "X",
     "crop_y_heading": "Y",
     "crop_w_heading": "W",
-    "crop_h_heading": "H"
+    "crop_h_heading": "H",
+    "menu_preview_button": "Предпросмотр меню…",
+    "menu_preview_title": "Предпросмотр таблицы меню XFF",
+    "menu_preview_table": "Таблица:",
+    "menu_preview_refresh": "Обновить",
+    "menu_preview_png_folder": "Папка PNG…",
+    "menu_preview_screen": "Экран: ширина / высота",
+    "menu_preview_all": "Включить все",
+    "menu_preview_none": "Выключить все",
+    "menu_preview_visible": "Видна",
+    "menu_preview_bad_size": "Ширина и высота должны быть целыми числами от 1 до 2048.",
+    "menu_preview_count": "Включено записей: {shown} из {total}.",
+    "menu_preview_missing": "Нет PNG: {names}",
+    "menu_preview_ambiguous": "Найдены разные PNG с одним именем; выберите папку точнее: {names}",
+    "menu_preview_rotated": "Записи с поворотом пока не показаны: {names}",
+    "menu_preview_limit": "Статическая сборка: экранные X/Y считаются от центра. Щелчок по записи включает или выключает её. После правок XFF нажмите «Обновить». Условия показа, анимация и подстановки из кода игры не воспроизводятся; начальное состояние — все записи включены."
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -173,6 +188,21 @@
     "crop_x_heading": "X",
     "crop_y_heading": "Y",
     "crop_w_heading": "W",
-    "crop_h_heading": "H"
+    "crop_h_heading": "H",
+    "menu_preview_button": "Menu preview…",
+    "menu_preview_title": "XFF menu table preview",
+    "menu_preview_table": "Table:",
+    "menu_preview_refresh": "Refresh",
+    "menu_preview_png_folder": "PNG folder…",
+    "menu_preview_screen": "Screen: width / height",
+    "menu_preview_all": "Enable all",
+    "menu_preview_none": "Disable all",
+    "menu_preview_visible": "Shown",
+    "menu_preview_bad_size": "Width and height must be integers from 1 to 2048.",
+    "menu_preview_count": "Enabled records: {shown} of {total}.",
+    "menu_preview_missing": "Missing PNG: {names}",
+    "menu_preview_ambiguous": "Multiple PNGs have the same name; choose a more specific folder: {names}",
+    "menu_preview_rotated": "Rotated records are not shown yet: {names}",
+    "menu_preview_limit": "Static composition: screen X/Y are relative to the centre. Click a record to toggle it. After editing XFF, press Refresh. Visibility conditions, animation and substitutions controlled by game code are not simulated; all records start enabled."
   }
 }

@@ -159,7 +159,7 @@ class Editor(DropTk):
     def _build(self):
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
-        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo)]:
+        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo), ('menu_preview_button', self.show_menu_preview)]:
             ttk.Button(bar, textvariable=self.localized(label), command=action).pack(side='left', padx=3)
         options = ttk.Frame(self, padding=(8, 0, 8, 4))
         options.pack(fill='x')
@@ -286,6 +286,19 @@ class Editor(DropTk):
         if self.project and self.project.dirty_documents:
             return messagebox.askyesno(self.t('unsaved_title'), self.t('discard_prompt'), parent=self)
         return True
+
+    def show_menu_preview(self):
+        if not self.project:
+            messagebox.showinfo(self.t('menu_preview_title'), self.t('no_folder'), parent=self)
+            return
+        from menu_preview import MenuPreview
+        table = self.selected.table if self.selected else None
+        focus = self.tree.focus()
+        if not table and focus.startswith('table:'):
+            table = focus[len('table:'):]
+        if not table and self.records:
+            table = self.records[0].table
+        MenuPreview(self, table)
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=self.t('choose_folder_title'), parent=self)

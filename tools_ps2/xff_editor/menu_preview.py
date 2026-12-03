@@ -1,0 +1,327 @@
+"""Static menu composition from the editor's live XFF records. No file writes."""
+import math
+import struct
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, ttk
+from PIL import Image, ImageChops, ImageDraw, ImageTk
+from appearance import schedule_windows_title_bar
+
+
+def compose(records, textures, enabled, size, ps2_alpha=True):
+    """Render records in file order; return a transparent screen and diagnostics."""
+    screen = Image.new('RGBA', size)
+    missing = set()
+    rotated = []
+    for record in records:
+        if record.index not in enabled:
+            continue
+        sx, sy = record.value('scale_x'), record.value('scale_y')
+        u, v, w, h = record.rect
+        if not sx or not sy or w <= 0 or h <= 0:
+            continue
+        source = textures.get(record.texture)
+        if source is None:
+            missing.add(record.texture)
+            continue
+        red, green, blue, alpha, rotation = struct.unpack_from('<5f', record.document.original, record.offset + 0x3C)
+        if abs(rotation) > 0.00001:
+            rotated.append(record.index)
+            continue
+        cx = size[0] / 2 + record.value('position_x')
+        cy = size[1] / 2 + record.value('position_y')
+        x0, x1 = sorted((cx - w * sx / 2, cx + w * sx / 2))
+        y0, y1 = sorted((cy - h * sy / 2, cy + h * sy / 2))
+        left, top = max(0, math.floor(x0)), max(0, math.floor(y0))
+        right, bottom = min(size[0], math.ceil(x1)), min(size[1], math.ceil(y1))
+        if right <= left or bottom <= top:
+            continue
+        # Apply the crop and signed scale in one transform; fractional UVs remain fractional.
+        affine = (1 / sx, 0, u + (left - cx) / sx + w / 2, 0, 1 / sy, v + (top - cy) / sy + h / 2)
+        tile = source.transform((right - left, bottom - top), Image.Transform.AFFINE, affine, resample=Image.Resampling.NEAREST)
+        channels = list(tile.split())
+        for i, value in enumerate((red, green, blue)):
+            factor = max(0, value) / 128
+            channels[i] = channels[i].point([min(255, round(n * factor)) for n in range(256)])
+        factor = max(0, alpha) / 128
+        if ps2_alpha and source.getchannel('A').getextrema()[1] <= 128:
+            factor *= 255 / 128
+        channels[3] = channels[3].point([min(255, round(n * factor)) for n in range(256)])
+        # Do not let the source transform sample neighbouring atlas fragments.
+        clip = Image.new('L', tile.size)
+        bounds = (math.ceil(x0 - left), math.ceil(y0 - top), math.ceil(x1 - left) - 1, math.ceil(y1 - top) - 1)
+        ImageDraw.Draw(clip).rectangle(bounds, fill=255)
+        channels[3] = ImageChops.multiply(channels[3], clip)
+        screen.alpha_composite(Image.merge('RGBA', channels), (left, top))
+    return screen, sorted(missing), rotated
+
+
+class MenuPreview(tk.Toplevel):
+    def __init__(self, owner, initial_table=None):
+        super().__init__(owner)
+        self.withdraw()
+        self.owner = owner
+        self.palette = owner.palette
+        self.configure(background=self.palette['background'])
+        schedule_windows_title_bar(self, owner.theme_mode)
+        self.t = owner.t
+        self.title(self.t('menu_preview_title'))
+        self.geometry('1000x700')
+        self.minsize(480, 300)
+        self.table = tk.StringVar()
+        self.width_var = tk.StringVar(value='512')
+        self.height_var = tk.StringVar(value='448')
+        self.ps2_alpha = tk.BooleanVar(value=owner.alpha_var.get())
+        self.folder = owner.image_path.parent if owner.image_path else None
+        self.png_paths = {}
+        self.enabled = {}
+        self.records = []
+        self.photo = None
+        self.screen = None
+        self.zoom = 1.0
+        self.origin = (0.0, 0.0)
+        self._fit_pending = True
+        self._pan = None
+        self.message = tk.StringVar()
+        bar = ttk.Frame(self, padding=6)
+        bar.pack(fill='x')
+        ttk.Label(bar, text=self.t('menu_preview_table')).pack(side='left')
+        self.tables = ttk.Combobox(bar, textvariable=self.table, state='readonly', width=52)
+        self.tables.pack(side='left', fill='x', expand=True, padx=4)
+        self.tables.bind('<<ComboboxSelected>>', self.table_changed)
+        ttk.Button(bar, text=self.t('menu_preview_refresh'), command=self.refresh).pack(side='left', padx=4)
+        options = ttk.Frame(self, padding=(6, 0, 6, 6))
+        options.pack(fill='x')
+        ttk.Button(options, text=self.t('menu_preview_png_folder'), command=self.choose_folder).pack(side='left')
+        ttk.Label(options, text=self.t('menu_preview_screen')).pack(side='left', padx=(10, 4))
+        for variable in (self.width_var, self.height_var):
+            entry = ttk.Entry(options, textvariable=variable, width=5)
+            entry.pack(side='left')
+            entry.bind('<Return>', lambda event: self.render())
+        ttk.Checkbutton(options, text=self.t('ps2_alpha'), variable=self.ps2_alpha, command=self.render).pack(side='left', padx=8)
+        body = ttk.Panedwindow(self, orient='horizontal')
+        body.pack(fill='both', expand=True, padx=6)
+        left = ttk.Frame(body, width=220)
+        view = ttk.Frame(body)
+        body.add(left, weight=0)
+        body.add(view, weight=1)
+        buttons = ttk.Frame(left)
+        buttons.pack(fill='x')
+        ttk.Button(buttons, text=self.t('menu_preview_all'), command=lambda: self.toggle_all(True)).pack(side='left')
+        ttk.Button(buttons, text=self.t('menu_preview_none'), command=lambda: self.toggle_all(False)).pack(side='left')
+        self.list = ttk.Treeview(left, columns=('visible',), displaycolumns=('visible',), selectmode='browse')
+        self.list.heading('#0', text=self.t('record_heading'))
+        self.list.heading('visible', text=self.t('menu_preview_visible'))
+        self.list.column('#0', width=125, stretch=True)
+        self.list.column('visible', width=45, stretch=False, anchor='center')
+        scroll = ttk.Scrollbar(left, command=self.list.yview)
+        scroll.pack(side='right', fill='y')
+        self.list.pack(fill='both', expand=True)
+        self.list.configure(yscrollcommand=scroll.set)
+        self.list.bind('<Button-1>', self.toggle_record)
+        self.list.bind('<space>', self.toggle_selected)
+        navigation = ttk.Frame(view)
+        navigation.pack(fill='x')
+        ttk.Button(navigation, text='−', width=4, command=lambda: self.set_zoom(self.zoom / 1.25)).pack(side='left')
+        ttk.Button(navigation, text='+', width=4, command=lambda: self.set_zoom(self.zoom * 1.25)).pack(side='left')
+        ttk.Button(navigation, text='1:1', width=5, command=lambda: self.set_zoom(1)).pack(side='left')
+        ttk.Button(navigation, text=self.t('fit_button'), command=self.fit).pack(side='left')
+        self.zoom_label = ttk.Label(navigation, text='100%')
+        self.zoom_label.pack(side='left', padx=6)
+        self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
+        self.canvas.pack(fill='both', expand=True)
+        self.canvas.bind('<Configure>', self.schedule_display)
+        self.canvas.bind('<MouseWheel>', self.wheel)
+        self.canvas.bind('<Button-4>', lambda event: self.zoom_at(event, 1.25))
+        self.canvas.bind('<Button-5>', lambda event: self.zoom_at(event, 0.8))
+        self.canvas.bind('<ButtonPress-2>', self.pan_start)
+        self.canvas.bind('<B2-Motion>', self.pan_move)
+        self.canvas.bind('<ButtonRelease-2>', self.pan_end)
+        ttk.Label(self, textvariable=self.message, wraplength=950, padding=6).pack(fill='x')
+        ttk.Label(self, text=self.t('menu_preview_limit'), wraplength=950, padding=(6, 0, 6, 6)).pack(fill='x')
+        self._display_job = None
+        self.refresh(initial_table)
+        self.bind('<FocusIn>', self.sync_theme, add='+')
+        self.deiconify()
+
+    def sync_theme(self, event=None):
+        if event is not None and event.widget is not self:
+            return
+        self.palette = self.owner.palette
+        self.configure(background=self.palette['background'])
+        self.canvas.configure(background=self.palette['canvas'])
+        schedule_windows_title_bar(self, self.owner.theme_mode)
+        self.display()
+
+    def choose_folder(self):
+        path = filedialog.askdirectory(parent=self, title=self.t('menu_preview_png_folder'))
+        if path:
+            self.folder = Path(path)
+            self.refresh()
+
+    def refresh(self, initial_table=None):
+        if not self.owner.project:
+            self.message.set(self.t('no_folder'))
+            return
+        names = sorted({r.table for r in self.owner.project.records})
+        self.tables.configure(values=names)
+        current = initial_table or self.table.get()
+        self.table.set(current if current in names else names[0])
+        self.png_paths = {}
+        if self.folder:
+            for path in self.folder.rglob('*'):
+                if path.is_file() and path.suffix.casefold() == '.png':
+                    self.png_paths.setdefault(path.stem.casefold(), []).append(path)
+        self.table_changed()
+
+    def table_changed(self, event=None):
+        project = self.owner.project
+        self.records = [r for r in project.records if r.table == self.table.get()] if project else []
+        self.list.delete(*self.list.get_children())
+        for r in self.records:
+            key = (r.table, r.index)
+            self.enabled.setdefault(key, True)
+            self.list.insert('', 'end', iid=str(r.index), text=str(r.index), values=('✓' if self.enabled[key] else '',))
+        self.render()
+
+    def toggle_record(self, event):
+        item = self.list.identify_row(event.y)
+        if item:
+            self.list.selection_set(item)
+            self.toggle(item)
+            return 'break'
+
+    def toggle_selected(self, event=None):
+        items = self.list.selection()
+        if items:
+            self.toggle(items[0])
+        return 'break'
+
+    def toggle(self, item):
+        key = (self.table.get(), int(item))
+        self.enabled[key] = not self.enabled[key]
+        self.list.set(item, 'visible', '✓' if self.enabled[key] else '')
+        self.render()
+
+    def toggle_all(self, value):
+        for r in self.records:
+            self.enabled[r.table, r.index] = value
+            self.list.set(str(r.index), 'visible', '✓' if value else '')
+        self.render()
+
+    def render(self):
+        try:
+            size = int(self.width_var.get()), int(self.height_var.get())
+            if not all(1 <= n <= 2048 for n in size):
+                raise ValueError()
+        except ValueError:
+            self.message.set(self.t('menu_preview_bad_size'))
+            return
+        textures = {}
+        ambiguous = []
+        errors = []
+        for name in {r.texture for r in self.records}:
+            stem = Path(name).stem.casefold()
+            if self.owner.image_path and self.owner.image_path.stem.casefold() == stem and self.owner.image:
+                textures[name] = self.owner.image
+                continue
+            candidates = self.png_paths.get(stem, [])
+            # Prefer the directly selected folder over nested copies of the same atlas.
+            direct = [p for p in candidates if p.parent == self.folder]
+            candidates = direct or candidates
+            if len(candidates) > 1:
+                ambiguous.append(name)
+            elif candidates:
+                try:
+                    with Image.open(candidates[0]) as source:
+                        textures[name] = source.convert('RGBA')
+                except (OSError, ValueError) as error:
+                    errors.append(f'{candidates[0]}: {error}')
+        enabled = {r.index for r in self.records if self.enabled.get((r.table, r.index), True)}
+        self.screen, missing, rotated = compose(self.records, textures, enabled, size, self.ps2_alpha.get())
+        messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
+        if missing:
+            messages.append(self.t('menu_preview_missing', names=', '.join(missing)))
+        if ambiguous:
+            messages.append(self.t('menu_preview_ambiguous', names=', '.join(ambiguous)))
+        if rotated:
+            messages.append(self.t('menu_preview_rotated', names=', '.join(map(str, rotated))))
+        messages.extend(errors)
+        self.message.set('\n'.join(messages))
+        self.display()
+
+    def schedule_display(self, event=None):
+        if self._display_job is None:
+            self._display_job = self.after(30, self.display)
+
+    def fit(self):
+        if self.screen is None:
+            return
+        width, height = max(1, self.canvas.winfo_width()), max(1, self.canvas.winfo_height())
+        self.zoom = max(0.02, min(max(1, width - 32) / self.screen.width, max(1, height - 32) / self.screen.height))
+        self.origin = ((width - self.screen.width * self.zoom) / 2, (height - self.screen.height * self.zoom) / 2)
+        self._fit_pending = False
+        self.display()
+
+    def set_zoom(self, value, point=None):
+        value = max(0.02, min(64.0, value))
+        px, py = point or (self.canvas.winfo_width() / 2, self.canvas.winfo_height() / 2)
+        ox, oy = self.origin
+        factor = value / self.zoom
+        self.origin = (px - (px - ox) * factor, py - (py - oy) * factor)
+        self.zoom = value
+        self._fit_pending = False
+        self.display()
+
+    def zoom_at(self, event, factor):
+        self.set_zoom(self.zoom * factor, (event.x, event.y))
+        return 'break'
+
+    def wheel(self, event):
+        if event.delta:
+            self.zoom_at(event, 1.25 if event.delta > 0 else 0.8)
+        return 'break'
+
+    def pan_start(self, event):
+        self._pan = (event.x, event.y, self.origin)
+        self.canvas.configure(cursor='fleur')
+        return 'break'
+
+    def pan_move(self, event):
+        if self._pan:
+            x, y, (ox, oy) = self._pan
+            self.origin = (ox + event.x - x, oy + event.y - y)
+            self._fit_pending = False
+            self.display()
+        return 'break'
+
+    def pan_end(self, event):
+        self._pan = None
+        self.canvas.configure(cursor='')
+        return 'break'
+
+    def display(self):
+        self._display_job = None
+        if self.screen is None:
+            return
+        width, height = max(1, self.canvas.winfo_width()), max(1, self.canvas.winfo_height())
+        if self._fit_pending and min(width, height) > 2:
+            self.fit()
+            return
+        color = '#ffffff' if self.owner.background_mode == 'light' else '#181d25'
+        frame = Image.new('RGBA', self.screen.size, color)
+        frame.alpha_composite(self.screen)
+        ox, oy = self.origin
+        # Allocate only the viewport, even at very large zoom levels.
+        affine = (1 / self.zoom, 0, -ox / self.zoom, 0, 1 / self.zoom, -oy / self.zoom)
+        view = frame.transform((width, height), Image.Transform.AFFINE, affine, resample=Image.Resampling.NEAREST, fillcolor=color)
+        self.photo = ImageTk.PhotoImage(view, master=self)
+        self.canvas.delete('all')
+        self.canvas.create_image(0, 0, anchor='nw', image=self.photo)
+        self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
+
+    def destroy(self):
+        if self._display_job is not None:
+            self.after_cancel(self._display_job)
+            self._display_job = None
+        super().destroy()
