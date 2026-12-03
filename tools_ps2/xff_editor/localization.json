@@ -100,9 +100,12 @@
     "menu_preview_missing": "Нет PNG: {names}",
     "menu_preview_ambiguous": "Найдены разные PNG с одним именем; выберите папку точнее: {names}",
     "menu_preview_rotated": "Записи с поворотом пока не показаны: {names}",
-    "menu_preview_limit": "Статическая сборка: экранные X/Y считаются от центра. Щелчок по записи включает или выключает её. После правок XFF нажмите «Обновить». Условия показа, анимация и подстановки из кода игры не воспроизводятся; начальное состояние — все записи включены.",
     "menu_preview_current_texture_only": "Только текущая текстура",
-    "menu_preview_no_current_texture": "Для текущей текстуры нет таблиц. Выберите текстуру в основном окне редактора."
+    "menu_preview_no_current_texture": "Для текущей текстуры нет таблиц. Выберите текстуру в основном окне редактора.",
+    "atlas_tab": "Текстура и области XFF",
+    "menu_preview_tab": "Предпросмотр меню",
+    "menu_preview_dock": "Прикрепить",
+    "menu_preview_undock": "Открепить"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -205,8 +208,11 @@
     "menu_preview_missing": "Missing PNG: {names}",
     "menu_preview_ambiguous": "Multiple PNGs have the same name; choose a more specific folder: {names}",
     "menu_preview_rotated": "Rotated records are not shown yet: {names}",
-    "menu_preview_limit": "Static composition: screen X/Y are relative to the centre. Click a record to toggle it. After editing XFF, press Refresh. Visibility conditions, animation and substitutions controlled by game code are not simulated; all records start enabled.",
     "menu_preview_current_texture_only": "Current texture only",
-    "menu_preview_no_current_texture": "No tables use the current texture. Select a texture in the main editor."
+    "menu_preview_no_current_texture": "No tables use the current texture. Select a texture in the main editor.",
+    "atlas_tab": "Texture and XFF regions",
+    "menu_preview_tab": "Menu preview",
+    "menu_preview_dock": "Dock",
+    "menu_preview_undock": "Undock"
   }
 }

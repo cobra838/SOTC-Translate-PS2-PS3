@@ -56,18 +56,28 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
     return screen, sorted(missing), rotated
 
 
-class MenuPreview(tk.Toplevel):
-    def __init__(self, owner, initial_table=None):
-        super().__init__(owner)
-        self.withdraw()
+class MenuPreview(tk.Frame):
+    def __init__(self, owner, initial_table=None, docked=False, state=None):
+        state = state or {}
+        self.docked = docked
+        self.window = None if docked else tk.Toplevel(owner)
+        if self.window is not None:
+            self.window.withdraw()
+        parent = owner.preview_notebook if docked else self.window
+        super().__init__(parent, background=owner.palette['background'])
         self.owner = owner
+        owner._menu_preview_instance = self
         self.palette = owner.palette
-        self.configure(background=self.palette['background'])
-        schedule_windows_title_bar(self, owner.theme_mode)
         self.t = owner.t
-        self.title(self.t('menu_preview_title'))
-        self.geometry('1000x700')
-        self.minsize(480, 300)
+        self._window_geometry = state.get('window_geometry', '1000x700')
+        if self.window is not None:
+            self.window.palette = owner.palette
+            schedule_windows_title_bar(self.window, owner.theme_mode)
+            self.window.title(self.t('menu_preview_title'))
+            self.window.configure(background=self.palette['background'])
+            self.window.geometry(self._window_geometry)
+            self.window.minsize(480, 300)
+            self.window.protocol('WM_DELETE_WINDOW', self.close)
         self.table = tk.StringVar()
         self.current_texture_only = tk.BooleanVar(value=False)
         self.width_var = tk.StringVar(value='512')
@@ -88,6 +98,18 @@ class MenuPreview(tk.Toplevel):
         self._fit_pending = True
         self._pan = None
         self.message = tk.StringVar()
+        if state:
+            self.current_texture_only.set(state['current_texture_only'])
+            self.width_var.set(state['width'])
+            self.height_var.set(state['height'])
+            self.ps2_alpha.set(state['ps2_alpha'])
+            self.folder = state['folder']
+            self._follow_image_folder = state['follow_image_folder']
+            self.enabled = dict(state['enabled'])
+            self.zoom = state['zoom']
+            self.origin = state['origin']
+            self._fit_pending = False
+            initial_table = state['table']
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
         ttk.Label(bar, text=self.t('menu_preview_table')).pack(side='left')
@@ -95,6 +117,8 @@ class MenuPreview(tk.Toplevel):
         self.tables.pack(side='left', fill='x', expand=True, padx=4)
         self.tables.bind('<<ComboboxSelected>>', self.table_changed)
         ttk.Button(bar, text=self.t('menu_preview_refresh'), command=self.refresh).pack(side='left', padx=4)
+        dock_label = 'menu_preview_undock' if docked else 'menu_preview_dock'
+        ttk.Button(bar, text=self.t(dock_label), command=self.toggle_dock).pack(side='left', padx=4)
         options = ttk.Frame(self, padding=(6, 0, 6, 6))
         options.pack(fill='x')
         ttk.Button(options, text=self.t('menu_preview_png_folder'), command=self.choose_folder).pack(side='left')
@@ -154,13 +178,38 @@ class MenuPreview(tk.Toplevel):
         self.canvas.bind('<B2-Motion>', self.pan_move)
         self.canvas.bind('<ButtonRelease-2>', self.pan_end)
         ttk.Label(self, textvariable=self.message, wraplength=950, padding=6).pack(fill='x')
-        ttk.Label(self, text=self.t('menu_preview_limit'), wraplength=950, padding=(6, 0, 6, 6)).pack(fill='x')
         self._display_job = None
         self.refresh(initial_table)
         self._source_trace = owner.texture_var.trace_add('write', self.source_texture_changed)
         self._background_trace = owner.background_var.trace_add('write', lambda *_: self.schedule_display())
         self.bind('<FocusIn>', self.sync_theme, add='+')
-        self.deiconify()
+        if self.docked:
+            owner.preview_notebook.add(self, text=self.t('menu_preview_tab'))
+            owner.preview_notebook.select(self)
+        else:
+            self.pack(fill='both', expand=True)
+            self.window.bind('<FocusIn>', self.sync_theme, add='+')
+            self.window.deiconify()
+
+    def snapshot_view(self):
+        geometry = self.window.geometry() if self.window is not None else self._window_geometry
+        state = dict(table=self.table.get(), current_texture_only=self.current_texture_only.get())
+        state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
+        state.update(folder=self.folder, follow_image_folder=self._follow_image_folder, enabled=dict(self.enabled))
+        state.update(zoom=self.zoom, origin=self.origin, window_geometry=geometry)
+        return state
+
+    def toggle_dock(self):
+        state = self.snapshot_view()
+        owner, docked = self.owner, not self.docked
+        self.close()
+        MenuPreview(owner, docked=docked, state=state)
+
+    def close(self):
+        window = self.window
+        self.destroy()
+        if window is not None:
+            window.destroy()
 
     def source_texture_changed(self, *_):
         # Wait until the main editor has finished loading the corresponding PNG.
@@ -181,12 +230,15 @@ class MenuPreview(tk.Toplevel):
         self.refresh(initial)
 
     def sync_theme(self, event=None):
-        if event is not None and event.widget is not self:
+        if event is not None and event.widget not in (self, self.window):
             return
         self.palette = self.owner.palette
         self.configure(background=self.palette['background'])
         self.canvas.configure(background=self.palette['canvas'])
-        schedule_windows_title_bar(self, self.owner.theme_mode)
+        if self.window is not None:
+            self.window.palette = self.palette
+            self.window.configure(background=self.palette['background'])
+            schedule_windows_title_bar(self.window, self.owner.theme_mode)
         self.display()
 
     def choose_folder(self):
@@ -368,6 +420,8 @@ class MenuPreview(tk.Toplevel):
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
     def destroy(self):
+        if getattr(self.owner, '_menu_preview_instance', None) is self:
+            self.owner._menu_preview_instance = None
         if self._background_trace is not None:
             self.owner.background_var.trace_remove('write', self._background_trace)
             self._background_trace = None

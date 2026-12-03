@@ -122,6 +122,7 @@ class Editor(DropTk):
             variable.set(self.t(key))
         for column, key in (('#0', 'table_heading'), ('record', 'record_heading'), ('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading')):
             self.tree.heading(column, text=self.t(key))
+        self.preview_notebook.tab(self.atlas_page, text=self.t('atlas_tab'))
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
         self.background_var.set(self.t('background_' + self.background_mode))
         self.theme_box.configure(values=[self.t('theme_' + mode) for mode in ('light', 'dark')])
@@ -176,7 +177,11 @@ class Editor(DropTk):
         paths.pack(fill='x')
         self.paths = ttk.Label(paths, text=self.t('no_folder'), anchor='w')
         self.paths.pack(fill='x')
-        top = ttk.Frame(self, padding=(8, 0, 8, 6))
+        self.preview_notebook = ttk.Notebook(self)
+        self.preview_notebook.pack(fill='both', expand=True, padx=8)
+        self.atlas_page = ttk.Frame(self.preview_notebook)
+        self.preview_notebook.add(self.atlas_page, text=self.t('atlas_tab'))
+        top = ttk.Frame(self.atlas_page, padding=(0, 4, 0, 6))
         top.pack(fill='x')
         ttk.Label(top, textvariable=self.localized('texture_label')).pack(side='left')
         self.texture_box = ttk.Combobox(top, textvariable=self.texture_var, state='readonly', width=48)
@@ -186,8 +191,8 @@ class Editor(DropTk):
         search = ttk.Entry(top, textvariable=self.filter_var, width=28)
         search.pack(side='left', padx=6)
         self.filter_var.trace_add('write', lambda *_: self.populate())
-        panes = self.panes = tk.PanedWindow(self, orient='horizontal', background=self.palette['background'], borderwidth=0, sashwidth=7, sashrelief='flat', opaqueresize=True)
-        panes.pack(fill='both', expand=True, padx=8)
+        panes = self.panes = tk.PanedWindow(self.atlas_page, orient='horizontal', background=self.palette['background'], borderwidth=0, sashwidth=7, sashrelief='flat', opaqueresize=True)
+        panes.pack(fill='both', expand=True)
         left = ttk.Frame(panes, width=380)
         left.grid_propagate(False)
         center = ttk.Frame(panes)
@@ -293,6 +298,14 @@ class Editor(DropTk):
             messagebox.showinfo(self.t('menu_preview_title'), self.t('no_folder'), parent=self)
             return
         from menu_preview import MenuPreview
+        existing = getattr(self, '_menu_preview_instance', None)
+        if existing is not None and existing.winfo_exists():
+            if existing.docked:
+                self.preview_notebook.select(existing)
+            else:
+                existing.window.deiconify()
+                existing.window.lift()
+            return
         table = self.selected.table if self.selected else None
         focus = self.tree.focus()
         if not table and focus.startswith('table:'):
