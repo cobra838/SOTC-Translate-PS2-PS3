@@ -225,3 +225,35 @@ class Project:
         for document, target in targets:
             atomic_write(target, document.build())
         return len(targets)
+
+
+CROP_FIELDS = frozenset(('u', 'v', 'width', 'height'))
+
+
+class EditGroup:
+    def __init__(self, selected, records):
+        self.selected = selected
+        self.records = list(records)
+        documents = {id(record.document): record.document for record in self.records}
+        self.before = [(document, document.snapshot()) for document in documents.values()]
+
+    def update(self, values):
+        current = [(document, document.snapshot()) for document, _ in self.before]
+        crop = {name: value for name, value in values.items() if name in CROP_FIELDS}
+        try:
+            for record in self.records:
+                record.update(values if record is self.selected else crop)
+        except Exception:
+            for document, edits in current:
+                document.edits = edits
+            raise
+
+    def reset(self):
+        for record in self.records:
+            for name, offset in FIELDS.items():
+                if record is self.selected or name in CROP_FIELDS:
+                    record.document.edits.pop(record.offset + offset, None)
+
+    def restore(self):
+        for document, edits in self.before:
+            document.edits = dict(edits)

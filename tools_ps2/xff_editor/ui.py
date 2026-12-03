@@ -6,8 +6,10 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
-from model import FIELDS, Project
+from model import EditGroup, FIELDS, Project
+from number_field import DragNumber
 from file_drop import DropTk, enable_file_drop
+from appearance import ScrollPanel, TableTooltip, apply_theme, set_initial_window_geometry
 
 with Path(__file__).with_name('localization.json').open(encoding='utf-8') as stream:
     TRANSLATIONS = json.load(stream)
@@ -31,14 +33,14 @@ def background(size, mode):
 class Editor(DropTk):
     def __init__(self, language='ru'):
         super().__init__()
+        self.withdraw()
         if language not in TRANSLATIONS:
             raise ValueError(f'Unsupported interface language: {language}')
         self.language = language
         self._localized = []
         self._status_message = ('status_start', {})
         self.title(self.t('window_title'))
-        self.geometry('1420x900')
-        self.minsize(1000, 650)
+        self.minsize(1, 1)
         self.project = None
         self.image = None
         self.display_image = None
@@ -48,6 +50,7 @@ class Editor(DropTk):
         self.zoom = 2.0
         self.origin = 48
         self.drag = None
+        self._field_drag = None
         self.history = []
         self.future = []
         self.entries = {}
@@ -55,6 +58,8 @@ class Editor(DropTk):
         self._overlap_context = None
         self.overlap_var = tk.StringVar()
         self.overlap_count = tk.StringVar()
+        self.link_rects_var = tk.BooleanVar(value=False)
+        self.link_count = tk.StringVar()
         self.texture_var = tk.StringVar()
         self.filter_var = tk.StringVar()
         self.status = tk.StringVar(value=self.t('status_start'))
@@ -63,16 +68,21 @@ class Editor(DropTk):
         self.background_mode = 'dark'
         self.background_var = tk.StringVar(value=self.t('background_dark'))
         self.language_var = tk.StringVar(value=LANGUAGE_NAMES[language])
+        self.theme_mode = 'dark'
+        self.theme_var = tk.StringVar(value=self.t('theme_dark'))
         self.alpha_var = tk.BooleanVar(value=True)
         self.overlays_var = tk.BooleanVar(value=True)
         self.snap_var = tk.BooleanVar(value=True)
+        self.style = apply_theme(self, self.theme_mode)
         self._build()
         self.protocol('WM_DELETE_WINDOW', self.close)
         self.bind('<Control-o>', lambda event: self.choose_folder())
         self.bind('<Control-s>', lambda event: self.save())
         self.bind('<Control-KeyPress>', self.history_shortcut)
-        self.bind('<Escape>', self.cancel_drag)
+        self.bind('<Escape>', self.clear_selection)
         self._file_drop = enable_file_drop(self, self.files_dropped)
+        set_initial_window_geometry(self)
+        self.deiconify()
 
     def t(self, key, **values):
         template = TRANSLATIONS[self.language].get(key, TRANSLATIONS['ru'][key])
@@ -113,6 +123,8 @@ class Editor(DropTk):
             self.tree.heading(column, text=self.t(key))
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
         self.background_var.set(self.t('background_' + self.background_mode))
+        self.theme_box.configure(values=[self.t('theme_' + mode) for mode in ('light', 'dark')])
+        self.theme_var.set(self.t('theme_' + self.theme_mode))
         self.paths.configure(text=f'XFF: {self.project.root}' if self.project else self.t('no_folder'))
         for index, record in enumerate(self.records):
             if self.tree.exists(str(index)):
@@ -132,15 +144,31 @@ class Editor(DropTk):
         self.background_mode = next(mode for mode in ('dark', 'light', 'checker') if self.t('background_' + mode) == self.background_var.get())
         self.prepare_image()
 
+    def theme_changed(self, event=None):
+        self.theme_mode = next(mode for mode in ('light', 'dark') if self.t('theme_' + mode) == self.theme_var.get())
+        self.table_tooltip.hide()
+        self.style = apply_theme(self, self.theme_mode)
+        self.panes.configure(background=self.palette['background'])
+        self.right_panel.canvas.configure(background=self.palette['background'])
+        self.canvas.configure(background=self.palette['canvas'])
+        self.preview.configure(background=self.palette['field'])
+        self.draw()
+
     def _build(self):
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
         for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo)]:
             ttk.Button(bar, textvariable=self.localized(label), command=action).pack(side='left', padx=3)
-        language_box = ttk.Combobox(bar, values=list(LANGUAGE_NAMES.values()), textvariable=self.language_var, state='readonly', width=10)
+        options = ttk.Frame(self, padding=(8, 0, 8, 4))
+        options.pack(fill='x')
+        ttk.Label(options, textvariable=self.localized('theme_label')).pack(side='left')
+        self.theme_box = ttk.Combobox(options, values=[self.t('theme_' + mode) for mode in ('light', 'dark')], textvariable=self.theme_var, state='readonly', width=12)
+        self.theme_box.pack(side='left', padx=6)
+        self.theme_box.bind('<<ComboboxSelected>>', self.theme_changed)
+        language_box = ttk.Combobox(options, values=list(LANGUAGE_NAMES.values()), textvariable=self.language_var, state='readonly', width=10)
         language_box.pack(side='right', padx=4)
         language_box.bind('<<ComboboxSelected>>', self.language_changed)
-        ttk.Label(bar, textvariable=self.localized('language_label')).pack(side='right')
+        ttk.Label(options, textvariable=self.localized('language_label')).pack(side='right')
         paths = ttk.Frame(self, padding=(8, 0, 8, 6))
         paths.pack(fill='x')
         self.paths = ttk.Label(paths, text=self.t('no_folder'), anchor='w')
@@ -155,21 +183,23 @@ class Editor(DropTk):
         search = ttk.Entry(top, textvariable=self.filter_var, width=28)
         search.pack(side='left', padx=6)
         self.filter_var.trace_add('write', lambda *_: self.populate())
-        panes = ttk.Panedwindow(self, orient='horizontal')
+        panes = self.panes = tk.PanedWindow(self, orient='horizontal', background=self.palette['background'], borderwidth=0, sashwidth=7, sashrelief='flat', opaqueresize=True)
         panes.pack(fill='both', expand=True, padx=8)
-        left = ttk.Frame(panes)
+        left = ttk.Frame(panes, width=380)
+        left.grid_propagate(False)
         center = ttk.Frame(panes)
-        right = ttk.Frame(panes, width=270)
-        panes.add(left, weight=2)
-        panes.add(center, weight=5)
-        panes.add(right, weight=1)
+        self.right_panel = ScrollPanel(panes)
+        right = self.right_panel.body
+        panes.add(left, minsize=0, width=380, stretch='never')
+        panes.add(center, minsize=0, stretch='always')
+        panes.add(self.right_panel, minsize=0, width=340, stretch='never')
         self.tree = ttk.Treeview(left, columns=('record', 'rect'), selectmode='browse', height=25)
         self.tree.heading('#0', text=self.t('table_heading'))
-        self.tree.column('#0', width=260, minwidth=160)
+        self.tree.column('#0', width=440, minwidth=160, stretch=False)
         self.tree.heading('record', text=self.t('record_heading'))
-        self.tree.column('record', width=40, stretch=False)
+        self.tree.column('record', width=44, minwidth=36, stretch=False)
         self.tree.heading('rect', text=self.t('rect_heading'))
-        self.tree.column('rect', width=130)
+        self.tree.column('rect', width=170, minwidth=100, stretch=False)
         self.tree.grid(row=0, column=0, sticky='nsew')
         scroll = ttk.Scrollbar(left, orient='vertical', command=self.tree.yview)
         scroll.grid(row=0, column=1, sticky='ns')
@@ -179,14 +209,20 @@ class Editor(DropTk):
         left.rowconfigure(0, weight=1)
         left.columnconfigure(0, weight=1)
         self.tree.bind('<<TreeviewSelect>>', self.tree_selection)
+        self.table_tooltip = TableTooltip(self.tree)
         viewbar = ttk.Frame(center)
         viewbar.grid(row=0, column=0, columnspan=2, sticky='ew')
         for label, action in [('−', lambda: self.set_zoom(self.zoom / 1.25)), ('+', lambda: self.set_zoom(self.zoom * 1.25)), ('1:1', lambda: self.set_zoom(1)), ('fit_button', self.fit)]:
-            ttk.Button(viewbar, textvariable=self.localized(label) if label == 'fit_button' else tk.StringVar(value=label), width=8, command=action).pack(side='left', padx=1)
+            button = ttk.Button(viewbar, width=8, command=action)
+            if label == 'fit_button':
+                button.configure(textvariable=self.localized(label))
+            else:
+                button.configure(text=label)
+            button.pack(side='left', padx=1)
         self.zoom_label = ttk.Label(viewbar, text='200%')
         self.zoom_label.pack(side='left', padx=6)
         ttk.Checkbutton(viewbar, textvariable=self.localized('all_frames'), variable=self.overlays_var, command=self.draw).pack(side='left')
-        self.canvas = tk.Canvas(center, background='#282c34', highlightthickness=0, width=650, height=650)
+        self.canvas = tk.Canvas(center, background=self.palette['canvas'], highlightthickness=0, width=650, height=650, confine=False)
         self.canvas.grid(row=1, column=0, sticky='nsew')
         sx = ttk.Scrollbar(center, orient='horizontal', command=self.scroll_x)
         sy = ttk.Scrollbar(center, orient='vertical', command=self.scroll_y)
@@ -195,7 +231,7 @@ class Editor(DropTk):
         self.canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
         center.rowconfigure(1, weight=1)
         center.columnconfigure(0, weight=1)
-        self.canvas.bind('<Configure>', lambda event: self.draw())
+        self.canvas.bind('<Configure>', self.schedule_draw)
         self.canvas.bind('<MouseWheel>', self.wheel)
         self.canvas.bind('<ButtonPress-1>', self.pointer_down)
         self.canvas.bind('<B1-Motion>', self.pointer_move)
@@ -208,15 +244,19 @@ class Editor(DropTk):
         self.overlap_box = ttk.Combobox(right, textvariable=self.overlap_var, state='disabled', width=28, height=16)
         self.overlap_box.pack(fill='x', pady=(0, 6))
         self.overlap_box.bind('<<ComboboxSelected>>', self.overlap_choice_changed)
+        ttk.Checkbutton(right, textvariable=self.localized('linked_rects'), variable=self.link_rects_var, command=self.sync_fields, style='Link.Toolbutton').pack(fill='x', pady=(0, 3))
+        ttk.Label(right, textvariable=self.link_count).pack(anchor='w', pady=(0, 6))
         self.refresh_overlap_choices()
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
         ttk.Label(right, textvariable=self.details, wraplength=265).pack(fill='x')
         form = ttk.Frame(right)
         form.pack(fill='x', pady=6)
+        form.columnconfigure(1, weight=1)
         for row, (name, label) in enumerate(FIELD_LABELS.items()):
             ttk.Label(form, textvariable=self.localized(label)).grid(row=row, column=0, sticky='w', pady=3)
-            entry = ttk.Entry(form, width=14)
-            entry.grid(row=row, column=1, padx=5)
+            step = 0.01 if name.startswith('scale_') else 1.0
+            entry = DragNumber(form, width=14, step=step, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag)
+            entry.grid(row=row, column=1, padx=5, sticky='ew')
             entry.bind('<Return>', lambda event: self.apply_fields())
             self.entries[name] = entry
         ttk.Button(right, textvariable=self.localized('apply_button'), command=self.apply_fields).pack(fill='x', pady=3)
@@ -230,9 +270,10 @@ class Editor(DropTk):
         bg.bind('<<ComboboxSelected>>', self.background_changed)
         ttk.Checkbutton(right, textvariable=self.localized('ps2_alpha'), variable=self.alpha_var, command=self.prepare_image).pack(anchor='w')
         ttk.Checkbutton(right, textvariable=self.localized('snap'), variable=self.snap_var).pack(anchor='w', pady=4)
-        self.preview = tk.Label(right, background='#181d25')
+        self.preview = tk.Label(right, background=self.palette['field'])
         self.preview.pack(fill='x', pady=8)
         ttk.Label(right, textvariable=self.localized('help'), wraplength=265).pack(anchor='w', pady=8)
+        self.right_panel.bind_wheel()
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
 
     def report_error(self, error):
@@ -327,6 +368,11 @@ class Editor(DropTk):
 
     def populate(self):
         self.drag = None
+        context = id(self.project), self.texture_var.get(), self.filter_var.get()
+        preserve_view = getattr(self, '_tree_context', None) == context
+        self._tree_context = context
+        xview, yview = self.tree.xview(), self.tree.yview()
+        closed = {item for item in self.tree.get_children() if not self.tree.item(item, 'open')} if preserve_view else set()
         self.tree.delete(*self.tree.get_children())
         self.records = self.project.for_texture(self.texture_var.get()) if self.project else []
         query = self.filter_var.get().casefold()
@@ -335,7 +381,7 @@ class Editor(DropTk):
                 continue
             group = 'table:' + record.table
             if not self.tree.exists(group):
-                self.tree.insert('', 'end', iid=group, text=record.table, open=True)
+                self.tree.insert('', 'end', iid=group, text=record.table, open=group not in closed)
             rect = ', '.join(f'{value:g}' for value in record.rect)
             mark = '*' if record.dirty else ''
             self.tree.insert(group, 'end', iid=str(index), text=self.t('record_text', mark=mark, index=record.index), values=(record.index, rect))
@@ -345,6 +391,12 @@ class Editor(DropTk):
                 self.tree.selection_set(index)
         else:
             self.selected = None
+        if preserve_view:
+            self.tree.xview_moveto(xview[0])
+            self.tree.yview_moveto(yview[0])
+        else:
+            self.tree.xview_moveto(0)
+            self.tree.yview_moveto(0)
         self.sync_fields()
         self.draw()
 
@@ -365,6 +417,8 @@ class Editor(DropTk):
 
     def sync_fields(self):
         self.refresh_overlap_choices()
+        count = len(self.matching_records(self.selected)) if self.selected else 0
+        self.link_count.set(self.t('linked_count', count=count))
         record = self.selected
         for name, entry in self.entries.items():
             entry.delete(0, 'end')
@@ -403,12 +457,66 @@ class Editor(DropTk):
         self.preview_photo = ImageTk.PhotoImage(piece)
         self.preview.configure(image=self.preview_photo)
 
+    def matching_records(self, record):
+        if not record or not self.project:
+            return []
+        return [item for item in self.project.for_texture(record.texture) if item.rect == record.rect]
+
+    def create_edit(self, record):
+        records = self.matching_records(record) if self.link_rects_var.get() else [record]
+        return EditGroup(record, records)
+
     def remember(self, document, before):
-        after = document.snapshot()
-        if before != after:
-            self.history.append((document, before, after))
+        self.remember_changes([(document, before)])
+
+    def remember_changes(self, snapshots):
+        changes = []
+        for document, before in snapshots:
+            after = document.snapshot()
+            if before != after:
+                changes.append((document, before, after))
+        if changes:
+            self.history.append(changes)
             self.history = self.history[-200:]
             self.future.clear()
+
+    def begin_field_drag(self, name):
+        if self.selected is None:
+            return False
+        self.cancel_drag()
+        self._field_drag = self.selected, name, self.create_edit(self.selected)
+        return True
+
+    def change_field_drag(self, value):
+        if self._field_drag is None:
+            return False
+        record, name, group = self._field_drag
+        try:
+            group.update({name: value})
+        except (ValueError, OverflowError) as error:
+            self.after_idle(self.report_error, error)
+            return False
+        self.sync_fields()
+        self.schedule_draw()
+        return True
+
+    def finish_field_drag(self):
+        if self._field_drag is None:
+            return
+        record, name, group = self._field_drag
+        self._field_drag = None
+        self.remember_changes(group.before)
+        self.changed()
+        self.canvas.focus_set()
+
+    def cancel_field_drag(self):
+        if self._field_drag is None:
+            return
+        record, name, group = self._field_drag
+        self._field_drag = None
+        group.restore()
+        self.sync_fields()
+        self.draw()
 
     def apply_fields(self):
         if not self.selected:
@@ -419,9 +527,9 @@ class Editor(DropTk):
             except ValueError:
                 messagebox.showerror(self.t('error_title'), self.t('error_number'), parent=self)
                 return
-            before = self.selected.document.snapshot()
-            self.selected.update(values)
-            self.remember(self.selected.document, before)
+            group = self.create_edit(self.selected)
+            group.update(values)
+            self.remember_changes(group.before)
             self.changed()
         except (ValueError, OverflowError) as error:
             self.report_error(error)
@@ -434,11 +542,9 @@ class Editor(DropTk):
     def reset_record(self):
         if not self.selected:
             return
-        document = self.selected.document
-        before = document.snapshot()
-        for name, offset in FIELDS.items():
-            document.edits.pop(self.selected.offset + offset, None)
-        self.remember(document, before)
+        group = self.create_edit(self.selected)
+        group.reset()
+        self.remember_changes(group.before)
         self.changed()
 
     def history_shortcut(self, event):
@@ -454,9 +560,10 @@ class Editor(DropTk):
             return
         self.cancel_drag()
         if self.history:
-            document, before, after = self.history.pop()
-            document.edits = dict(before)
-            self.future.append((document, before, after))
+            changes = self.history.pop()
+            for document, before, after in changes:
+                document.edits = dict(before)
+            self.future.append(changes)
             self.changed()
         return 'break'
 
@@ -464,13 +571,16 @@ class Editor(DropTk):
         if event and isinstance(self.focus_get(), ttk.Entry):
             return
         if self.future:
-            document, before, after = self.future.pop()
-            document.edits = dict(after)
-            self.history.append((document, before, after))
+            changes = self.future.pop()
+            for document, before, after in changes:
+                document.edits = dict(after)
+            self.history.append(changes)
             self.changed()
         return 'break'
 
     def save(self):
+        self.finish_field_drag()
+        self.pointer_up()
         if not self.project:
             return
         try:
@@ -483,6 +593,8 @@ class Editor(DropTk):
             self.report_error(error)
 
     def save_copies(self):
+        self.finish_field_drag()
+        self.pointer_up()
         if not self.project or not self.project.dirty_documents:
             self.set_status('status_no_copies')
             return
@@ -554,15 +666,62 @@ class Editor(DropTk):
         u, v, w, h = record.rect
         return (self.origin + u * self.zoom, self.origin + v * self.zoom, self.origin + (u + w) * self.zoom, self.origin + (v + h) * self.zoom)
 
+    def schedule_draw(self, event=None):
+        if getattr(self, '_draw_job', None) is None:
+            self._draw_job = self.after(30, self.flush_draw)
+
+    def flush_draw(self):
+        self._draw_job = None
+        self.draw()
+
+    def draw_atlas(self, image):
+        o, z = self.origin, self.zoom
+        scaled_width = max(1, round(image.width * z))
+        scaled_height = max(1, round(image.height * z))
+        if scaled_width * scaled_height <= 4_000_000:
+            # Keep a reusable image for ordinary atlas sizes. Resizing the
+            # application then needs no Pillow resize or PhotoImage upload.
+            key = (id(image), scaled_width, scaled_height, 'full')
+            box = None
+            x, y = o, o
+            size = scaled_width, scaled_height
+        else:
+            left = max(0, math.floor((self.canvas.canvasx(0) - o) / z))
+            top = max(0, math.floor((self.canvas.canvasy(0) - o) / z))
+            right = min(image.width, math.ceil((self.canvas.canvasx(self.canvas.winfo_width()) - o) / z))
+            bottom = min(image.height, math.ceil((self.canvas.canvasy(self.canvas.winfo_height()) - o) / z))
+            if right <= left or bottom <= top:
+                self.canvas.itemconfigure('atlas', state='hidden')
+                return
+            box = left, top, right, bottom
+            size = max(1, round((right - left) * z)), max(1, round((bottom - top) * z))
+            key = (id(image), z, box)
+            x, y = o + left * z, o + top * z
+        if key != getattr(self, '_atlas_key', None):
+            piece = image if box is None else image.crop(box)
+            if piece.size != size:
+                piece = piece.resize(size, Image.Resampling.NEAREST)
+            self.photo = ImageTk.PhotoImage(piece)
+            self._atlas_key = key
+            if self.canvas.find_withtag('atlas'):
+                self.canvas.itemconfigure('atlas', image=self.photo)
+            else:
+                self.canvas.create_image(x, y, anchor='nw', image=self.photo, tags=('atlas',))
+        self.canvas.coords('atlas', x, y)
+        self.canvas.itemconfigure('atlas', state='normal')
+        self.canvas.tag_lower('atlas')
+
     def draw(self):
         if not hasattr(self, 'canvas'):
             return
-        self.canvas.delete('all')
+        self.canvas.delete('overlay')
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
         image = self.display_image
         if not image:
+            self.canvas.delete('atlas')
+            self._atlas_key = None
             self.canvas.configure(scrollregion=(0, 0, 800, 600))
-            self.canvas.create_text(30, 30, anchor='nw', fill='white', text=self.t('canvas_empty'))
+            self.canvas.create_text(30, 30, anchor='nw', fill=self.palette['text'], text=self.t('canvas_empty'), tags=('overlay',))
             return
         o, z = self.origin, self.zoom
         x1, y1 = o + image.width * z, o + image.height * z
@@ -572,27 +731,18 @@ class Editor(DropTk):
         high_x = max([x1 + o] + [max(rect[0], rect[2]) + 20 for rect in coords])
         high_y = max([y1 + o] + [max(rect[1], rect[3]) + 20 for rect in coords])
         self.canvas.configure(scrollregion=(low_x, low_y, high_x, high_y))
-        # Render only the visible source crop, including at very high zoom.
-        left = max(0, math.floor((self.canvas.canvasx(0) - o) / z))
-        top = max(0, math.floor((self.canvas.canvasy(0) - o) / z))
-        right = min(image.width, math.ceil((self.canvas.canvasx(self.canvas.winfo_width()) - o) / z))
-        bottom = min(image.height, math.ceil((self.canvas.canvasy(self.canvas.winfo_height()) - o) / z))
-        if right > left and bottom > top:
-            piece = image.crop((left, top, right, bottom))
-            piece = piece.resize((max(1, round((right - left) * z)), max(1, round((bottom - top) * z))), Image.Resampling.NEAREST)
-            self.photo = ImageTk.PhotoImage(piece)
-            self.canvas.create_image(o + left * z, o + top * z, anchor='nw', image=self.photo)
-        self.canvas.create_rectangle(o, o, x1, y1, outline='#999999', dash=(3, 3))
+        self.draw_atlas(image)
+        self.canvas.create_rectangle(o, o, x1, y1, outline='#999999', dash=(3, 3), tags=('overlay',))
         if self.overlays_var.get():
             for record in self.visible_records():
                 if record is not self.selected:
-                    self.canvas.create_rectangle(*self.canvas_rect(record), outline='#539cae', width=1)
+                    self.canvas.create_rectangle(*self.canvas_rect(record), outline='#539cae', width=1, tags=('overlay',))
         if self.selected:
             x0, y0, x1, y1 = self.canvas_rect(self.selected)
-            self.canvas.create_rectangle(x0, y0, x1, y1, outline='#ffd34d', width=2)
+            self.canvas.create_rectangle(x0, y0, x1, y1, outline='#ffd34d', width=2, tags=('overlay',))
             for x, y in self.handles(self.selected).values():
-                self.canvas.create_rectangle(x - 3, y - 3, x + 3, y + 3, fill='#ffd34d', outline='#222222')
-            self.canvas.create_text(x0 + 2, y0 - 4, anchor='sw', fill='#ffd34d', text=f'{self.selected.table} [{self.selected.index}]')
+                self.canvas.create_rectangle(x - 3, y - 3, x + 3, y + 3, fill='#ffd34d', outline='#222222', tags=('overlay',))
+            self.canvas.create_text(x0 + 2, y0 - 4, anchor='sw', fill='#ffd34d', text=f'{self.selected.table} [{self.selected.index}]', tags=('overlay',))
 
     def handles(self, record):
         x0, y0, x1, y1 = self.canvas_rect(record)
@@ -690,6 +840,9 @@ class Editor(DropTk):
         self.canvas.focus_set()
         x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
         record, mode = self.hit(x, y)
+        if record is None:
+            self.clear_selection()
+            return
         records = self.records_at(x, y)
         if record is not None and not any(item is record for item in records):
             records.insert(0, record)
@@ -698,13 +851,13 @@ class Editor(DropTk):
             self._cycle_on_release = record is self.selected
             self._drag_moved = False
             self.select_record(record)
-            self.drag = (record, mode, x, y, record.rect, record.document.snapshot())
+            self.drag = (record, mode, x, y, record.rect, self.create_edit(record))
             self.draw()
 
     def pointer_move(self, event):
         if not self.drag:
             return
-        record, mode, x, y, rect, before = self.drag
+        record, mode, x, y, rect, group = self.drag
         dx_pixels = self.canvas.canvasx(event.x) - x
         dy_pixels = self.canvas.canvasy(event.y) - y
         if not self._drag_moved and math.hypot(dx_pixels, dy_pixels) < 3:
@@ -729,7 +882,7 @@ class Editor(DropTk):
             if 's' in mode:
                 h = max(0.001, h + dy)
         try:
-            record.update(dict(zip(('u', 'v', 'width', 'height'), (u, v, w, h))))
+            group.update(dict(zip(('u', 'v', 'width', 'height'), (u, v, w, h))))
             self.sync_fields()
             self.draw()
         except (ValueError, OverflowError):
@@ -737,8 +890,8 @@ class Editor(DropTk):
 
     def pointer_up(self, event=None):
         if self.drag:
-            record, mode, x, y, rect, before = self.drag
-            self.remember(record.document, before)
+            record, mode, x, y, rect, group = self.drag
+            self.remember_changes(group.before)
             self.drag = None
             if not self._drag_moved and self._cycle_on_release and mode == 'move':
                 records = self.records_at(x, y)
@@ -747,14 +900,37 @@ class Editor(DropTk):
                     self.select_record(records[(index + 1) % len(records)])
             self.changed()
 
+    def clear_selection(self, event=None):
+        for entry in self.entries.values():
+            if isinstance(entry, DragNumber):
+                entry.cancel_scrub()
+        self.cancel_field_drag()
+        self.cancel_drag()
+        self.selected = None
+        selection = self.tree.selection()
+        if selection:
+            self.tree.selection_remove(*selection)
+        self.tree.focus('')
+        self.set_overlap_records([])
+        self.sync_fields()
+        self.draw()
+        return 'break'
+
     def cancel_drag(self, event=None):
         if self.drag:
-            self.drag[0].document.edits = self.drag[5]
+            self.drag[5].restore()
             self.drag = None
             self.sync_fields()
             self.draw()
 
     def destroy(self):
+        job = getattr(self, '_draw_job', None)
+        if job is not None:
+            self.after_cancel(job)
+            self._draw_job = None
+        tooltip = getattr(self, 'table_tooltip', None)
+        if tooltip is not None:
+            tooltip.hide()
         handler = getattr(self, '_file_drop', None)
         if handler is not None:
             handler.close()
