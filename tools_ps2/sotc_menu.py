@@ -1090,24 +1090,37 @@ def neutral_palette(image: Image.Image, count: int, fixed_colors, normalize_alph
         if min(pixel[:3]) >= brightest - 2:
             return 'foreground'
         return 'mixed'
+    # Bitmap white (254/254) and text white (255/255) are effectively
+    # the same solid endpoint. Reuse it instead of wasting an edge shade.
+    fixed_equivalents = {}
+    foreground_fixed = [pixel for pixel in candidates if pixel[3] >= 253 and role(pixel) == 'foreground']
+    for pixel in frequencies:
+        if pixel not in reserved and pixel[3] >= 253 and role(pixel) == 'foreground':
+            nearby = [fixed for fixed in foreground_fixed if max(abs(a - b) for a, b in zip(pixel, fixed)) <= 1]
+            if nearby:
+                fixed_equivalents[pixel] = min(nearby)
     pools = {}
     for pixel, frequency in frequencies.items():
-        if pixel not in reserved:
+        if pixel not in reserved and pixel not in fixed_equivalents:
             pools.setdefault(role(pixel), Counter())[pixel] = frequency
     available = count - len(candidates)
     if not pools:
         return image
-    if available < len(pools):
+    # Fixed bitmap colours already provide coverage for their roles. Counting them avoids spending extra slots on shadows while text edges get only one.
+    fixed_roles = Counter(role(pixel) for pixel in candidates if pixel[3])
+    slots = {key: 0 if fixed_roles[key] else 1 for key in pools}
+    if available < sum(slots.values()):
         return None
-    slots = {key: 1 for key in pools}
     priorities = {'foreground': 0.55, 'shadow': 0.25, 'mixed': 0.20}
-    for _ in range(available - len(pools)):
+    for _ in range(available - sum(slots.values())):
         eligible = [key for key in pools if slots[key] < len(pools[key])]
         if not eligible:
             break
-        key = max(eligible, key=lambda key: priorities[key] / (slots[key] + 1))
+        key = max(eligible, key=lambda key: priorities[key] / (fixed_roles[key] + slots[key] + 1))
         slots[key] += 1
     for key, frequencies_in_pool in pools.items():
+        if not slots[key]:
+            continue
         data = b''.join(bytes(pixel) * frequency for pixel, frequency in frequencies_in_pool.items())
         source = Image.frombytes('RGBA', (len(data) // 4, 1), data)
         alpha = source.getchannel('A')
@@ -1136,6 +1149,8 @@ def neutral_palette(image: Image.Image, count: int, fixed_colors, normalize_alph
     for pixel in frequencies:
         if pixel in reserved:
             best = pixel
+        elif pixel in fixed_equivalents:
+            best = fixed_equivalents[pixel]
         elif role(pixel) in ('foreground', 'shadow'):
             # A translucent white edge must stay white on both dark and light backgrounds.
             eligible = [candidate for candidate in candidates if candidate[3] and role(candidate) == role(pixel)]

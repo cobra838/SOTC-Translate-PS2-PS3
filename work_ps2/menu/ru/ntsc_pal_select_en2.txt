@@ -1,0 +1,170 @@
+texture = ntsc_pal_select_en2
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_15]
+rect = 73, 0, 7, 16
+margin_x = 1
+margin_y = 1
+text =
+[
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_14]
+rect = 81, 0, 6, 16
+margin_x = 1
+margin_y = 1
+text =
+]
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_19]
+rect = 103, 85, 18, 16
+margin_x = 1
+margin_y = 1
+text =
+50
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_11]
+rect = 98, 34, 19, 16
+margin_x = 1
+margin_y = 1
+text =
+60
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_13]
+rect = 0, 102, 18, 16
+margin_x = 1
+margin_y = 1
+text =
+Гц
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_16]
+rect = 93, 0, 22, 16
+margin_x = 1
+margin_y = 1
+text =
+Гц.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_10]
+rect = 71, 68, 44, 16
+margin_x = 1
+margin_y = 1
+text =
+Режим
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_17]
+rect = 0, 51, 71, 16
+margin_x = 1
+margin_y = 1
+text =
+Подходит
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_4]
+rect = 0, 85, 60, 16
+margin_x = 1
+margin_y = 4
+text =
+для всех
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2]
+rect = 0, 17, 119, 16
+margin_x = 1
+margin_y = 1
+text =
+телевизоров PAL.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_8]
+rect = 0, 68, 70, 16
+margin_x = 1
+margin_y = 0
+text =
+Требуется
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_7]
+rect = 0, 0, 72, 16
+margin_x = 1
+margin_y = 4
+text =
+телевизор
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_6]
+rect = 0, 34, 97, 16
+margin_x = 1
+margin_y = 1
+text =
+с поддержкой
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_5]
+rect = 72, 51, 56, 16
+margin_x = 1
+margin_y = 4
+text =
+сигнала
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3]
+rect = 61, 85, 41, 16
+margin_x = 1
+margin_y = 1
+text =
+NTSC.
+
+[atlas_120_108_6_8]
+rect = 120, 108, 6, 8
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+111...
+1111..
+11111.
+111111
+111111
+11111.
+1111..
+111...
+
+[atlas_88_9_3_4]
+rect = 88, 9, 3, 4
+shape = bitmap
+pixel_palette = #00000000; #FFFFFF40; #FFFFFF80; #FFFFFF26; #FFFFFFF0; #FFFFFFFF; #FFFFFFA8; #FFFFFFC0; #FFFFFF10
+pixels =
+123
+456
+752
+.8.
+
+[atlas_0_120_128_8]
+rect = 0, 120, 128, 8
+shape = rectangle
+color = #000000FF

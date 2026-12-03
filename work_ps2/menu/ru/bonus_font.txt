@@ -1,0 +1,241 @@
+texture = bonus_font
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = gaussian
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+button_font = "..\..\fonts\button_icon_set\SOTCButtonsColor.ttf"
+button_font_size = 21.3333333333
+embedded_color = false
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_1]
+rect = 0, 0, 206, 28
+margin_x = 7
+margin_y = 7
+glow_mode = contour
+glow_radius = 5.25
+glow_strength = 0.73
+text =
+Дополнительные материалы
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_1]
+rect = 0, 29, 100, 28
+margin_x = 7
+margin_y = 7
+glow_mode = contour
+glow_radius = 5.25
+glow_strength = 0.73
+text =
+Трейлер ICO
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_1]
+rect = 130, 29, 90, 34
+margin_x = 3
+margin_y = 3
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 20
+font_scale_x = 100
+bold = false
+outline_width = 1
+glow_mode = gaussian
+glow_radius = 0.6
+glow_strength = 1
+text =
+{DpadLeft} Назад
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_2]
+rect = 0, 64, 129, 28
+margin_x = 7
+margin_y = 7
+glow_mode = contour
+glow_radius = 5.25
+glow_strength = 0.73
+text =
+О создании игры
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_2]
+rect = 130, 64, 88, 32
+margin_x = 3
+margin_y = 3
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 20
+font_scale_x = 100
+bold = false
+outline_width = 1
+glow_mode = gaussian
+glow_radius = 0.6
+glow_strength = 1
+text =
+{Triangle} Меню
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT3_3]
+rect = 0, 97, 66, 28
+margin_x = 7
+margin_y = 7
+glow_mode = contour
+glow_radius = 5.25
+glow_strength = 0.73
+text =
+Галерея
+
+[UK_TITLE_LAYOUT_TITLE_GALLERY_3]
+rect = 130, 97, 91, 32
+margin_x = 3
+margin_y = 3
+font = "..\..\fonts\Papyrus.ttf"
+font_size = 20
+font_scale_x = 100
+bold = false
+outline_width = 1
+glow_mode = gaussian
+glow_radius = 0.6
+glow_strength = 1
+text =
+{DpadRight} Далее
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_47]
+rect = 0, 132, 194, 16
+margin_x = 1
+margin_y = 1
+text =
+Дополнительные материалы
+
+[figure_selection_arrow]
+rect = 234, 132, 18, 19
+shape = bitmap
+pixel_palette = #00000000; #0F0F0FB0; #00000016; #040404FE; #3C3C3CFF; #0000003E; #B4B4B4FC; #737373F4; #D8D8D8FE; #FEFEFEFE; #01010170
+pixels =
+....11112.........
+....34432.........
+.53336735.........
+.53447635.........
+.537686335........
+.5334687331.......
+...1378664331.....
+....36644674335...
+....36633468731...
+....3663336964A...
+....36633767331...
+....3664764332....
+...537867331......
+..133697335.......
+..1468633.........
+..1446735.........
+..1337735.........
+..2234432.........
+....11112.........
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_48]
+rect = 0, 149, 229, 16
+margin_x = 1
+margin_y = 1
+text =
+воспроизводятся в режиме 50 Гц.
+
+[UK_TITLE_LAYOUT_TITLE_BONUS_ALERT_10]
+rect = 0, 166, 212, 32
+margin_x = 1
+margin_y = 1
+text =
+Видео будет воспроизводиться
+в режиме 50 Гц.
+
+[figure_black_patch]
+rect = 227, 182, 29, 14
+shape = rectangle
+color = #040404FE
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_14]
+rect = 0, 200, 180, 16
+margin_x = 1
+margin_y = 1
+text =
+Вернуться в режим 60 Гц?
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_11]
+rect = 0, 218, 82, 16
+margin_x = 1
+margin_y = 0
+text =
+При выборе
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_16]
+rect = 84, 218, 40, 16
+margin_x = 1
+margin_y = 1
+text =
+«Нет»
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_12]
+rect = 125, 218, 92, 16
+margin_x = 1
+margin_y = 1
+text =
+Продолжить?
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_10]
+rect = 219, 218, 8, 14
+shape = polygon
+antialias = none
+points = 3,4; 4,4; 4,5; 5,5; 5,6; 6,6; 6,7; 7,7; 7,9; 0,9; 0,7; 1,7; 1,6; 2,6; 2,5; 3,5
+color = #FEFEFEFE
+
+[figure_right_arrow]
+rect = 229, 218, 8, 14
+shape = polygon
+antialias = none
+points = 0,3; 2,3; 2,4; 3,4; 3,5; 4,5; 4,6; 5,6; 5,7; 4,7; 4,8; 3,8; 3,9; 2,9; 2,10; 0,10
+color = #FEFEFEFE
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_OUT_13]
+rect = 0, 236, 161, 16
+margin_x = 1
+margin_y = 1
+text =
+останется режим 50 Гц.
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_11]
+rect = 164, 236, 20, 16
+margin_x = 1
+margin_y = 1
+text =
+Да
+
+[UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN_14]
+rect = 187, 236, 27, 16
+margin_x = 1
+margin_y = 1
+text =
+Нет
+
