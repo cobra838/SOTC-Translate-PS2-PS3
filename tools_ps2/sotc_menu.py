@@ -230,7 +230,7 @@ def faux_bold_radius(size: float) -> float:
     return max(size / 72.0, min(size / 40.0, 0.45))
 
 
-def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offset=False):
+def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offset=False, pixel_grid=1):
     pieces = list(letter_positions(text, font, settings.letter_spacing)) if settings.letter_spacing else [(text, 0)]
     if settings.embedded_color:
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
@@ -240,11 +240,20 @@ def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offs
     left = math.floor(min((box[0] + x for box, (_, x) in zip(bounds, pieces))))
     right = math.ceil(max((box[2] + x for box, (_, x) in zip(bounds, pieces))))
     top, bottom = (min((b[1] for b in bounds)), max((b[3] for b in bounds)))
-    image = Image.new('RGBA' if settings.embedded_color else 'L', (max(1, right - left + 4), max(1, bottom - top + 4)))
+    # Keep the baseline on the final pixel grid before oversampled rendering.
+    # Tight, independently rounded line boxes would rescale each phrase by a
+    # slightly different factor when reduced to the target font size.
+    if pixel_grid > 1:
+        left = math.floor(left / pixel_grid) * pixel_grid
+        right = math.ceil(right / pixel_grid) * pixel_grid
+        top = math.floor(top / pixel_grid) * pixel_grid
+        bottom = math.ceil(bottom / pixel_grid) * pixel_grid
+    padding = 2 * pixel_grid
+    image = Image.new('RGBA' if settings.embedded_color else 'L', (max(1, right - left + 2 * padding), max(1, bottom - top + 2 * padding)))
     draw = ImageDraw.Draw(image)
     for part, x in pieces:
         fill = (*rgba(settings.color)[:3], 255) if settings.embedded_color else 255
-        draw.text((2 - left + x, 2 - top), part, font=font, anchor='ls', fill=fill, stroke_width=0 if settings.embedded_color else stroke, stroke_fill=fill, embedded_color=settings.embedded_color)
+        draw.text((padding - left + x, padding - top), part, font=font, anchor='ls', fill=fill, stroke_width=0 if settings.embedded_color else stroke, stroke_fill=fill, embedded_color=settings.embedded_color)
     if settings.embedded_color and stroke:
         # Keep the font palette when synthesizing bold; Pillow's text stroke
         # otherwise paints the entire color glyph with the stroke color.
@@ -258,7 +267,9 @@ def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offs
         extra = math.ceil(image.height * shear)
         image = image.transform((image.width + extra, image.height), Image.Transform.AFFINE, (1, shear, -shear * (image.height - 1), 0, 1, 0), resample=Image.Resampling.BICUBIC)
     box = image.getbbox()
-    offset = (left - 2 + box[0], top - 2 + box[1]) if box else (0, 0)
+    if box and pixel_grid > 1:
+        box = (math.floor(box[0] / pixel_grid) * pixel_grid, math.floor(box[1] / pixel_grid) * pixel_grid, math.ceil(box[2] / pixel_grid) * pixel_grid, math.ceil(box[3] / pixel_grid) * pixel_grid)
+    offset = (left - padding + box[0], top - padding + box[1]) if box else (0, 0)
     image = image.crop(box) if box else Image.new(image.mode, (1, max(1, math.ceil(font.size))))
     return (image, offset) if return_offset else image
 
@@ -273,7 +284,7 @@ def _glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, syn
         large_font = font.font_variant(size=font.size * scale)
         large_settings = replace(settings, font_scale_x=100, letter_spacing=settings.letter_spacing * scale)
         stroke = round(faux_bold_radius(font.size) * scale)
-        image = _draw_glyph_mask(text, large_font, large_settings, stroke, synthetic_italic)
+        image = _draw_glyph_mask(text, large_font, large_settings, stroke, synthetic_italic, pixel_grid=scale)
         width = max(1, round(image.width * settings.font_scale_x / (100 * scale)))
         height = max(1, round(image.height / scale))
         return image.resize((width, height), Image.Resampling.BOX)
