@@ -15,22 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [NEXT_BIRD_C5_CAPTION_2]
 rect = 0, 0, 512, 64
 margin_x = 8
 margin_y = 0
-line_spacing = -2
+line_spacing = 0
 text =
 It casts a colossal shadow
 across a misty lake...
@@ -39,7 +42,7 @@ across a misty lake...
 rect = 0, 64, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 as it soars through the sky...
 To reach it is no easy task...
@@ -55,7 +58,7 @@ An altar overlooks the lake...
 rect = 0, 192, 512, 64
 margin_x = 3
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 A guardian set loose...
 It keeps the flames alive.
@@ -71,7 +74,7 @@ A giant lurks underneath the temple...
 rect = 0, 320, 512, 64
 margin_x = 6
 margin_y = -3
-line_spacing = -2
+line_spacing = 0
 text =
 It lusts for destruction...
 but a fool, it is not.
@@ -80,7 +83,7 @@ but a fool, it is not.
 rect = 0, 384, 512, 64
 margin_x = 6
 margin_y = -3
-line_spacing = -2
+line_spacing = 0
 text =
 An isolated sand dune...
 Its tracks are well hidden...
@@ -89,7 +92,7 @@ Its tracks are well hidden...
 rect = 0, 448, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 Shaking the earth,
 its gaze is upon thee...

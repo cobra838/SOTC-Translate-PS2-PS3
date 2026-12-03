@@ -15,23 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = -6
+line_spacing = -4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 1
-glow_spread = 1
+glow_radius = 5.5
+glow_spread = 0
 glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_strength = 0.95
+glow_noise = 0
 [MINO_C_HINT1_CAPTION]
 rect = 0, 0, 512, 64
 margin_x = -6
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 A fight on the ground is unfavourable...
 Find a place where thou hast an advantage.
@@ -54,7 +56,7 @@ Find its hidden vitals...
 rect = 0, 192, 512, 64
 margin_x = -1
 margin_y = 0
-line_spacing = -8
+line_spacing = -6
 text =
 There should be a place where
 thee can approach whilst hiding...
@@ -77,7 +79,7 @@ Climb higher from that place...
 rect = 0, 384, 512, 64
 margin_x = 11
 margin_y = -4
-line_spacing = -8
+line_spacing = -6
 text =
 The vitals are in a place
 thou cannot reach from there...

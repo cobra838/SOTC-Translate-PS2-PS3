@@ -15,22 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [SAVE_TUTORIAL1_CAPTION_1]
 rect = 0, 0, 512, 64
 margin_x = 3
 margin_y = -3
-line_spacing = -2
+line_spacing = 0
 text =
 If thou should findst
 an altar similar to that one,
@@ -39,7 +42,7 @@ an altar similar to that one,
 rect = 0, 64, 512, 64
 margin_x = 4
 margin_y = -1
-line_spacing = -8
+line_spacing = -6
 text =
 offer a prayer before it
 and thy wounds shall be healed.
@@ -48,7 +51,7 @@ and thy wounds shall be healed.
 rect = 0, 128, 512, 64
 margin_x = 9
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 Raise thy sword where the sun's rays reach thee.
 Doing so, the light shall serve as thy guide...
@@ -57,7 +60,7 @@ Doing so, the light shall serve as thy guide...
 rect = 0, 192, 512, 64
 margin_x = -2
 margin_y = -3
-line_spacing = -8
+line_spacing = -6
 text =
 Hold up thy sword to reflect the light onto
 the colossus. Its vitals shall be revealed...

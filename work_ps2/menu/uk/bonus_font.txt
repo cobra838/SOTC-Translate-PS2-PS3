@@ -247,10 +247,11 @@ italic = false
 margin_x = 9
 margin_y = 6
 outline_width = 0
-glow_radius = 4
-glow_strength = 0.85
-glow_mode = distance
-glow_spread = 1
+glow_radius = 5.25
+glow_strength = 0.73
+glow_mode = contour
+glow_spread = 0
+glow_noise = 0
 text =
 Bonus Material
 
@@ -264,10 +265,11 @@ italic = false
 margin_x = 11
 margin_y = 5
 outline_width = 0
-glow_radius = 4
-glow_strength = 0.85
-glow_mode = distance
-glow_spread = 1
+glow_radius = 5.25
+glow_strength = 0.73
+glow_mode = contour
+glow_spread = 0
+glow_noise = 0
 text =
 Ico Trailer
 
@@ -281,10 +283,11 @@ italic = false
 margin_x = 11
 margin_y = 6
 outline_width = 0
-glow_radius = 4
-glow_strength = 0.85
-glow_mode = distance
-glow_spread = 1
+glow_radius = 5.25
+glow_strength = 0.73
+glow_mode = contour
+glow_spread = 0
+glow_noise = 0
 text =
 Making of Movie
 
@@ -298,10 +301,11 @@ italic = false
 margin_x = 10
 margin_y = 5
 outline_width = 0
-glow_radius = 4
-glow_strength = 0.85
-glow_mode = distance
-glow_spread = 1
+glow_radius = 5.25
+glow_strength = 0.73
+glow_mode = contour
+glow_spread = 0
+glow_noise = 0
 text =
 Gallery
 

@@ -15,22 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [INVISIBLE_MANTLE_CAPTION_3]
 rect = 0, 0, 512, 64
 margin_x = 3
 margin_y = -4
-line_spacing = 1
+line_spacing = 3
 text =
 thou shalt become
 invisible to the colossus...
@@ -39,7 +42,7 @@ invisible to the colossus...
 rect = 0, 64, 512, 64
 margin_x = 5
 margin_y = -3
-line_spacing = -3
+line_spacing = -1
 text =
 That is a
 Flash Arrow...
@@ -55,7 +58,7 @@ That arrow explodes...
 rect = 0, 192, 512, 64
 margin_x = 9
 margin_y = 2
-line_spacing = -11
+line_spacing = -9
 text =
 Thou may be able to injure a colossus
 without aiming for the vitals...
@@ -64,7 +67,7 @@ without aiming for the vitals...
 rect = 0, 256, 512, 64
 margin_x = 7
 margin_y = -2
-line_spacing = -2
+line_spacing = 0
 text =
 Ahh...
 That is the Queen's Sword...
@@ -73,7 +76,7 @@ That is the Queen's Sword...
 rect = 0, 320, 512, 64
 margin_x = 3
 margin_y = -4
-line_spacing = -2
+line_spacing = 0
 text =
 It can inflict a mortal blow
 with one strike to the vitals.

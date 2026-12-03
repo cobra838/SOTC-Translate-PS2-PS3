@@ -15,22 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [ED_S1_CUT19_CAPTION_1]
 rect = 0, 0, 512, 64
 margin_x = -5
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 Not only did you steal the sword
 and trespass upon this cursed land,
@@ -39,7 +42,7 @@ and trespass upon this cursed land,
 rect = 0, 64, 512, 64
 margin_x = 8
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 you used the
 forbidden spell as well...
@@ -48,7 +51,7 @@ forbidden spell as well...
 rect = 0, 128, 512, 64
 margin_x = 3
 margin_y = -1
-line_spacing = -3
+line_spacing = -1
 text =
 To be reduced to
 such a sight...
@@ -71,7 +74,7 @@ Eradicate the source of the evil.
 rect = 0, 448, 512, 64
 margin_x = 3
 margin_y = -1
-line_spacing = -2
+line_spacing = 0
 text =
 Look...
 He's possessed by the dead.

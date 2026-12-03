@@ -15,17 +15,20 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [NEXT_EVIS_C3_CAPTION_1]
 rect = 0, 0, 512, 64
 margin_x = 13
@@ -37,7 +40,7 @@ Finally, the last colossus...
 rect = 0, 64, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 The ritual is nearly over...
 Thy wish is nearly granted...
@@ -46,7 +49,7 @@ Thy wish is nearly granted...
 rect = 0, 128, 512, 64
 margin_x = 6
 margin_y = -1
-line_spacing = -3
+line_spacing = -1
 text =
 But someone now stands
 to get in thy way...
@@ -55,7 +58,7 @@ to get in thy way...
 rect = 0, 192, 512, 64
 margin_x = 4
 margin_y = -3
-line_spacing = -2
+line_spacing = 0
 text =
 Make haste,
 for time is short...

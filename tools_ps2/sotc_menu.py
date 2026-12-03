@@ -48,7 +48,7 @@ margin_x, margin_y (0): Signed placement; with center, positive shifts right/dow
 line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
-glow_mode (gaussian): gaussian expands and blurs a solid glyph silhouette taken before text_blur; distance uses radial falloff with accumulated opacity where separate contours overlap.
+glow_mode (gaussian): contour fades outward from the nearest glyph boundary without accumulating neighboring shadows; gaussian expands and blurs the combined antialiased glyph coverage taken before text_blur; distance uses radial falloff with accumulated opacity where separate contours overlap.
 glow_radius (2), glow_color (#000000C0): Gaussian blur radius or distance falloff width, in pixels; radius 0 disables glow.
 glow_spread (0): Additional halo expansion in integer pixels: square before Gaussian blur, radial before distance falloff; does not change outline width.
 glow_strength (1): Multiplier for halo density before glow_color opacity; values above 1 darken the halo without reducing its reach.
@@ -469,6 +469,27 @@ def distance_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
     return result
 
 
+def contour_glow(mask: Image.Image, radius: float, spread: int) -> Image.Image:
+    # Fit to the fading contour in original menu/subtitle NTO pixels.
+    # Unlike a blur, density does not depend on stroke thickness or neighbors.
+    result = Image.new('L', mask.size)
+    if radius <= 0 or not mask.getbbox():
+        return result
+    seed = mask.point([0] * 3 + [255] * 253)
+    reach = math.ceil(radius + spread)
+    tail = math.exp(-2)
+    for dy in range(-min(reach, mask.height - 1), min(reach, mask.height - 1) + 1):
+        for dx in range(-min(reach, mask.width - 1), min(reach, mask.width - 1) + 1):
+            distance = max(0.0, math.hypot(dx, dy) - spread)
+            if distance >= radius:
+                continue
+            opacity = round(255 * (math.exp(-2 * distance / radius) - tail) / (1 - tail))
+            shifted = Image.new('L', mask.size)
+            shifted.paste(seed, (dx, dy))
+            result = ImageChops.lighter(result, shifted.point([0] + [opacity] * 255))
+    return result
+
+
 def mask_fragments(mask: Image.Image):
     """Yield 8-connected mask fragments before text blur and outline expansion."""
     width, height = mask.size
@@ -581,8 +602,8 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
             text_image, button_image = split_lines[i]
             text_fill.alpha_composite(text_image, (x + radius, y + radius))
             button_fill.alpha_composite(button_image, (x + radius, y + radius))
-    # Build the soft shadow from the visible glyph silhouette before text blur.
-    glow_silhouette = fill_mask.point([0] + [255] * 255) if settings.glow_mode == 'gaussian' and settings.glow_radius else None
+    # Preserve coverage at glyph edges; a binary silhouette makes the shadow too dense.
+    glow_silhouette = fill_mask.copy() if settings.glow_mode == 'gaussian' and settings.glow_radius else None
     if settings.text_blur:
         blur = ImageFilter.GaussianBlur(settings.text_blur)
         if color_fill is not None:
@@ -599,7 +620,9 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     layers = []
     if settings.glow_radius:
         glow_mask = edge_mask
-        if settings.glow_mode == 'distance':
+        if settings.glow_mode == 'contour':
+            glow_mask = contour_glow(fill_mask, settings.glow_radius, settings.glow_spread)
+        elif settings.glow_mode == 'distance':
             glow_mask = overlapping_distance_glow(edge_mask, masks, positions, top, pad, body_width, settings)
         else:
             glow_mask = glow_silhouette
@@ -780,7 +803,7 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_scale_x must be positive')
     if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0 or s.glow_strength < 0:
         raise ValueError('text_blur, outline_width, glow_radius, glow_spread and glow_strength must be nonnegative')
-    for key, allowed in (('glow_mode', ('gaussian', 'distance')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
+    for key, allowed in (('glow_mode', ('gaussian', 'distance', 'contour')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
     for key in ('color', 'outline_color', 'glow_color'):
@@ -1037,10 +1060,9 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
 
 
 def neutral_palette(image: Image.Image, count: int, fixed_colors, normalize_alpha):
-    """Fit black halo alpha separately so its noise cannot consume text shades."""
+    """Keep foreground RGB while fitting its coverage separately from shadow shades."""
     def pixels(raw):
         return zip(raw[0::4], raw[1::4], raw[2::4], raw[3::4])
-
     raw = image.tobytes()
     frequencies = Counter(pixels(raw))
     candidates = [(0, 0, 0, 0)]
@@ -1050,49 +1072,75 @@ def neutral_palette(image: Image.Image, count: int, fixed_colors, normalize_alph
         if pixel in frequencies and pixel not in candidates:
             candidates.append(pixel)
     reserved = set(candidates)
-    black, ink = bytearray(), bytearray()
-    for pixel in pixels(raw):
+    brightest = max((max(pixel[:3]) for pixel in frequencies if pixel[3]), default=255)
+    def role(pixel):
+        if max(pixel[:3]) <= 2:
+            return 'shadow'
+        if min(pixel[:3]) >= brightest - 2:
+            return 'foreground'
+        return 'mixed'
+    pools = {}
+    for pixel, frequency in frequencies.items():
         if pixel not in reserved:
-            (black if pixel[:3] == (0, 0, 0) else ink).extend(pixel)
+            pools.setdefault(role(pixel), Counter())[pixel] = frequency
     available = count - len(candidates)
-    if available < 2 or not black or not ink:
+    if not pools:
+        return image
+    if available < len(pools):
         return None
-    black_slots = min(len(set(pixels(black))), available // 2)
-    ink_slots = min(len(set(pixels(ink))), available - black_slots)
-    black_slots = min(len(set(pixels(black))), available - ink_slots)
-    for data, slots, is_black in ((black, black_slots, True), (ink, ink_slots, False)):
-        source = Image.frombytes('RGBA', (len(data) // 4, 1), bytes(data))
-        channel = source.getchannel('A') if is_black else ImageChops.multiply(source.getchannel('R'), source.getchannel('A'))
-        reduced = channel.convert('RGB').quantize(colors=slots, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    slots = {key: 1 for key in pools}
+    priorities = {'foreground': 0.55, 'shadow': 0.25, 'mixed': 0.20}
+    for _ in range(available - len(pools)):
+        eligible = [key for key in pools if slots[key] < len(pools[key])]
+        if not eligible:
+            break
+        key = max(eligible, key=lambda key: priorities[key] / (slots[key] + 1))
+        slots[key] += 1
+    for key, frequencies_in_pool in pools.items():
+        data = b''.join(bytes(pixel) * frequency for pixel, frequency in frequencies_in_pool.items())
+        source = Image.frombytes('RGBA', (len(data) // 4, 1), data)
+        alpha = source.getchannel('A')
+        if key == 'mixed':
+            luminance = ImageChops.multiply(source.getchannel('R'), alpha)
+            encoded = Image.merge('RGB', (luminance, alpha, Image.new('L', source.size)))
+        else:
+            encoded = alpha.convert('RGB')
+        reduced = encoded.quantize(colors=slots[key], method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
         groups = {}
         for (index, pixel), frequency in Counter(zip(reduced.tobytes(), pixels(data))).items():
             groups.setdefault(index, Counter())[pixel] = frequency
         for group in groups.values():
             total = sum(group.values())
-            total_alpha = sum(pixel[3] * n for pixel, n in group.items())
+            total_alpha = sum(pixel[3] * frequency for pixel, frequency in group.items())
             a = normalize_alpha(round(total_alpha / total))
-            rgb = tuple(round(sum(pixel[c] * pixel[3] * n for pixel, n in group.items()) / total_alpha) for c in range(3))
+            rgb = tuple(round(sum(pixel[channel] * pixel[3] * frequency for pixel, frequency in group.items()) / total_alpha) for channel in range(3))
             candidate = (*rgb, a) if a else (0, 0, 0, 0)
             if candidate not in candidates:
                 candidates.append(candidate)
-
-    def ink_value(pixel):
-        return tuple(c * pixel[3] for c in pixel[:3])
-
-    black_candidates = [pixel for pixel in candidates if pixel[:3] == (0, 0, 0)]
-    encoded_candidates = [(pixel, ink_value(pixel)) for pixel in candidates]
+    def features(pixel):
+        r, g, b, a = pixel
+        return (r * a, g * a, b * a, 255 * a)
+    encoded_candidates = [(pixel, features(pixel)) for pixel in candidates]
     mapping = {}
     for pixel in frequencies:
         if pixel in reserved:
             best = pixel
-        elif pixel[:3] == (0, 0, 0):
-            best = min(black_candidates, key=lambda candidate: abs(pixel[3] - candidate[3]))
+        elif role(pixel) in ('foreground', 'shadow'):
+            # A translucent white edge must stay white on both dark and light backgrounds.
+            eligible = [candidate for candidate in candidates if candidate[3] and role(candidate) == role(pixel)]
+            if eligible:
+                best = min(eligible, key=lambda candidate: (abs(pixel[3] - candidate[3]), sum(abs(pixel[c] - candidate[c]) for c in range(3))))
+                if pixel[3] < best[3] / 2:
+                    best = (0, 0, 0, 0)
+            else:
+                value = features(pixel)
+                best, _ = min(encoded_candidates, key=lambda item: sum((x - y) ** 2 for x, y in zip(value, item[1])))
         else:
-            # Preserve letter intensity first; alpha variations belong to the halo.
-            value = ink_value(pixel)
-            best, _ = min(encoded_candidates, key=lambda item: (sum((x - y) ** 2 for x, y in zip(value, item[1])), abs(pixel[3] - item[0][3])))
+            value = features(pixel)
+            best, _ = min(encoded_candidates, key=lambda item: sum((x - y) ** 2 for x, y in zip(value, item[1])))
         mapping[pixel] = bytes(best)
     return Image.frombytes('RGBA', image.size, b''.join(mapping[pixel] for pixel in pixels(raw)))
+
 
 def indexed_png(image: Image.Image, count: int, fixed_colors=(), alpha_max: int=128) -> Image.Image:
 

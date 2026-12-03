@@ -15,22 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [NEXT_POSEIDON_C4_CAPTION_2]
 rect = 0, 0, 512, 64
 margin_x = 12
 margin_y = 1
-line_spacing = -8
+line_spacing = -6
 text =
 Paradise floats upon the lake...
 A silent being wields thunder...
@@ -39,7 +42,7 @@ A silent being wields thunder...
 rect = 0, 64, 512, 64
 margin_x = -5
 margin_y = -1
-line_spacing = -7
+line_spacing = -5
 text =
 A moving bridge to
 cross to higher ground.
@@ -55,7 +58,7 @@ A guardian set loose...
 rect = 0, 192, 512, 64
 margin_x = 3
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 A closed off city
 beyond the channel...
@@ -71,7 +74,7 @@ It lusts for destruction...
 rect = 0, 320, 512, 64
 margin_x = 2
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 A giant has fallen
 into the valley...
@@ -80,7 +83,7 @@ into the valley...
 rect = 0, 384, 512, 64
 margin_x = 3
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 It acts as a sentry
 to a destroyed city...

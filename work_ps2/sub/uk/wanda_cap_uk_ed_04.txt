@@ -15,17 +15,20 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [ED_S2_CUT21_CAPTION_3]
 rect = 0, 0, 512, 64
 margin_x = 14
@@ -44,7 +47,7 @@ He's been resurrected...!
 rect = 0, 128, 512, 64
 margin_x = 7
 margin_y = -5
-line_spacing = -2
+line_spacing = 0
 text =
 Place a seal over the entire
 shrine before it's too late!
@@ -74,7 +77,7 @@ Poor ungodly soul...
 rect = 0, 384, 512, 64
 margin_x = 9
 margin_y = 0
-line_spacing = -2
+line_spacing = 0
 text =
 Now, no man shall ever
 trespass upon this place again.

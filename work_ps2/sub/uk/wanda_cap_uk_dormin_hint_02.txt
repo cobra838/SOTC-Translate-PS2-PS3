@@ -15,23 +15,25 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = -6
+line_spacing = -4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 1
-glow_spread = 1
+glow_radius = 5.5
+glow_spread = 0
 glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_strength = 0.95
+glow_noise = 0
 [KIRIN_HINT1_CAPTION]
 rect = 0, 0, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 One strategy to consider is to
 hide thyself underground...
@@ -40,7 +42,7 @@ hide thyself underground...
 rect = 0, 64, 512, 64
 margin_x = 7
 margin_y = -4
-line_spacing = -2
+line_spacing = 0
 text =
 Deceive the colossus
 to reach its back...
@@ -49,7 +51,7 @@ to reach its back...
 rect = 0, 128, 512, 64
 margin_x = 3
 margin_y = -4
-line_spacing = -7
+line_spacing = -5
 text =
 Use thy sword
 to find its vitals...
@@ -58,7 +60,7 @@ to find its vitals...
 rect = 0, 192, 512, 64
 margin_x = 4
 margin_y = -4
-line_spacing = -8
+line_spacing = -6
 text =
 Find a place where
 thou art hidden...
@@ -67,7 +69,7 @@ thou art hidden...
 rect = 0, 256, 512, 64
 margin_x = 5
 margin_y = -4
-line_spacing = -3
+line_spacing = -1
 text =
 Swim on the lake surface
 to draw out the colossus...
@@ -76,7 +78,7 @@ to draw out the colossus...
 rect = 0, 320, 512, 64
 margin_x = 4
 margin_y = -5
-line_spacing = -2
+line_spacing = 0
 text =
 Grab on to the
 colossus's tail...
@@ -85,7 +87,7 @@ colossus's tail...
 rect = 0, 384, 512, 64
 margin_x = 5
 margin_y = 0
-line_spacing = -8
+line_spacing = -6
 text =
 Sever the power of the
 radiating horn at its root...

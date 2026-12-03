@@ -15,18 +15,20 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = -6
+line_spacing = -4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 1
-glow_spread = 1
+glow_radius = 5.5
+glow_spread = 0
 glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_strength = 0.95
+glow_noise = 0
 [MINO_A_HINT1_CAPTION]
 rect = 0, 0, 512, 64
 margin_y = -4
@@ -38,7 +40,7 @@ to reach its vitals...
 rect = 0, 64, 512, 64
 margin_x = 6
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 Attack its leg in order to
 cut a path for thyself...
@@ -47,7 +49,7 @@ cut a path for thyself...
 rect = 0, 128, 512, 64
 margin_x = -1
 margin_y = -1
-line_spacing = -8
+line_spacing = -6
 text =
 The place that emits light
 is its vitals...
@@ -62,7 +64,7 @@ It may have more than one vital point...
 rect = 0, 256, 512, 64
 margin_x = 10
 margin_y = -4
-line_spacing = -3
+line_spacing = -1
 text =
 The armour it wears
 seems brittle...
@@ -71,7 +73,7 @@ seems brittle...
 rect = 0, 320, 512, 64
 margin_x = -4
 margin_y = 1
-line_spacing = -3
+line_spacing = -1
 text =
 The colossus's sword
 shall be thy path...
@@ -80,7 +82,7 @@ shall be thy path...
 rect = 0, 384, 512, 64
 margin_x = 6
 margin_y = -1
-line_spacing = -7
+line_spacing = -5
 text =
 Use thy bow and arrow
 to gain the colossus's attention...
@@ -89,7 +91,7 @@ to gain the colossus's attention...
 rect = 0, 448, 512, 64
 margin_x = 8
 margin_y = -4
-line_spacing = -8
+line_spacing = -6
 text =
 Stand on the platform on the
 surface of the lake to draw its attack...

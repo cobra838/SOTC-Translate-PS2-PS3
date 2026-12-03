@@ -15,17 +15,20 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [NEXT_EEL_C4_CAPTION_2]
 rect = 0, 0, 512, 64
 margin_x = 8
@@ -37,7 +40,7 @@ A ruin hidden in the lake...
 rect = 0, 64, 512, 64
 margin_x = 0
 margin_y = -4
-line_spacing = -8
+line_spacing = -6
 text =
 A ripple of thunder
 lurks underwater...
@@ -46,7 +49,7 @@ lurks underwater...
 rect = 0, 128, 512, 64
 margin_x = 1
 margin_y = -5
-line_spacing = -8
+line_spacing = -6
 text =
 A giant canopy
 soars to the heavens...
@@ -55,7 +58,7 @@ soars to the heavens...
 rect = 0, 192, 512, 64
 margin_x = 11
 margin_y = -4
-line_spacing = -8
+line_spacing = -6
 text =
 The anger of the sleeping giant
 shatters the earth...
@@ -64,7 +67,7 @@ shatters the earth...
 rect = 0, 256, 512, 64
 margin_x = 11
 margin_y = 0
-line_spacing = -3
+line_spacing = -1
 text =
 The vast desert lands...
 A giant trail drifts through the sky...
@@ -80,7 +83,7 @@ Thou art not alone...
 rect = 0, 384, 512, 64
 margin_x = 6
 margin_y = 0
-line_spacing = -8
+line_spacing = -6
 text =
 A tail trapped within a pail
 deep within the forest...

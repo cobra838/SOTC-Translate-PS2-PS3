@@ -15,17 +15,20 @@ align = center
 vertical_align = center
 margin_x = 0
 margin_y = 0
-line_spacing = 2
+line_spacing = 4
 letter_spacing = 0
-outline_width = 1
+outline_width = 0
 outline_color = #000000FF
-glow_radius = 2
+glow_radius = 5.5
 glow_color = #000000C0
 wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
+glow_mode = contour
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 0
 [ED_S1_CUT24_CAPTION]
 rect = 0, 0, 512, 64
 margin_x = 0
@@ -37,7 +40,7 @@ Hurry up and do it!
 rect = 0, 64, 512, 64
 margin_x = 7
 margin_y = -3
-line_spacing = -8
+line_spacing = -6
 text =
 It is better to put him out of his misery
 than to exist, cursed as he is.
@@ -46,7 +49,7 @@ than to exist, cursed as he is.
 rect = 0, 256, 512, 64
 margin_x = -3
 margin_y = 0
-line_spacing = -2
+line_spacing = 0
 text =
 Thou severed our body
 into sixteen segments
@@ -55,7 +58,7 @@ into sixteen segments
 rect = 0, 384, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = -7
+line_spacing = -5
 text =
 for an eternity in order
 to seal away our power...
@@ -64,7 +67,7 @@ to seal away our power...
 rect = 0, 448, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = -2
+line_spacing = 0
 text =
 We have borrowed
 the body of this warrior...
