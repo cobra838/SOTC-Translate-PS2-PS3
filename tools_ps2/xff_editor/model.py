@@ -1,0 +1,227 @@
+"""Read SpriteMenuPartsDef XFFs and patch existing float fields only.
+
+Definition/reference decoding follows doc/ps2-subtitle_layout.py.
+The 128-byte menu record layout follows doc/ps2-menu_layout.py.
+"""
+from dataclasses import dataclass, field
+import math
+from pathlib import Path
+import struct
+import tempfile
+import os
+
+class ErrorMessage:
+    def __init__(self, message_key, **values):
+        self.message_key = message_key
+        self.values = values
+        super().__init__(message_key, values)
+
+
+class LayoutError(ErrorMessage, ValueError):
+    pass
+
+
+class OutputExistsError(ErrorMessage, FileExistsError):
+    pass
+
+
+FIELDS = {'u': 0x2C, 'v': 0x30, 'width': 0x34, 'height': 0x38, 'position_x': 0x1C, 'position_y': 0x20, 'scale_x': 0x24, 'scale_y': 0x28}
+
+
+def read_definition(path):
+    data = path.read_bytes()
+    if data[:4] != b'xff2':
+        raise LayoutError('error_expected_xff', path=path)
+    symbols, strings = struct.unpack_from('<II', data, 84)
+    table = struct.unpack_from('<I', data, 92)[0]
+    sections = [struct.unpack_from('<8I', data, table + i * 32) for i in range(struct.unpack_from('<I', data, 64)[0])]
+    matches = []
+    for i in range(struct.unpack_from('<I', data, 36)[0]):
+        name_offset, value, size, info, other, section = struct.unpack_from('<IIIBBH', data, symbols + i * 16)
+        start = strings + name_offset
+        name = data[start:data.index(b'\0', start)].decode('ascii')
+        if section and info & 15 == 1 and name.startswith('SH_') and size == 40:
+            base = sections[section][7]
+            header = struct.unpack_from('<10I', data, base + value)
+            matches.append((data, sections, section, base, header))
+    if len(matches) != 1:
+        raise LayoutError('error_definition', path=path)
+    return matches[0]
+
+
+def texture_reference(data, base, offset, section_size):
+    word = struct.unpack_from('<I', data, base + offset)[0]
+    cell = offset - (word & 0x3FFFF)
+    if cell < 0 or cell + 12 > section_size:
+        raise LayoutError('error_reference')
+    _, key, kind = struct.unpack_from('<III', data, base + cell)
+    if kind & 0x7FF != 1:
+        raise LayoutError('error_reference_type', kind=kind & 0x7FF)
+    return key
+
+
+def atomic_write(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    name = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=path.name + '.', suffix='.tmp', delete=False) as handle:
+            name = handle.name
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(name, path)
+        name = None
+    finally:
+        if name is not None:
+            Path(name).unlink(missing_ok=True)
+
+
+@dataclass
+class Document:
+    path: Path
+    original: bytes
+    edits: dict = field(default_factory=dict)
+
+    @property
+    def dirty(self):
+        return bool(self.edits)
+
+    def number(self, offset):
+        return struct.unpack('<f', self.edits.get(offset, self.original[offset:offset + 4]))[0]
+
+    def patch(self, offset, value):
+        value = float(value)
+        if not math.isfinite(value):
+            raise LayoutError('error_finite')
+        packed = struct.pack('<f', value)
+        if not math.isfinite(struct.unpack('<f', packed)[0]):
+            raise LayoutError('error_float_range')
+        if packed == self.original[offset:offset + 4]:
+            self.edits.pop(offset, None)
+        else:
+            self.edits[offset] = packed
+
+    def snapshot(self):
+        return dict(self.edits)
+
+    def build(self):
+        data = bytearray(self.original)
+        for offset, packed in self.edits.items():
+            data[offset:offset + 4] = packed
+        return bytes(data)
+
+    def check_source(self):
+        if self.path.read_bytes() != self.original:
+            raise LayoutError('error_source_changed', path=self.path)
+
+    def save(self):
+        self.check_source()
+        output = self.build()
+        if self.dirty:
+            atomic_write(self.path, output)
+            self.original = output
+            self.edits.clear()
+
+
+@dataclass
+class Record:
+    document: Document
+    index: int
+    offset: int
+    texture: str
+    texture_hash: int
+    fragment_hash: int
+
+    @property
+    def table(self):
+        return self.document.path.stem
+
+    def value(self, name):
+        return self.document.number(self.offset + FIELDS[name])
+
+    @property
+    def rect(self):
+        return tuple(self.value(name) for name in ('u', 'v', 'width', 'height'))
+
+    @property
+    def dirty(self):
+        return any(self.offset <= offset < self.offset + 128 for offset in self.document.edits)
+
+    def update(self, values):
+        previous = self.document.snapshot()
+        try:
+            for name, value in values.items():
+                self.document.patch(self.offset + FIELDS[name], value)
+        except Exception:
+            self.document.edits = previous
+            raise
+
+
+class Project:
+    def __init__(self, folder):
+        folder = Path(folder).resolve()
+        candidates = [folder / '_definitions', folder, folder.parent]
+        self.root = next((path for path in candidates if (path / 'type_001').is_dir() and (path / 'type_106').is_dir()), None)
+        if self.root is None:
+            raise LayoutError('error_folder')
+        textures = {}
+        for path in sorted((self.root / 'type_001').glob('*.xff')):
+            data, sections, section, base, header = read_definition(path)
+            offset = struct.unpack_from('<I', data, base + header[4])[0]
+            start = base + offset
+            name = data[start:data.index(b'\0', start)].decode('ascii')
+            if not name.startswith('nto/') or '..' in Path(name).parts or ':' in name or '\\' in name:
+                raise LayoutError('error_texture_path', path=path)
+            if header[1] in textures:
+                raise LayoutError('error_duplicate_hash', hash=header[1])
+            textures[header[1]] = name
+        if not textures:
+            raise LayoutError('error_no_textures')
+        self.documents = []
+        self.records = []
+        for path in sorted((self.root / 'type_106').glob('*.xff')):
+            try:
+                data, sections, section, base, header = read_definition(path)
+                document = Document(path, data)
+                self.documents.append(document)
+                for index in range(header[3]):
+                    offset = header[4] + index * 128
+                    if offset + 128 > sections[section][2] or base + offset + 128 > len(data):
+                        raise LayoutError('error_record_bounds')
+                    key = texture_reference(data, base, offset, sections[section][2])
+                    record = Record(document, index + 1, base + offset, textures[key], key, struct.unpack_from('<I', data, base + offset + 4)[0])
+                    if not all(math.isfinite(record.value(name)) for name in FIELDS):
+                        raise LayoutError('error_non_finite')
+                    self.records.append(record)
+            except (ValueError, KeyError, struct.error) as error:
+                raise LayoutError('error_file', path=path, reason=error) from error
+        if not self.records:
+            raise LayoutError('error_no_records')
+        self.textures = sorted({record.texture for record in self.records}, key=str.casefold)
+
+    @property
+    def dirty_documents(self):
+        return [document for document in self.documents if document.dirty]
+
+    def for_texture(self, texture):
+        return [record for record in self.records if record.texture == texture]
+
+    def save(self):
+        documents = self.dirty_documents
+        for document in documents:
+            document.check_source()
+        for document in documents:
+            document.save()
+        return len(documents)
+
+    def save_copies(self, folder):
+        folder = Path(folder).resolve()
+        documents = self.dirty_documents
+        targets = [(document, folder / document.path.relative_to(self.root)) for document in documents]
+        for document, target in targets:
+            if target == document.path.resolve() or target.exists():
+                raise OutputExistsError('error_output_exists', path=target)
+        for document, target in targets:
+            atomic_write(target, document.build())
+        return len(targets)
