@@ -33,7 +33,7 @@
     "background_checker": "Шахматный",
     "ps2_alpha": "Альфа PS2 ×2 (только просмотр)",
     "snap": "Шаг перетаскивания: 1 пиксель",
-    "help": "Рамка: перетаскивание. Края и углы: размер.\nКолесо: масштаб. Средняя кнопка: перемещение вида.\nX, Y, W, H — пиксели текстуры. Дробные и отрицательные значения допустимы.\nИзменение вырезки не меняет поля экранного масштаба.",
+    "help": "Рамка: перетаскивание. Края и углы: размер.\nКолесо: масштаб. Средняя кнопка: перемещение вида.\nX, Y, W, H — пиксели текстуры. Дробные и отрицательные значения допустимы.\nИзменение вырезки не меняет поля экранного масштаба.\nПовторный щелчок внутри области: перебор перекрывающихся записей.\nПравая кнопка: выбор из списка областей под курсором.\nСписок справа показывает все записи под последним щелчком.",
     "error_title": "Редактор XFF",
     "unsaved_title": "Несохранённые XFF",
     "discard_prompt": "Отбросить несохранённые изменения?",
@@ -74,7 +74,10 @@
     "error_no_records": "Нет записей меню type_106.",
     "error_output_exists": "Выходной файл уже существует или совпадает с исходным XFF: {path}",
     "error_number": "Введите корректное число для каждого поля.",
-    "error_drop_png": "Перетащите один файл PNG."
+    "error_drop_png": "Перетащите один файл PNG.",
+    "overlap_choices": "Области под курсором: {count}",
+    "overlap_panel": "Записи под щелчком: {count}",
+    "overlap_record": "№{index} — {table}"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -110,7 +113,7 @@
     "background_checker": "Checkerboard",
     "ps2_alpha": "PS2 alpha ×2 (preview only)",
     "snap": "Drag step: 1 pixel",
-    "help": "Drag a rectangle to move it. Drag edges and corners to resize.\nWheel: zoom. Middle button: pan.\nX, Y, W, H are texture pixels. Fractional and negative values are allowed.\nChanging a crop does not change screen scale fields.",
+    "help": "Drag a rectangle to move it. Drag edges and corners to resize.\nWheel: zoom. Middle button: pan.\nX, Y, W, H are texture pixels. Fractional and negative values are allowed.\nChanging a crop does not change screen scale fields.\nClick again inside a region to cycle through overlapping records.\nRight-click to choose from the regions under the cursor.\nThe dropdown on the right lists all records under the last click.",
     "error_title": "XFF editor",
     "unsaved_title": "Unsaved XFFs",
     "discard_prompt": "Discard unsaved changes?",
@@ -151,6 +154,9 @@
     "error_no_records": "No type_106 menu records.",
     "error_output_exists": "Output already exists or is a source XFF: {path}",
     "error_number": "Enter a valid number for each field.",
-    "error_drop_png": "Drop one PNG file."
+    "error_drop_png": "Drop one PNG file.",
+    "overlap_choices": "Regions under cursor: {count}",
+    "overlap_panel": "Records at click: {count}",
+    "overlap_record": "#{index} — {table}"
   }
 }

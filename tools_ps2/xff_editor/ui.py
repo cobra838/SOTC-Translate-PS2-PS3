@@ -51,6 +51,10 @@ class Editor(DropTk):
         self.history = []
         self.future = []
         self.entries = {}
+        self._overlap_records = []
+        self._overlap_context = None
+        self.overlap_var = tk.StringVar()
+        self.overlap_count = tk.StringVar()
         self.texture_var = tk.StringVar()
         self.filter_var = tk.StringVar()
         self.status = tk.StringVar(value=self.t('status_start'))
@@ -196,9 +200,15 @@ class Editor(DropTk):
         self.canvas.bind('<ButtonPress-1>', self.pointer_down)
         self.canvas.bind('<B1-Motion>', self.pointer_move)
         self.canvas.bind('<ButtonRelease-1>', self.pointer_up)
+        self.canvas.bind('<Button-3>', self.overlap_menu)
         self.canvas.bind('<ButtonPress-2>', lambda event: self.canvas.scan_mark(event.x, event.y))
         self.canvas.bind('<B2-Motion>', self.pan)
         self.canvas.bind('<Motion>', self.cursor)
+        ttk.Label(right, textvariable=self.overlap_count).pack(anchor='w', pady=(4, 2))
+        self.overlap_box = ttk.Combobox(right, textvariable=self.overlap_var, state='disabled', width=28, height=16)
+        self.overlap_box.pack(fill='x', pady=(0, 6))
+        self.overlap_box.bind('<<ComboboxSelected>>', self.overlap_choice_changed)
+        self.refresh_overlap_choices()
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
         ttk.Label(right, textvariable=self.details, wraplength=265).pack(fill='x')
         form = ttk.Frame(right)
@@ -354,6 +364,7 @@ class Editor(DropTk):
         self.sync_fields()
 
     def sync_fields(self):
+        self.refresh_overlap_choices()
         record = self.selected
         for name, entry in self.entries.items():
             entry.delete(0, 'end')
@@ -587,6 +598,74 @@ class Editor(DropTk):
         x0, y0, x1, y1 = self.canvas_rect(record)
         return {'nw': (x0, y0), 'n': ((x0 + x1) / 2, y0), 'ne': (x1, y0), 'e': (x1, (y0 + y1) / 2), 'se': (x1, y1), 's': ((x0 + x1) / 2, y1), 'sw': (x0, y1), 'w': (x0, (y0 + y1) / 2)}
 
+    def overlap_context(self):
+        return id(self.project), self.texture_var.get(), self.image_path
+
+    def set_overlap_records(self, records):
+        self._overlap_context = self.overlap_context()
+        self._overlap_records = list(records)
+        self.refresh_overlap_choices()
+
+    def refresh_overlap_choices(self):
+        if not hasattr(self, 'overlap_box'):
+            return
+        context = self.overlap_context()
+        if self._overlap_context != context:
+            self._overlap_records = []
+            self._overlap_context = context
+        visible = {id(record) for record in self.visible_records()}
+        self._overlap_records = [record for record in self._overlap_records if id(record) in visible]
+        labels = [self.t('overlap_record', index=record.index, table=record.table) for record in self._overlap_records]
+        self.overlap_box.configure(values=labels, state='readonly' if labels else 'disabled')
+        selected = next((index for index, record in enumerate(self._overlap_records) if record is self.selected), None)
+        if selected is None:
+            self.overlap_var.set('')
+        else:
+            self.overlap_box.current(selected)
+        self.overlap_count.set(self.t('overlap_panel', count=len(labels)))
+
+    def overlap_choice_changed(self, event=None):
+        index = self.overlap_box.current()
+        if 0 <= index < len(self._overlap_records):
+            self.choose_overlap(self._overlap_records[index])
+
+    def records_at(self, x, y):
+        records = []
+        for record in reversed(self.visible_records()):
+            x0, y0, x1, y1 = self.canvas_rect(record)
+            if min(x0, x1) <= x <= max(x0, x1) and min(y0, y1) <= y <= max(y0, y1):
+                records.append(record)
+        return records
+
+    def choose_overlap(self, record):
+        self.cancel_drag()
+        self.select_record(record)
+        self.canvas.focus_set()
+        self.draw()
+
+    def overlap_menu(self, event):
+        if not self.display_image:
+            return
+        x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        records = self.records_at(x, y)
+        self.set_overlap_records(records)
+        if not records:
+            return
+        self.cancel_drag()
+        previous_menu = getattr(self, '_overlap_popup', None)
+        if previous_menu is not None:
+            previous_menu.destroy()
+        menu = self._overlap_popup = tk.Menu(self, tearoff=False)
+        menu.add_command(label=self.t('overlap_choices', count=len(records)), state='disabled')
+        menu.add_separator()
+        for record in records:
+            prefix = '\u2713 ' if record is self.selected else '   '
+            menu.add_command(label=f'{prefix}{record.table} [{record.index}]', command=lambda item=record: self.choose_overlap(item))
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
     def hit(self, x, y):
         if self.selected:
             for name, (hx, hy) in self.handles(self.selected).items():
@@ -611,7 +690,13 @@ class Editor(DropTk):
         self.canvas.focus_set()
         x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
         record, mode = self.hit(x, y)
+        records = self.records_at(x, y)
+        if record is not None and not any(item is record for item in records):
+            records.insert(0, record)
+        self.set_overlap_records(records)
         if record:
+            self._cycle_on_release = record is self.selected
+            self._drag_moved = False
             self.select_record(record)
             self.drag = (record, mode, x, y, record.rect, record.document.snapshot())
             self.draw()
@@ -620,8 +705,13 @@ class Editor(DropTk):
         if not self.drag:
             return
         record, mode, x, y, rect, before = self.drag
-        dx = (self.canvas.canvasx(event.x) - x) / self.zoom
-        dy = (self.canvas.canvasy(event.y) - y) / self.zoom
+        dx_pixels = self.canvas.canvasx(event.x) - x
+        dy_pixels = self.canvas.canvasy(event.y) - y
+        if not self._drag_moved and math.hypot(dx_pixels, dy_pixels) < 3:
+            return
+        self._drag_moved = True
+        dx = dx_pixels / self.zoom
+        dy = dy_pixels / self.zoom
         if self.snap_var.get():
             dx, dy = round(dx), round(dy)
         u, v, w, h = rect
@@ -650,6 +740,11 @@ class Editor(DropTk):
             record, mode, x, y, rect, before = self.drag
             self.remember(record.document, before)
             self.drag = None
+            if not self._drag_moved and self._cycle_on_release and mode == 'move':
+                records = self.records_at(x, y)
+                if len(records) > 1:
+                    index = next((index for index, item in enumerate(records) if item is record), -1)
+                    self.select_record(records[(index + 1) % len(records)])
             self.changed()
 
     def cancel_drag(self, event=None):
