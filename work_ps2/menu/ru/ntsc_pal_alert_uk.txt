@@ -1,0 +1,138 @@
+texture = ntsc_pal_alert_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_12]
+rect = 0, 0, 81, 16
+margin_x = 1
+margin_y = 1
+text =
+ВНИМАНИЕ!
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_11]
+rect = 0, 17, 169, 16
+margin_x = 1
+margin_y = 0
+text =
+Экран будет переключён
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_10]
+rect = 0, 34, 101, 16
+margin_x = 1
+margin_y = 1
+text =
+в режим NTSC.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_6]
+rect = 0, 51, 186, 16
+margin_x = 1
+margin_y = 1
+text =
+Этот режим поддерживают
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_5]
+rect = 0, 68, 130, 16
+margin_x = 1
+margin_y = 4
+text =
+не все телевизоры.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_4]
+rect = 0, 85, 198, 16
+margin_x = 1
+margin_y = 0
+text =
+Если изображение искажено,
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_3]
+rect = 0, 102, 152, 16
+margin_x = 1
+margin_y = 1
+text =
+не нажимайте кнопки.
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_2]
+rect = 0, 119, 164, 16
+margin_x = 1
+margin_y = 1
+text =
+Через несколько секунд
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_9]
+rect = 0, 136, 237, 16
+margin_x = 1
+margin_y = 1
+text =
+вернётся режим PAL. Продолжить?
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3_4]
+rect = 0, 153, 199, 16
+margin_x = 1
+margin_y = 1
+text =
+Продолжить в режиме NTSC?
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_8]
+rect = 0, 170, 20, 16
+margin_x = 1
+margin_y = 1
+text =
+Да
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_7]
+rect = 0, 187, 27, 16
+margin_x = 1
+margin_y = 1
+text =
+Нет
+
+[atlas_179_214_8_6]
+rect = 179, 214, 8, 6
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+...11...
+..1111..
+.111111.
+11111111
+11111111
+11111111
+
+[atlas_230_248_26_8]
+rect = 230, 248, 26, 8
+shape = rectangle
+color = #00000082
+
