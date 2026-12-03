@@ -36,88 +36,102 @@ overflow = error
 min_font_size = 13.5
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_12]
-rect = 0, 0, 81, 16
+rect = 170, 68, 81, 16
 margin_x = 1
 margin_y = 1
 text =
 ВНИМАНИЕ!
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_11]
-rect = 0, 17, 169, 16
+rect = 0, 68, 169, 16
 margin_x = 1
 margin_y = 0
 text =
-Экран будет переключён
+Экран будет переключен
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_10]
-rect = 0, 34, 101, 16
+rect = 149, 102, 101, 16
 margin_x = 1
 margin_y = 1
 text =
 в режим NTSC.
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_6]
-rect = 0, 51, 186, 16
+rect = 0, 34, 186, 16
 margin_x = 1
 margin_y = 1
 text =
 Этот режим поддерживают
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_5]
-rect = 0, 68, 130, 16
+rect = 0, 136, 130, 16
 margin_x = 1
 margin_y = 4
 text =
 не все телевизоры.
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_4]
-rect = 0, 85, 198, 16
+rect = 0, 0, 241, 16
 margin_x = 1
 margin_y = 0
 text =
-Если изображение искажено,
+Если изображение будет искажено,
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_3]
-rect = 0, 102, 152, 16
+rect = 0, 102, 148, 16
 margin_x = 1
 margin_y = 1
 text =
-не нажимайте кнопки.
+не нажимайте кнопки
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_25]
+rect = 0, 85, 155, 16
+margin_x = 1
+margin_y = 4
+text =
+на следующем экране,
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_2]
-rect = 0, 119, 164, 16
+rect = 0, 51, 176, 16
+margin_x = 1
+margin_y = 4
+text =
+и через несколько секунд
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_26]
+rect = 0, 119, 142, 16
 margin_x = 1
 margin_y = 1
 text =
-Через несколько секунд
+вернется режим PAL.
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_9]
-rect = 0, 136, 237, 16
+rect = 156, 85, 92, 16
 margin_x = 1
 margin_y = 1
 text =
-вернётся режим PAL. Продолжить?
-
-[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3_4]
-rect = 0, 153, 199, 16
-margin_x = 1
-margin_y = 1
-text =
-Продолжить в режиме NTSC?
+Продолжить?
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_8]
-rect = 0, 170, 20, 16
+rect = 228, 17, 20, 16
 margin_x = 1
 margin_y = 1
 text =
 Да
 
 [COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_2_7]
-rect = 0, 187, 27, 16
+rect = 200, 17, 27, 16
 margin_x = 1
 margin_y = 1
 text =
 Нет
+
+[COMMON_CHOOSE_NTSC_PAL_LAYOUT_ENGLISH_3_4]
+rect = 0, 17, 199, 16
+margin_x = 1
+margin_y = 1
+text =
+Продолжить в режиме NTSC?
 
 [atlas_179_214_8_6]
 rect = 179, 214, 8, 6

@@ -61,7 +61,7 @@ text =
 [UK_GAME_OVER_LAYOUT_GAME_END_ALERT_10]
 rect = 0, 45, 124, 14
 text =
-заглавный экран?
+главный экран?
 
 [UK_GAME_OVER_LAYOUT_GAME_END_ALERT_15]
 rect = 0, 60, 24, 14

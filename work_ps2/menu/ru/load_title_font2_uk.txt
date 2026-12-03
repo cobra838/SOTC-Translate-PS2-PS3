@@ -101,14 +101,14 @@ rect = 17, 29, 310, 16
 margin_x = 1
 margin_y = 1
 text =
-Сохраненных данных Shadow of the Colossus
+сохраненных данных Shadow of the Colossus
 
 [UK_LOAD_SEQUENCE_LAYOUT_SAVEDATA_NOTHING_11]
 rect = 328, 29, 172, 16
 margin_x = 1
 margin_y = 1
 text =
-в разъёме MEMORY CARD
+в разъеме MEMORY CARD
 
 [UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_4]
 rect = 501, 29, 10, 16
@@ -150,14 +150,14 @@ rect = 291, 70, 165, 16
 margin_x = 1
 margin_y = 1
 text =
-в разъём MEMORY CARD
+в разъем MEMORY CARD
 
 [UK_LOAD_SEQUENCE_LAYOUT_SLOT_SELECT_10]
 rect = 457, 70, 48, 16
 margin_x = 1
 margin_y = 1
 text =
-Разъём
+Разъем
 
 [UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_2]
 rect = 506, 70, 5, 16
@@ -171,7 +171,7 @@ rect = 0, 87, 256, 16
 margin_x = 1
 margin_y = 1
 text =
-не вставлена в разъём MEMORY CARD
+в разъем MEMORY CARD
 
 [UK_BOOT_ALERT_LAYOUT_MEMOCA_LOAD_ALERT_5]
 rect = 257, 87, 223, 16
@@ -192,14 +192,14 @@ rect = 0, 104, 161, 16
 margin_x = 1
 margin_y = 1
 text =
-разъёме MEMORY CARD
+разъеме MEMORY CARD
 
 [UK_LOAD_SEQUENCE_LAYOUT_SAVEDATA_NOTHING_12]
 rect = 162, 104, 148, 16
 margin_x = 1
 margin_y = 1
 text =
-на карте памяти (PS2)
+На карте памяти (PS2)
 
 [UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_11]
 rect = 311, 104, 130, 16
@@ -215,7 +215,7 @@ margin_y = 1
 text =
 Проверка
 
-[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_NOTHING_11]
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_NOTHING2_15]
 rect = 0, 121, 128, 16
 margin_x = 1
 margin_y = 1
@@ -332,7 +332,7 @@ rect = 82, 155, 76, 16
 margin_x = 1
 margin_y = 4
 text =
-повторите,
+повторите
 
 [UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_7]
 rect = 159, 155, 73, 16
@@ -388,4 +388,11 @@ pixels =
 .............
 .............
 .............
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_NOTHING_11]
+rect = 0, 173, 220, 16
+margin_x = 1
+margin_y = 1
+text =
+Карта памяти (PS2) не вставлена
 
