@@ -155,24 +155,27 @@ def apply_theme(root, mode='dark'):
 class ScrollPanel(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
-        self.canvas = tk.Canvas(self, width=320, height=1, highlightthickness=0, background=self.winfo_toplevel().palette['background'], yscrollincrement=24)
-        scrollbar = ttk.Scrollbar(self, orient='vertical', command=self.canvas.yview)
-        self.canvas.configure(yscrollcommand=scrollbar.set)
-        self.canvas.grid(row=0, column=0, sticky='nsew')
-        scrollbar.grid(row=0, column=1, sticky='ns')
+        self.viewport = tk.Frame(self, width=320, height=1, borderwidth=0, highlightthickness=0, background=self.winfo_toplevel().palette['background'])
+        self.scrollbar = ttk.Scrollbar(self, orient='vertical', command=self.scroll)
+        self.viewport.grid(row=0, column=0, sticky='nsew')
+        self.scrollbar.grid(row=0, column=1, sticky='ns')
         self.rowconfigure(0, weight=1)
         self.columnconfigure(0, weight=1)
-        self.body = ttk.Frame(self.canvas, padding=(10, 6))
-        self.window = self.canvas.create_window(0, 0, window=self.body, anchor='nw')
+        self.offset = 0
+        self._placed_offset = 0
+        self.body = ttk.Frame(self.viewport, padding=(10, 6))
+        # A regular child frame follows the viewport width directly. There is
+        # no embedded Canvas window being moved/repainted during sash drags.
+        self.body.place(x=0, y=0, relwidth=1, anchor='nw')
         self.body.bind('<Configure>', self.content_changed)
-        self.canvas.bind('<Configure>', self.width_changed)
+        self.viewport.bind('<Configure>', self.width_changed)
         self.wheel_tag = 'XffPropertiesWheel' + str(id(self))
         self.bind_class(self.wheel_tag, '<MouseWheel>', self.wheel)
         self.bind_class(self.wheel_tag, '<Button-4>', self.wheel)
         self.bind_class(self.wheel_tag, '<Button-5>', self.wheel)
-        self.canvas.bind('<MouseWheel>', self.wheel)
-        self.canvas.bind('<Button-4>', self.wheel)
-        self.canvas.bind('<Button-5>', self.wheel)
+        self.viewport.bind('<MouseWheel>', self.wheel)
+        self.viewport.bind('<Button-4>', self.wheel)
+        self.viewport.bind('<Button-5>', self.wheel)
 
     def content_changed(self, event=None):
         if getattr(self, '_region_job', None) is None:
@@ -180,20 +183,30 @@ class ScrollPanel(ttk.Frame):
 
     def update_region(self):
         self._region_job = None
-        width = max(1, self.canvas.winfo_width())
-        height = max(self.body.winfo_reqheight(), self.canvas.winfo_height())
-        region = (0, 0, width, height)
-        if region != getattr(self, '_region', None):
-            self._region = region
-            self.canvas.configure(scrollregion=region)
-        # Properties only scroll vertically; resizing must not clip the left
-        # edge of labels by retaining a previous horizontal canvas offset.
-        self.canvas.xview_moveto(0)
+        height = max(1, self.viewport.winfo_height())
+        content = max(1, self.body.winfo_reqheight())
+        self.offset = max(0, min(self.offset, max(0, content - height)))
+        if self.offset != self._placed_offset:
+            self.body.place_configure(y=-self.offset)
+            self._placed_offset = self.offset
+        if content <= height:
+            self.scrollbar.set(0, 1)
+        else:
+            self.scrollbar.set(self.offset / content, min(1, (self.offset + height) / content))
+
+    def scroll(self, action, value, units=None):
+        if action == 'moveto':
+            self.offset = round(float(value) * max(1, self.body.winfo_reqheight()))
+        elif action == 'scroll':
+            step = max(1, round(self.viewport.winfo_height() * 0.9)) if units == 'pages' else 24
+            self.offset += int(value) * step
+        self.update_region()
 
     def width_changed(self, event):
         self._target_width = max(1, event.width)
         if getattr(self, '_width_job', None) is None:
-            self._width_job = self.after(40, self.update_width)
+            self._width_job = self.after_idle(self.update_width)
+        self.content_changed()
 
     def update_width(self):
         self._width_job = None
@@ -201,9 +214,8 @@ class ScrollPanel(ttk.Frame):
         if width == getattr(self, '_body_width', None):
             return
         self._body_width = width
-        self.canvas.itemconfigure(self.window, width=width)
         wrap = max(120, width - 24)
-        for child in self.body.winfo_children():
+        for child in list(self.body.children.values()):
             if not isinstance(child, ttk.Label):
                 continue
             current_wrap = str(child.cget('wraplength')).strip()
@@ -282,7 +294,7 @@ class ScrollPanel(ttk.Frame):
             if not delta:
                 return 'break'
             amount = -max(1, round(abs(delta) / 120)) * (1 if delta > 0 else -1) * 3
-        self.canvas.yview_scroll(amount, 'units')
+        self.scroll('scroll', amount, 'units')
         return 'break'
 
 

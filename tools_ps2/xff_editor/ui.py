@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, font as tkfont, messagebox, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from model import EditGroup, FIELDS, Project
@@ -119,7 +119,7 @@ class Editor(DropTk):
         self.language_var.set(LANGUAGE_NAMES[language])
         for key, variable in self._localized:
             variable.set(self.t(key))
-        for column, key in (('#0', 'table_heading'), ('record', 'record_heading'), ('rect', 'rect_heading')):
+        for column, key in (('#0', 'table_heading'), ('record', 'record_heading'), ('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading')):
             self.tree.heading(column, text=self.t(key))
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
         self.background_var.set(self.t('background_' + self.background_mode))
@@ -138,6 +138,7 @@ class Editor(DropTk):
         key, values = self._status_message
         self.status.set(self.t(key, **values))
         self.update_title()
+        self.schedule_tree_layout()
         self.draw()
 
     def background_changed(self, event=None):
@@ -149,9 +150,10 @@ class Editor(DropTk):
         self.table_tooltip.hide()
         self.style = apply_theme(self, self.theme_mode)
         self.panes.configure(background=self.palette['background'])
-        self.right_panel.canvas.configure(background=self.palette['background'])
+        self.right_panel.viewport.configure(background=self.palette['background'])
         self.canvas.configure(background=self.palette['canvas'])
         self.preview.configure(background=self.palette['field'])
+        self.schedule_tree_layout()
         self.draw()
 
     def _build(self):
@@ -193,19 +195,21 @@ class Editor(DropTk):
         panes.add(left, minsize=0, width=380, stretch='never')
         panes.add(center, minsize=0, stretch='always')
         panes.add(self.right_panel, minsize=0, width=340, stretch='never')
-        self.tree = ttk.Treeview(left, columns=('record', 'rect'), selectmode='browse', height=25)
-        self.tree.heading('#0', text=self.t('table_heading'))
-        self.tree.column('#0', width=440, minwidth=160, stretch=False)
+        self.tree = ttk.Treeview(left, columns=('record', 'u', 'v', 'width', 'height'), displaycolumns=('u', 'v', 'width', 'height'), selectmode='browse', height=25, style='Menu.Treeview')
+        self.tree.heading('#0', text=self.t('table_heading'), anchor='w')
+        self.tree.column('#0', width=200, minwidth=1, stretch=False)
         self.tree.heading('record', text=self.t('record_heading'))
-        self.tree.column('record', width=44, minwidth=36, stretch=False)
-        self.tree.heading('rect', text=self.t('rect_heading'))
-        self.tree.column('rect', width=170, minwidth=100, stretch=False)
+        self.tree.column('record', width=0, minwidth=0, stretch=False)
+        for column, key in (('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading')):
+            self.tree.heading(column, text=self.t(key), anchor='center')
+            self.tree.column(column, width=40, minwidth=1, stretch=False, anchor='e')
         self.tree.grid(row=0, column=0, sticky='nsew')
         scroll = ttk.Scrollbar(left, orient='vertical', command=self.tree.yview)
         scroll.grid(row=0, column=1, sticky='ns')
-        horizontal = ttk.Scrollbar(left, orient='horizontal', command=self.tree.xview)
-        horizontal.grid(row=1, column=0, sticky='ew')
-        self.tree.configure(yscrollcommand=scroll.set, xscrollcommand=horizontal.set)
+        self.tree.configure(yscrollcommand=scroll.set)
+        self.tree.bind('<Configure>', self.schedule_tree_layout)
+        self.tree.bind('<<ThemeChanged>>', self.schedule_tree_layout)
+        self.tree.bind('<ButtonPress-1>', self.tree_header_press, add='+')
         left.rowconfigure(0, weight=1)
         left.columnconfigure(0, weight=1)
         self.tree.bind('<<TreeviewSelect>>', self.tree_selection)
@@ -370,6 +374,7 @@ class Editor(DropTk):
         context = id(self.project), self.texture_var.get(), self.filter_var.get()
         preserve_view = getattr(self, '_tree_context', None) == context
         self._tree_context = context
+        self._tree_metrics = None
         xview, yview = self.tree.xview(), self.tree.yview()
         closed = {item for item in self.tree.get_children() if not self.tree.item(item, 'open')} if preserve_view else set()
         self.tree.delete(*self.tree.get_children())
@@ -381,9 +386,9 @@ class Editor(DropTk):
             group = 'table:' + record.table
             if not self.tree.exists(group):
                 self.tree.insert('', 'end', iid=group, text=record.table, open=group not in closed)
-            rect = ', '.join(f'{value:g}' for value in record.rect)
+            coordinates = tuple(f'{value:g}' for value in record.rect)
             mark = '*' if record.dirty else ''
-            self.tree.insert(group, 'end', iid=str(index), text=self.t('record_text', mark=mark, index=record.index), values=(record.index, rect))
+            self.tree.insert(group, 'end', iid=str(index), text=self.t('record_text', mark=mark, index=record.index), values=(record.index,) + coordinates)
         if self.selected in self.records:
             index = str(self.records.index(self.selected))
             if self.tree.exists(index):
@@ -396,8 +401,57 @@ class Editor(DropTk):
         else:
             self.tree.xview_moveto(0)
             self.tree.yview_moveto(0)
+        self.schedule_tree_layout()
         self.sync_fields()
         self.draw()
+
+    def tree_header_press(self, event):
+        # Column widths follow the pane. Do not let a header separator drag
+        # push the numeric columns out of the visible area.
+        if self.tree.identify_region(event.x, event.y) == 'separator':
+            return 'break'
+
+    def schedule_tree_layout(self, event=None):
+        if getattr(self, '_tree_layout_job', None) is None:
+            self._tree_layout_job = self.after(30, self.layout_tree_columns)
+
+    def layout_tree_columns(self):
+        self._tree_layout_job = None
+        available = max(1, self.tree.winfo_width() - 2)
+        font_spec = self.style.lookup('Menu.Treeview', 'font') or ('Segoe UI', 10)
+        metrics_key = (str(font_spec), float(self.tk.call('tk', 'scaling')))
+        if getattr(self, '_tree_font_key', None) != metrics_key:
+            self._tree_font = tkfont.Font(root=self, font=font_spec)
+            self._tree_font_key = metrics_key
+        font = self._tree_font
+        pad = max(4, round(font.measure('0') * 0.7))
+        rowheight = font.metrics('linespace') + 2 * pad
+        if getattr(self, '_tree_rowheight', None) != rowheight:
+            self.style.configure('Menu.Treeview', rowheight=rowheight)
+            self._tree_rowheight = rowheight
+        columns = ('u', 'v', 'width', 'height')
+        headings = tuple(str(self.tree.heading(column, 'text')) for column in columns)
+        cached = getattr(self, '_tree_metrics', None)
+        if cached is not None and cached[:2] == (metrics_key, headings):
+            preferred = cached[2]
+        else:
+            preferred = []
+            for column, heading in zip(columns, headings):
+                texts = {heading, '000'}
+                for group in self.tree.get_children():
+                    texts.update(self.tree.set(item, column) for item in self.tree.get_children(group))
+                preferred.append(max(font.measure(text) for text in texts) + 2 * pad)
+            self._tree_metrics = metrics_key, headings, preferred
+        # Keep all numeric columns on screen even when the pane is narrow.
+        # Long table names use the existing full-name tooltip.
+        budget = max(4, min(sum(preferred), int(available * 0.66)))
+        ratio = min(1.0, budget / max(1, sum(preferred)))
+        widths = [max(1, int(width * ratio)) for width in preferred]
+        name_width = max(1, available - sum(widths))
+        for column, width in [('#0', name_width)] + list(zip(columns, widths)):
+            if self.tree.column(column, 'width') != width:
+                self.tree.column(column, width=width)
+        self.tree.xview_moveto(0)
 
     def tree_selection(self, event=None):
         items = self.tree.selection()
@@ -923,6 +977,10 @@ class Editor(DropTk):
             self.draw()
 
     def destroy(self):
+        layout_job = getattr(self, '_tree_layout_job', None)
+        if layout_job is not None:
+            self.after_cancel(layout_job)
+            self._tree_layout_job = None
         job = getattr(self, '_draw_job', None)
         if job is not None:
             self.after_cancel(job)

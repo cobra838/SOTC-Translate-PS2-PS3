@@ -81,7 +81,11 @@
     "theme_light": "Светлая",
     "theme_dark": "Тёмная",
     "linked_rects": "🧲 Связывать одинаковые вырезки",
-    "linked_count": "Записей с этой вырезкой: {count}"
+    "linked_count": "Записей с этой вырезкой: {count}",
+    "crop_x_heading": "X",
+    "crop_y_heading": "Y",
+    "crop_w_heading": "W",
+    "crop_h_heading": "H"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -165,6 +169,10 @@
     "theme_light": "Light",
     "theme_dark": "Dark",
     "linked_rects": "🧲 Link identical crops",
-    "linked_count": "Records sharing this crop: {count}"
+    "linked_count": "Records sharing this crop: {count}",
+    "crop_x_heading": "X",
+    "crop_y_heading": "Y",
+    "crop_w_heading": "W",
+    "crop_h_heading": "H"
   }
 }
