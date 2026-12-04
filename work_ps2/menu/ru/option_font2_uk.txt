@@ -35,28 +35,28 @@ wrap = false
 overflow = error
 min_font_size = 13.5
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_59]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_62]
 rect = 0, 0, 48, 15
 margin_x = 1
 margin_y = 4
 text =
 экрана
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_62]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_61]
 rect = 50, 0, 56, 15
 margin_x = 1
 margin_y = 1
 text =
 Яркость
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_60]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_59]
 rect = 108, 0, 78, 14
 margin_x = 1
 margin_y = 1
 text =
 Положение
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_58]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_63]
 rect = 0, 16, 95, 14
 margin_x = 1
 margin_y = 1
@@ -105,21 +105,21 @@ margin_y = 0
 text =
 Вибрация
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_41]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_40]
 rect = 109, 48, 70, 15
 margin_x = 1
 margin_y = 4
 text =
 вертикаль
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_40]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_41]
 rect = 0, 64, 54, 15
 margin_x = 1
 margin_y = 1
 text =
 Камера:
 
-[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_41]
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_38]
 rect = 181, 48, 52, 15
 margin_x = 1
 margin_y = 4
@@ -147,7 +147,7 @@ margin_y = 1
 text =
 Инверт
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_36]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_50]
 rect = 140, 64, 86, 15
 margin_x = 1
 margin_y = 4
@@ -168,14 +168,14 @@ margin_y = 1
 text =
 Скорость камеры
 
-[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_38]
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_41]
 rect = 120, 80, 43, 15
 margin_x = 1
 margin_y = 0
 text =
 Сброс
 
-[UK_OPTIONS_LAYOUT_OPTION_TOP_35]
+[UK_OPTIONS_LAYOUT_OPTION_TOP_51]
 rect = 0, 96, 104, 15
 margin_x = 1
 margin_y = 1
@@ -238,14 +238,14 @@ margin_y = 1
 text =
 Схватить
 
-[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_24]
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_48]
 rect = 65, 128, 50, 15
 margin_x = 1
 margin_y = 0
 text =
 (обзор)
 
-[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_48]
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_24]
 rect = 117, 128, 49, 14
 margin_x = 1
 margin_y = 1
@@ -280,7 +280,7 @@ margin_y = 4
 text =
 к значениям по умолчанию
 
-[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_40]
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_43]
 rect = 168, 128, 62, 14
 margin_x = 1
 margin_y = 0

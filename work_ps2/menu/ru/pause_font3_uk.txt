@@ -252,12 +252,12 @@ text =
 Приблизить/отдалить
 
 [UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_26]
-rect = 0, 230, 124, 17
+rect = 0, 230, 88, 17
 margin_x = 1
 margin_y = 1
 outline_width = 1
 text =
-Правый джойстик
+Правый стик
 
 [UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_25]
 rect = 126, 230, 47, 15
