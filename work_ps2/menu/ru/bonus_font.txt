@@ -47,7 +47,7 @@ glow_mode = contour
 glow_radius = 5.25
 glow_strength = 0.73
 text =
-Дополнительные материалы
+Доп. материалы
 
 [UK_TITLE_LAYOUT_TITLE_LAYOUT3_1]
 rect = 0, 29, 100, 28
