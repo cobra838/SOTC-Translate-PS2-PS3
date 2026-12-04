@@ -228,6 +228,7 @@ class Project:
 
 
 CROP_FIELDS = frozenset(('u', 'v', 'width', 'height'))
+LINKED_DELTA_FIELDS = frozenset(('position_x', 'position_y', 'scale_x', 'scale_y'))
 
 
 class EditGroup:
@@ -240,15 +241,29 @@ class EditGroup:
     def update(self, values):
         current = [(document, document.snapshot()) for document, _ in self.before]
         crop = {name: value for name, value in values.items() if name in CROP_FIELDS}
+        delta = {}
+        for name, value in values.items():
+            if name in LINKED_DELTA_FIELDS:
+                delta[name] = float(value) - self.selected.value(name)
         try:
             for record in self.records:
-                record.update(values if record is self.selected else crop)
+                if record is self.selected:
+                    record.update(values)
+                else:
+                    linked = dict(crop)
+                    linked.update({name: record.value(name) + offset for name, offset in delta.items()})
+                    record.update(linked)
         except Exception:
             for document, edits in current:
                 document.edits = edits
             raise
 
     def reset(self):
+        defaults = {}
+        for name in LINKED_DELTA_FIELDS:
+            offset = self.selected.offset + FIELDS[name]
+            defaults[name] = struct.unpack_from('<f', self.selected.document.original, offset)[0]
+        self.update(defaults)
         for record in self.records:
             for name, offset in FIELDS.items():
                 if record is self.selected or name in CROP_FIELDS:
