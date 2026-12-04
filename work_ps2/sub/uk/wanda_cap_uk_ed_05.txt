@@ -51,7 +51,7 @@ text =
 If it's even possible to continue
 to exist in these sealed lands...
 
-[ED_S7_CUT7_CAPTION]
+[ED_S7_CUT7_CAPTION]в ремастере: One day, perhaps you will make\natonement for what you've done.
 rect = 0, 192, 512, 64
 margin_x = -5
 margin_y = -1

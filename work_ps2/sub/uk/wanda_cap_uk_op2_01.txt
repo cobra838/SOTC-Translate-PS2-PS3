@@ -35,7 +35,7 @@ overflow = error
 min_font_size = 1
 debug_bounds = false
 
-[DEMO2_CUT31_CAPTION_1]
+[DEMO2_CUT31_CAPTION_1]в ремастере: Hmm?\nThou possess the Ancient Sword?
 rect = 0, 192, 512, 64
 margin_x = 6
 margin_y = 1

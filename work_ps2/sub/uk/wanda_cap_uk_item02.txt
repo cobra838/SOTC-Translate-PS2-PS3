@@ -98,11 +98,11 @@ text =
 inflict more grievous injuries
 upon a colossus...
 
-[BOSS_EYE_CAPTION_1]
+[BOSS_EYE_CAPTION_1]в ремастере: That is the\nCurse of the Colossus...
 rect = 0, 448, 512, 64
 margin_x = -2
 margin_y = -3
 line_spacing = -1
 text =
 That is the
-Curse of the Colossus...
+Eye of the Colossus...

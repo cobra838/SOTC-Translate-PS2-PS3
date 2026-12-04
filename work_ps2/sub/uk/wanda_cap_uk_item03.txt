@@ -35,48 +35,50 @@ overflow = error
 min_font_size = 1
 debug_bounds = false
 
-[BOSS_EYE_CAPTION_2]
+[BOSS_EYE_CAPTION_2]в ремастере: By using it,\nthou shalt resemble
 rect = 0, 0, 512, 64
 margin_x = 1
 margin_y = -5
 line_spacing = -5
 text =
-By using it,
-thou shalt resemble
+By using it
+near a colossus,
 
-[BOSS_EYE_CAPTION_3]
+[BOSS_EYE_CAPTION_3]в ремастере: one in service\nof Dormin...
 rect = 0, 64, 512, 64
 margin_x = 7
 margin_y = -4
 line_spacing = 3
 text =
-one in service
-of Dormin...
+thou shalt be able to
+see what the colossus sees...
 
-[GUARD_C_MASK_CAPTION_1]
+[GUARD_C_MASK_CAPTION_1]в ремастере: That is the\nShaman's Steed...
 rect = 0, 128, 512, 64
 margin_x = 2
 margin_y = -2
 line_spacing = -1
 text =
 That is the
-Shaman's Steed...
+Mask of the Titans...
 
-[GUARD_C_MASK_CAPTION_2]
+[GUARD_C_MASK_CAPTION_2]в ремастере: By using it,
 rect = 0, 192, 512, 64
 margin_x = -1
 margin_y = 0
+line_spacing = -3
 text =
-By using it,
+By wearing it, thou
+shalt gain the power to
 
-[GUARD_C_MASK_CAPTION_3]
+[GUARD_C_MASK_CAPTION_3]в ремастере: thy horse shall resemble\na different breed...
 rect = 0, 256, 512, 64
 margin_x = 0
 margin_y = 0
 line_spacing = -5
 text =
-thy horse shall resemble
-a different breed...
+inflict deeper wounds
+upon a colossus...
 
 [FRUIT_RADAR_CAPTION_1]
 rect = 0, 320, 512, 64
