@@ -6,7 +6,7 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import schedule_windows_title_bar
-from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu
+from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu, word
 
 
 def compose(records, textures, enabled, size, ps2_alpha=True):
@@ -152,11 +152,11 @@ class MenuPreview(tk.Frame):
         ttk.Button(selection_bar, text=self.t('selection_previous'), command=lambda: self.step_selection(-1)).pack(side='left', padx=4)
         ttk.Button(selection_bar, text=self.t('selection_next'), command=lambda: self.step_selection(1)).pack(side='left')
         self.selection_box = ttk.Combobox(selection_bar, state='readonly', width=32)
-        self.selection_box.pack(side='left', padx=6)
         self.selection_box.bind('<<ComboboxSelected>>', self.choose_selection)
         ttk.Button(selection_bar, text=self.t('selection_enter'), command=self.enter_submenu).pack(side='left', padx=4)
         ttk.Button(selection_bar, text='←', width=3, command=lambda: self.step_submenu(-1)).pack(side='left')
         ttk.Button(selection_bar, text='→', width=3, command=lambda: self.step_submenu(1)).pack(side='left')
+        self.selection_box.pack(side='left', padx=6)
         body = ttk.Panedwindow(self, orient='horizontal')
         body.pack(fill='both', expand=True, padx=6)
         left = ttk.Frame(body, width=220)
@@ -347,8 +347,15 @@ class MenuPreview(tk.Frame):
                 return 'break'
 
     def choose_selection(self, event=None):
-        self.submenu_active = False
-        self.selection_index = max(0, self.selection_box.current())
+        index = self.selection_box.current()
+        if not 0 <= index < len(self._selection_entries):
+            return
+        records, menu_id, sub_id = self._selection_entries[index]
+        profile = build_profile(self.records)
+        self.selection_index = next(i for i, item in enumerate(profile) if item.menu_id == menu_id)
+        self.submenu_active = sub_id >= 0
+        if self.submenu_active:
+            self.submenu_state[self.table.get(), menu_id] = sub_id
         self.selection_check.set(True)
         self.render()
 
@@ -385,6 +392,29 @@ class MenuPreview(tk.Frame):
             if event is not None:
                 return 'break'
 
+    def update_selection_box(self, profile, context):
+        menu_ids = {item.menu_id for item in profile}
+        groups = {}
+        for record in self.records:
+            menu_id = word(record, 0x14, True)
+            if word(record, 0x10) & 2 and menu_id in menu_ids:
+                key = (menu_id, word(record, 0x18, True))
+                groups.setdefault(key, []).append(record.index)
+        entries = [(tuple(sorted(records)), menu_id, sub_id)
+                   for (menu_id, sub_id), records in sorted(groups.items())]
+        self._selection_entries = entries
+        if not entries:
+            self.selection_box.configure(state='disabled', values=())
+            self.selection_box.set(self.t('selection_unavailable'))
+            return
+        values = [self.t('selection_item', records=', '.join(map(str, records)), menu_id=menu_id, sub_id=sub_id)
+                  for records, menu_id, sub_id in entries]
+        current_id = profile[self.selection_index].menu_id
+        current_sub = context[3] if self.submenu_active and context else -1
+        selected = next((i for i, row in enumerate(entries) if row[1:] == (current_id, current_sub)), 0)
+        self.selection_box.configure(state='readonly', values=values, width=48)
+        self.selection_box.current(selected)
+
     def render(self):
         try:
             size = int(self.width_var.get()), int(self.height_var.get())
@@ -417,16 +447,11 @@ class MenuPreview(tk.Frame):
         profile = build_profile(self.records)
         if profile:
             self.selection_index %= len(profile)
-            values = [self.t('selection_item', order=i + 1, record=item.anchor, menu_id=item.menu_id) for i, item in enumerate(profile)]
-            self.selection_box.configure(state='readonly', values=values)
-            self.selection_box.current(self.selection_index)
-        else:
-            self.selection_box.configure(state='disabled', values=())
-            self.selection_box.set(self.t('selection_unavailable'))
         active = bool(profile and self.selection_check.get())
         context = self.submenu_context() if active else None
         if self.submenu_active and (not context or not context[2]):
             self.submenu_active = False
+        self.update_selection_box(profile, context)
         mode = 0x200 if self.submenu_active else 0
         sub_id = context[3] if context else 0
         records = preview_records(self.records, profile, self.selection_index, mode, sub_id) if active else self.records

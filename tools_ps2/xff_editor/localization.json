@@ -110,9 +110,11 @@
     "selection_check": "Проверка выбора",
     "selection_previous": "↑ Предыдущий",
     "selection_next": "↓ Следующий",
-    "selection_item": "{order}. menuId {menu_id} · запись {record}",
+    "selection_item": "menuId {menu_id} · Подвыбор {sub_id} · Записи {records}",
     "selection_unavailable": "Нет выбираемых пунктов в XFF",
-    "selection_enter": "Enter"
+    "selection_enter": "Enter",
+    "selection_subitem": "Подвыбор {value} · записи {records}",
+    "selection_value_item": "Значение {value} · записи {records}"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -225,8 +227,10 @@
     "selection_check": "Selection",
     "selection_previous": "↑ Previous",
     "selection_next": "↓ Next",
-    "selection_item": "{order}. menuId {menu_id} · record {record}",
+    "selection_item": "menuId {menu_id} · Submenu {sub_id} · Records {records}",
     "selection_unavailable": "No selectable XFF entries",
-    "selection_enter": "Enter"
+    "selection_enter": "Enter",
+    "selection_subitem": "Submenu {value} · records {records}",
+    "selection_value_item": "Value {value} · records {records}"
   }
 }
