@@ -1,6 +1,7 @@
 """Tkinter UI for editing existing menu records, without modifying PNGs."""
 import json
 import math
+import struct
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
@@ -17,6 +18,15 @@ with Path(__file__).with_name('localization.json').open(encoding='utf-8') as str
 FIELD_LABELS = {name: 'field_' + name for name in FIELDS}
 LANGUAGE_NAMES = {code: strings['language_name'] for code, strings in TRANSLATIONS.items()}
 
+
+
+def format_field(value):
+    packed = struct.pack('<f', value)
+    for precision in range(1, 10):
+        text = format(value, f'.{precision}g')
+        if struct.pack('<f', float(text)) == packed:
+            return text
+    return repr(value)
 
 def background(size, mode):
     if mode != 'checker':
@@ -509,7 +519,7 @@ class Editor(DropTk):
         for name, entry in self.entries.items():
             entry.delete(0, 'end')
             if record:
-                entry.insert(0, repr(record.value(name)))
+                entry.insert(0, format_field(record.value(name)))
         if not record:
             self.details.set(self.t('select_record_hint'))
             self.bounds.set('')
@@ -614,6 +624,9 @@ class Editor(DropTk):
                 values = {name: float(entry.get()) for name, entry in self.entries.items()}
             except ValueError:
                 messagebox.showerror(self.t('error_title'), self.t('error_number'), parent=self)
+                return
+            values = {name: value for name, value in values.items() if struct.pack('<f', value) != struct.pack('<f', self.selected.value(name))}
+            if not values:
                 return
             group = self.create_edit(self.selected)
             group.update(values)
