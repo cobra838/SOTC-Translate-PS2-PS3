@@ -1,0 +1,137 @@
+texture = controller_alert_uk
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_23]
+rect = 0, 0, 84, 14
+margin_x = 1
+margin_y = 0
+text =
+DUALSHOCK
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_24]
+rect = 86, 0, 9, 14
+margin_x = 1
+margin_y = 0
+text =
+®
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_25]
+rect = 97, 0, 10, 14
+margin_x = 1
+margin_y = 0
+text =
+2
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_14]
+rect = 109, 0, 7, 14
+margin_x = 1
+margin_y = 0
+text =
+(
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_13]
+rect = 117, 0, 6, 14
+margin_x = 1
+margin_y = 0
+text =
+)
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_21]
+rect = 0, 15, 84, 14
+margin_x = 1
+margin_y = 0
+text =
+Аналоговый
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_19]
+rect = 0, 30, 81, 14
+margin_x = 1
+margin_y = 0
+text =
+аналоговый
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_18]
+rect = 0, 45, 89, 14
+margin_x = 1
+margin_y = 3
+text =
+контроллера
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_29]
+rect = 0, 60, 70, 14
+margin_x = 1
+margin_y = 3
+text =
+отключен.
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_17]
+rect = 72, 60, 13, 14
+margin_x = 1
+margin_y = 0
+text =
+1.
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_11]
+rect = 0, 75, 123, 14
+margin_x = 1
+margin_y = 0
+text =
+Для продолжения
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_28]
+rect = 0, 90, 84, 14
+margin_x = 1
+margin_y = 3
+text =
+подключите
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_22]
+rect = 0, 105, 69, 14
+margin_x = 1
+margin_y = 3
+text =
+к разъему
+
+[UK_CONTROLLER_ALERT_CONT_ALERT_1]
+rect = 112, 120, 15, 8
+shape = rectangle
+color = #000000C0
+
+[atlas_127_120_1_8]
+rect = 127, 120, 1, 8
+shape = rectangle
+color = #000000C0
