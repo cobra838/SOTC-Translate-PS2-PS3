@@ -13,6 +13,7 @@ italic = false
 color = #dbdadade
 align = center
 vertical_align = center
+
 margin_x = 0
 margin_y = 0
 line_spacing = 2
@@ -22,8 +23,6 @@ outline_width = 0
 outline_color = #000000FF
 
 glow_mode = contour
-## gaussian и distance
-
 glow_radius = 5.5
 glow_spread = 0
 glow_strength = 0.95
@@ -34,8 +33,6 @@ wrap = false
 overflow = error
 min_font_size = 1
 debug_bounds = false
-
-text_blur = 0.4
 
 [HOME_CHASE_C3_CAPTION]
 rect = 0, 0, 512, 64

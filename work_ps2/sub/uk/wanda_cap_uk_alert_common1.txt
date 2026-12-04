@@ -6,10 +6,15 @@ color_mode = indexed
 colors = 256
 
 font = Franklin Gothic Medium
-button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
-embedded_color = true
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+
+button_font = "../../fonts/button_icon_set/SOTCButtonsColor.ttf"
 button_font_size = 21.333333333333332
 button_offset_y = 0
+embedded_color = true
 
 antialias = strong
 #Значения:
@@ -19,22 +24,22 @@ antialias = strong
 #- strong — Жирный/Насыщенный.
 #- none — без сглаживания.
 
-font_size = 15
-font_scale_x = 100
-bold = false
-italic = false
 color = #FFFFFFFF
 align = center
 vertical_align = center
+
 margin_x = -1
 margin_y = 0
 line_spacing = 0
 letter_spacing = 0
+
 outline_width = 0
 outline_color = #000000FF
+
 glow_radius = 0
 glow_spread = 0
 glow_color = #000000FF
+
 wrap = false
 overflow = error
 min_font_size = 1

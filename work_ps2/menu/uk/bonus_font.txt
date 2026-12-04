@@ -30,7 +30,7 @@ overflow = error
 min_font_size = 1
 debug_bounds = false
 
-button_font = "I:\Game\Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)\SOTC-Translate-PS2-PS3\work_ps2\fonts\button_icon_set\SOTCButtonsColor.ttf"
+button_font = "../../fonts/button_icon_set/SOTCButtonsColor.ttf"
 button_font_size = 21.3333333333
 embedded_color = false
 
