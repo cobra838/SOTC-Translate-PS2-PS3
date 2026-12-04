@@ -16,6 +16,8 @@ class FilePair:
     left: object
     right: object
     status: str
+    left_data: object = None
+    right_data: object = None
 
 
 @dataclass
@@ -65,6 +67,15 @@ def compare_sources(left, right):
     return output
 
 
+def compare_project(project):
+    pairs = []
+    for document in project.documents:
+        left, right = document.original, document.build()
+        name = document.path.relative_to(project.root).as_posix()
+        pairs.append(FilePair(name, document.path, document.path, 'changed' if left != right else 'same', left, right))
+    return sorted(pairs, key=lambda pair: pair.name.casefold())
+
+
 def texture_names(path, fallback=None):
     names = dict(fallback or {})
     path = Path(path)
@@ -79,14 +90,15 @@ def texture_names(path, fallback=None):
     return names
 
 
-def load_menu(path, names=None):
+def load_menu(path, names=None, data=None):
     if path is None:
         return None, []
     path = Path(path)
-    data = path.read_bytes()
+    if data is None:
+        data = path.read_bytes()
     if b'SH_SpriteMenuPartsDef' not in data:
         return data, []
-    original, sections, section, base, header = read_definition(path)
+    original, sections, section, base, header = read_definition(path, data)
     document = Document(path, original)
     records = []
     for i in range(header[3]):

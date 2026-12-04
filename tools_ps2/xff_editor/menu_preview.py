@@ -7,6 +7,9 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import schedule_windows_title_bar
+from searchable_combo import SearchableCombobox
+from linked_text import LinkedText
+from dynamic_preview import expand_sprite_sets, sprite_set_key, sprite_variants
 from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu, word
 
 
@@ -26,7 +29,8 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
         if source is None:
             missing.add(record.texture)
             continue
-        red, green, blue, alpha, rotation = struct.unpack_from('<5f', record.document.original, record.offset + 0x3C)
+        red, green, blue, alpha = (int(record.value(name)) for name in ('red', 'green', 'blue', 'alpha'))
+        rotation = struct.unpack_from('<f', record.document.original, record.offset + 0x4C)[0]
         if abs(rotation) > 0.00001:
             rotated.append(record.index)
             continue
@@ -51,7 +55,8 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
         channels[3] = channels[3].point([min(255, round(n * factor)) for n in range(256)])
         # Do not let the source transform sample neighbouring atlas fragments.
         clip = Image.new('L', tile.size)
-        bounds = (math.ceil(x0 - left), math.ceil(y0 - top), math.ceil(x1 - left) - 1, math.ceil(y1 - top) - 1)
+        # Pixel centers, rather than pixel corners, must lie inside the quad.
+        bounds = (math.ceil(x0 - left - 0.5), math.ceil(y0 - top - 0.5), math.ceil(x1 - left - 0.5) - 1, math.ceil(y1 - top - 0.5) - 1)
         if bounds[2] >= bounds[0] and bounds[3] >= bounds[1]:
             ImageDraw.Draw(clip).rectangle(bounds, fill=255)
         channels[3] = ImageChops.multiply(channels[3], clip)
@@ -98,11 +103,15 @@ class MenuPreview(tk.Frame):
             self.window.configure(background=self.palette['background'])
             self.window.geometry(self._window_geometry)
             self.window.minsize(480, 300)
-            self.window.protocol('WM_DELETE_WINDOW', self.close)
+            self.window.protocol('WM_DELETE_WINDOW', self.toggle_dock)
         self.selection_check = tk.BooleanVar(value=state.get('selection_check', True))
         self.selection_index = state.get('selection_index', 0)
         self.submenu_active = state.get('submenu_active', False)
         self.submenu_state = dict(state.get('submenu_state', {}))
+        self.dynamic_values = dict(state.get('dynamic_values', {}))
+        self._dynamic_records = []
+        self._dynamic_ids = []
+        self._dynamic_table = None
         self._selection_table = state.get('table')
         self.table = tk.StringVar()
         self.current_texture_only = tk.BooleanVar(value=False)
@@ -125,6 +134,8 @@ class MenuPreview(tk.Frame):
         self._fit_pending = True
         self._pan = None
         self.message = tk.StringVar()
+        self._png_links = {}
+        self._message_trace = None
         if state:
             self.current_texture_only.set(state['current_texture_only'])
             self.width_var.set(state['width'])
@@ -140,9 +151,11 @@ class MenuPreview(tk.Frame):
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
         ttk.Label(bar, text=self.t('menu_preview_table')).pack(side='left')
-        self.tables = ttk.Combobox(bar, textvariable=self.table, state='readonly', width=52)
+        self.tables = SearchableCombobox(bar, search_label=self.t('menu_preview_search'), textvariable=self.table, state='readonly', width=52, exportselection=False)
         self.tables.pack(side='left', fill='x', expand=True, padx=4)
         self.tables.bind('<<ComboboxSelected>>', self.table_changed)
+        self.tables.bind('<<Copy>>', self.copy_table_name)
+        self.tables.bind('<Control-KeyPress>', self.table_name_shortcut)
         ttk.Button(bar, text=self.t('menu_preview_refresh'), command=self.refresh).pack(side='left', padx=4)
         dock_label = 'menu_preview_undock' if docked else 'menu_preview_dock'
         ttk.Button(bar, text=self.t(dock_label), command=self.toggle_dock).pack(side='left', padx=4)
@@ -162,7 +175,7 @@ class MenuPreview(tk.Frame):
         filters = ttk.Frame(self, padding=(6, 0, 6, 6))
         filters.pack(fill='x')
         ttk.Label(filters, text=self.t('texture_label')).pack(side='left')
-        self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_var, values=owner.project.textures, state='readonly', width=48)
+        self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_var, values=owner.project.textures if owner.project else (), state='readonly', width=48)
         self.texture_box.pack(side='left', padx=6)
         self.texture_box.bind('<<ComboboxSelected>>', owner.texture_changed)
         ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
@@ -177,7 +190,16 @@ class MenuPreview(tk.Frame):
         ttk.Button(selection_bar, text='←', width=3, command=lambda: self.step_submenu(-1)).pack(side='left')
         ttk.Button(selection_bar, text='→', width=3, command=lambda: self.step_submenu(1)).pack(side='left')
         self.selection_box.pack(side='left', padx=6)
-        body = ttk.Panedwindow(self, orient='horizontal')
+        self.dynamic_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
+        ttk.Label(self.dynamic_bar, text=self.t('linked_parts')).pack(side='left')
+        self.dynamic_record_box = ttk.Combobox(self.dynamic_bar, state='readonly', width=58)
+        self.dynamic_record_box.pack(side='left', padx=6)
+        self.dynamic_record_box.bind('<<ComboboxSelected>>', lambda event: self.update_dynamic_controls())
+        ttk.Label(self.dynamic_bar, text=self.t('linked_variant')).pack(side='left', padx=(6, 0))
+        self.dynamic_value_box = ttk.Combobox(self.dynamic_bar, state='readonly', width=32)
+        self.dynamic_value_box.pack(side='left', padx=6)
+        self.dynamic_value_box.bind('<<ComboboxSelected>>', self.choose_dynamic_value)
+        body = self.body = ttk.Panedwindow(self, orient='horizontal')
         body.pack(fill='both', expand=True, padx=6)
         left = ttk.Frame(body, width=220)
         view = ttk.Frame(body)
@@ -221,7 +243,9 @@ class MenuPreview(tk.Frame):
         self.canvas.bind('<ButtonPress-2>', self.pan_start)
         self.canvas.bind('<B2-Motion>', self.pan_move)
         self.canvas.bind('<ButtonRelease-2>', self.pan_end)
-        ttk.Label(self, textvariable=self.message, wraplength=950, padding=6).pack(fill='x')
+        self.message_view = LinkedText(self, owner)
+        self.message_view.pack(fill='x', padx=6, pady=6)
+        self._message_trace = self.message.trace_add('write', self.update_message_links)
         self._display_job = None
         self.refresh(initial_table)
         self._source_trace = owner.texture_var.trace_add('write', self.source_texture_changed)
@@ -238,6 +262,7 @@ class MenuPreview(tk.Frame):
     def snapshot_view(self):
         geometry = self.window.geometry() if self.window is not None else self._window_geometry
         state = dict(table=self.table.get(), current_texture_only=self.current_texture_only.get())
+        state['dynamic_values'] = dict(self.dynamic_values)
         state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
         state.update(folder=self.folder, follow_image_folder=self._follow_image_folder, enabled=dict(self.enabled))
         state.update(zoom=self.zoom, origin=self.origin, window_geometry=geometry)
@@ -274,12 +299,17 @@ class MenuPreview(tk.Frame):
         initial = current if current in names else names[0] if names else None
         self.refresh(initial)
 
+    def update_message_links(self, *_):
+        links = [(name, lambda path=path: self.owner.open_png_atlas(path)) for name, path in self._png_links.items()]
+        self.message_view.set_content(self.message.get(), links)
+
     def sync_theme(self, event=None):
         if event is not None and event.widget not in (self, self.window):
             return
         self.palette = self.owner.palette
         self.configure(background=self.palette['background'])
         self.canvas.configure(background=self.palette['canvas'])
+        self.message_view.apply_theme()
         if self.window is not None:
             self.window.palette = self.palette
             self.window.configure(background=self.palette['background'])
@@ -316,6 +346,26 @@ class MenuPreview(tk.Frame):
         if not names:
             self.message.set(self.t('menu_preview_no_current_texture'))
 
+
+    def copy_table_name(self, event=None):
+        text = self.tables.get()
+        if self.tables.selection_present():
+            first = self.tables.index('sel.first')
+            last = self.tables.index('sel.last')
+            text = text[first:last]
+        if text:
+            self.tables.clipboard_clear()
+            self.tables.clipboard_append(text)
+        return 'break'
+
+    def table_name_shortcut(self, event):
+        key = event.keysym.lower()
+        windows = self.tk.call('tk', 'windowingsystem') == 'win32'
+        if key == 'c' or (windows and event.keycode == 67):
+            return self.copy_table_name(event)
+        if key == 'a' or (windows and event.keycode == 65):
+            self.tables.selection_range(0, 'end')
+            return 'break'
 
     def table_changed(self, event=None):
         if self._selection_table != self.table.get():
@@ -435,7 +485,52 @@ class MenuPreview(tk.Frame):
         self.selection_box.configure(state='readonly', values=values, width=48)
         self.selection_box.current(selected)
 
+    def update_dynamic_controls(self):
+        tables = self.owner.project.tables
+        candidates = [record for record in self.records if sprite_set_key(record) is not None]
+        if not candidates:
+            self.dynamic_bar.pack_forget()
+            self._dynamic_records = []
+            return
+        self.dynamic_bar.pack(fill='x', before=self.body)
+        index = self.dynamic_record_box.current() if self._dynamic_table == self.table.get() else 0
+        self._dynamic_table = self.table.get()
+        self._dynamic_records = candidates
+        labels = []
+        for record in candidates:
+            key = sprite_set_key(record)
+            children = tables.get(key, [])
+            name = children[0].table if children else f'0x{key:08X}'
+            labels.append(f'{self.t("record_text", mark="", index=record.index)}: {name}')
+        self.dynamic_record_box.configure(values=labels)
+        index = max(0, min(index, len(candidates) - 1))
+        self.dynamic_record_box.current(index)
+        record = candidates[index]
+        self._dynamic_ids = list(sprite_variants(record, tables))
+        children = tables.get(sprite_set_key(record), [])
+        labels = []
+        for value in self._dynamic_ids:
+            indices = ', '.join(str(child.index) for child in children if word(child, 8, True) == value)
+            labels.append(self.t('linked_variant_records', value=value, records=indices))
+        self.dynamic_value_box.configure(values=labels, state='readonly' if labels else 'disabled')
+        value = self.dynamic_values.get((record.table, record.index), word(record, 0xC, True))
+        if value in self._dynamic_ids:
+            self.dynamic_value_box.current(self._dynamic_ids.index(value))
+        else:
+            self.dynamic_value_box.set(str(value))
+
+    def choose_dynamic_value(self, event=None):
+        index = self.dynamic_record_box.current()
+        choice = self.dynamic_value_box.current()
+        if 0 <= index < len(self._dynamic_records) and 0 <= choice < len(self._dynamic_ids):
+            record = self._dynamic_records[index]
+            self.dynamic_values[record.table, record.index] = self._dynamic_ids[choice]
+            self.render()
+
     def render(self):
+        if not self.owner.project:
+            self.message.set(self.t('no_folder'))
+            return
         try:
             size = int(self.width_var.get()), int(self.height_var.get())
             if not all(1 <= n <= 2048 for n in size):
@@ -443,13 +538,17 @@ class MenuPreview(tk.Frame):
         except ValueError:
             self.message.set(self.t('menu_preview_bad_size'))
             return
+        self.update_dynamic_controls()
+        texture_records, linked_missing = expand_sprite_sets(self.records, self.owner.project.tables, self.dynamic_values)
         textures = {}
+        texture_paths = {}
         ambiguous = []
         errors = []
-        for name in {r.texture for r in self.records}:
+        for name in {r.texture for r in texture_records}:
             stem = Path(name).stem.casefold()
             if self.owner.image_path and self.owner.image_path.stem.casefold() == stem and self.owner.image:
                 textures[name] = self.owner.image
+                texture_paths[name] = self.owner.image_path
                 continue
             candidates = self.png_paths.get(stem, [])
             # Prefer the directly selected folder over nested copies of the same atlas.
@@ -461,6 +560,7 @@ class MenuPreview(tk.Frame):
                 try:
                     with Image.open(candidates[0]) as source:
                         textures[name] = source.convert('RGBA')
+                    texture_paths[name] = candidates[0]
                 except (OSError, ValueError) as error:
                     errors.append(f'{candidates[0]}: {error}')
         enabled = {r.index for r in self.records if self.enabled.get((r.table, r.index), True)}
@@ -475,6 +575,7 @@ class MenuPreview(tk.Frame):
         mode = 0x200 if self.submenu_active else 0
         sub_id = context[3] if context else 0
         records = preview_records(self.records, profile, self.selection_index, mode, sub_id) if active else self.records
+        records, _ = expand_sprite_sets(records, self.owner.project.tables, self.dynamic_values)
         self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
         if active:
             values = {item.menu_id: self.submenu_state.get((self.table.get(), item.menu_id), 0) for item in profile}
@@ -482,15 +583,18 @@ class MenuPreview(tk.Frame):
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
         used = sorted({
             Path(r.texture).with_suffix('.png').name
-            for r in self.records
+            for r in records
             if r.index in enabled and r.texture in textures
             and r.value('scale_x') and r.value('scale_y')
             and r.value('width') > 0 and r.value('height') > 0
             and abs(struct.unpack_from('<f', r.document.original, r.offset + 0x4C)[0]) <= 0.00001
         }, key=str.casefold)
+        self._png_links = {Path(name).with_suffix('.png').name: path for name, path in texture_paths.items() if Path(name).with_suffix('.png').name in used}
         messages.append(self.t('menu_preview_used', names=', '.join(used) or '—'))
         if missing:
             messages.append(self.t('menu_preview_missing', names=', '.join(missing)))
+        if linked_missing:
+            messages.append(self.t('linked_missing', names=', '.join(linked_missing)))
         if ambiguous:
             messages.append(self.t('menu_preview_ambiguous', names=', '.join(ambiguous)))
         if rotated:
@@ -581,6 +685,9 @@ class MenuPreview(tk.Frame):
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
     def destroy(self):
+        if self._message_trace is not None:
+            self.message.trace_remove('write', self._message_trace)
+            self._message_trace = None
         if self._render_job is not None:
             self.after_cancel(self._render_job)
             self._render_job = None

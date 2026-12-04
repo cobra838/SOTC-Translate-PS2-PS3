@@ -26,10 +26,13 @@ class OutputExistsError(ErrorMessage, FileExistsError):
 
 
 FIELDS = {'u': 0x2C, 'v': 0x30, 'width': 0x34, 'height': 0x38, 'position_x': 0x1C, 'position_y': 0x20, 'scale_x': 0x24, 'scale_y': 0x28}
+COLOR_FIELDS = {'red': 0x3C, 'green': 0x40, 'blue': 0x44, 'alpha': 0x48}
+EDIT_FIELDS = FIELDS | COLOR_FIELDS
 
 
-def read_definition(path):
-    data = path.read_bytes()
+def read_definition(path, data=None):
+    if data is None:
+        data = path.read_bytes()
     if data[:4] != b'xff2':
         raise LayoutError('error_expected_xff', path=path)
     symbols, strings = struct.unpack_from('<II', data, 84)
@@ -138,7 +141,7 @@ class Record:
         return self.document.path.stem
 
     def value(self, name):
-        return self.document.number(self.offset + FIELDS[name])
+        return self.document.number(self.offset + EDIT_FIELDS[name])
 
     @property
     def rect(self):
@@ -152,7 +155,9 @@ class Record:
         previous = self.document.snapshot()
         try:
             for name, value in values.items():
-                self.document.patch(self.offset + FIELDS[name], value)
+                if name in COLOR_FIELDS and not 0 <= float(value) <= 255:
+                    raise LayoutError('error_color_range')
+                self.document.patch(self.offset + EDIT_FIELDS[name], value)
         except Exception:
             self.document.edits = previous
             raise
@@ -180,11 +185,14 @@ class Project:
             raise LayoutError('error_no_textures')
         self.documents = []
         self.records = []
+        self.tables = {}
         for path in sorted((self.root / 'type_106').glob('*.xff')):
             try:
                 data, sections, section, base, header = read_definition(path)
                 document = Document(path, data)
                 self.documents.append(document)
+                table_records = []
+                self.tables[header[1]] = table_records
                 for index in range(header[3]):
                     offset = header[4] + index * 128
                     if offset + 128 > sections[section][2] or base + offset + 128 > len(data):
@@ -194,6 +202,7 @@ class Project:
                     if not all(math.isfinite(record.value(name)) for name in FIELDS):
                         raise LayoutError('error_non_finite')
                     self.records.append(record)
+                    table_records.append(record)
             except (ValueError, KeyError, struct.error) as error:
                 raise LayoutError('error_file', path=path, reason=error) from error
         if not self.records:
@@ -265,7 +274,7 @@ class EditGroup:
             defaults[name] = struct.unpack_from('<f', self.selected.document.original, offset)[0]
         self.update(defaults)
         for record in self.records:
-            for name, offset in FIELDS.items():
+            for name, offset in EDIT_FIELDS.items():
                 if record is self.selected or name in CROP_FIELDS:
                     record.document.edits.pop(record.offset + offset, None)
 

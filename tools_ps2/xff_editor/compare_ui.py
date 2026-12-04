@@ -4,7 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, ttk
 from PIL import Image, ImageDraw, ImageTk
-from compare_model import compare_sources, texture_names, load_menu, compare_data, display_value
+from compare_model import compare_project, compare_sources, texture_names, load_menu, compare_data, display_value
 from menu_preview import compose
 
 
@@ -15,6 +15,10 @@ class CompareTab(ttk.Frame):
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='xff-compare')
         self.future = None
         self.poll_job = None
+        self._live_job = None
+        self._disk_paths = None
+        self.source_entries = []
+        self.editor_mode = tk.BooleanVar(value=False)
         self.pairs = []
         self.rows = []
         self.records = [[], []]
@@ -59,6 +63,7 @@ class CompareTab(ttk.Frame):
             bar.pack(fill='x')
             self.label(bar, 'compare_left' if side == 0 else 'compare_right', width=8).pack(side='left')
             entry = ttk.Entry(bar, textvariable=self.path_vars[side])
+            self.source_entries.append(entry)
             entry.pack(side='left', fill='x', expand=True, padx=4)
             entry.bind('<Return>', lambda event: self.scan())
             self.button(bar, 'compare_file', lambda side=side: self.choose_source(side, False)).pack(side='left', padx=2)
@@ -68,6 +73,8 @@ class CompareTab(ttk.Frame):
         options = ttk.Frame(self, padding=4)
         options.pack(fill='x')
         self.button(options, 'compare_run', self.scan).pack(side='left')
+        self.editor_check = ttk.Checkbutton(options, variable=self.editor_mode, command=self.change_mode)
+        self.editor_check.pack(side='left', padx=6)
         check = ttk.Checkbutton(options, variable=self.show_same, command=self.populate_files)
         check.pack(side='left', padx=8)
         self.same_check = check
@@ -136,6 +143,10 @@ class CompareTab(ttk.Frame):
         for tree, column, key in self._headings:
             tree.heading(column, text=self.t(key))
         self.same_check.configure(text=self.t('compare_show_same'))
+        self.editor_check.configure(text=self.t('compare_editor_changes'))
+        if self.editor_mode.get():
+            self.path_vars[0].set(self.t('compare_editor_before'))
+            self.path_vars[1].set(self.t('compare_editor_current'))
         self.alpha_check.configure(text=self.t('ps2_alpha'))
         self.owner.preview_notebook.tab(self, text=self.t('compare_tab')) if str(self) in self.owner.preview_notebook.tabs() else None
         self.populate_files()
@@ -147,9 +158,81 @@ class CompareTab(ttk.Frame):
         self.detail.configure(background=self.owner.palette['field'], foreground=self.owner.palette['text'], insertbackground=self.owner.palette['text'])
         self.draw()
 
+    def change_mode(self, scan=True):
+        if self.editor_mode.get():
+            if self._disk_paths is None:
+                self._disk_paths = [variable.get() for variable in self.path_vars]
+            for entry in self.source_entries:
+                entry.configure(state='readonly')
+            self.path_vars[0].set(self.t('compare_editor_before'))
+            self.path_vars[1].set(self.t('compare_editor_current'))
+            self.compare_editor()
+        else:
+            if self._live_job is not None:
+                self.after_cancel(self._live_job)
+                self._live_job = None
+            if self._disk_paths is not None:
+                for variable, value in zip(self.path_vars, self._disk_paths):
+                    variable.set(value)
+            self._disk_paths = None
+            for entry in self.source_entries:
+                entry.configure(state='normal')
+            self.pairs = []
+            self.clear_selection()
+            self.populate_files()
+            if scan and all(variable.get() for variable in self.path_vars):
+                self.scan()
+
+    def schedule_editor_refresh(self):
+        if self.editor_mode.get() and self._live_job is None:
+            self._live_job = self.after(60, self.compare_editor)
+
+    def compare_editor(self):
+        if self._live_job is not None:
+            self.after_cancel(self._live_job)
+            self._live_job = None
+        if not self.editor_mode.get():
+            return
+        selected = self.files.selection()
+        previous = self.pairs[int(selected[0])].name if selected else None
+        selected_diff = self.differences.selection()
+        previous_diff = None
+        if selected_diff:
+            row = self.rows[int(selected_diff[0])]
+            previous_diff = row.record, row.field
+        had_preview = any(image is not None for image in self.screens)
+        project = self.owner.project
+        self.pairs = compare_project(project) if project else []
+        self.clear_selection()
+        self.populate_files()
+        if project is None:
+            self.status.set(self.t('no_folder'))
+            return
+        candidates = [i for i, pair in enumerate(self.pairs) if pair.status != 'same' or self.show_same.get()]
+        if not candidates:
+            return
+        index = next((i for i in candidates if self.pairs[i].name == previous), None)
+        if index is None and self.owner.selected:
+            index = next((i for i in candidates if self.pairs[i].right == self.owner.selected.document.path), None)
+        if index is None:
+            index = candidates[0]
+        self.files.selection_set(str(index))
+        self.files.see(str(index))
+        self.select_file(fit=False)
+        if previous_diff:
+            index = next((i for i, row in enumerate(self.rows) if (row.record, row.field) == previous_diff), None)
+            if index is not None:
+                self.differences.selection_set(str(index))
+                self.select_difference()
+        if not had_preview:
+            self.after_idle(self.fit)
+
     def choose_source(self, side, folder):
         path = filedialog.askdirectory(parent=self) if folder else filedialog.askopenfilename(parent=self, filetypes=[('XFF', '*.xff'), ('All', '*')])
         if path:
+            if self.editor_mode.get():
+                self.editor_mode.set(False)
+                self.change_mode(scan=False)
             self.path_vars[side].set(path)
             if all(variable.get() for variable in self.path_vars):
                 self.scan()
@@ -162,6 +245,9 @@ class CompareTab(ttk.Frame):
             self.render()
 
     def scan(self):
+        if self.editor_mode.get():
+            self.compare_editor()
+            return
         if self.future is not None:
             return
         if not all(variable.get().strip() for variable in self.path_vars):
@@ -178,6 +264,9 @@ class CompareTab(ttk.Frame):
             self.poll_job = self.after(50, self.poll)
             return
         future, self.future = self.future, None
+        if self.editor_mode.get():
+            self.compare_editor()
+            return
         try:
             self.pairs = future.result()
         except Exception as error:
@@ -206,7 +295,9 @@ class CompareTab(ttk.Frame):
                 self.files.insert('', 'end', iid=str(index), values=(pair.name, self.t('compare_' + pair.status)))
         self.status.set(self.t('compare_summary', **counts))
 
-    def select_file(self, event=None):
+    def select_file(self, event=None, fit=None):
+        if fit is None:
+            fit = not self.editor_mode.get()
         items = self.files.selection()
         if not items:
             return
@@ -214,25 +305,29 @@ class CompareTab(ttk.Frame):
         self.clear_selection()
         try:
             fallback = {record.texture_hash: record.texture for record in self.owner.project.records} if self.owner.project else {}
-            maps = [texture_names(path, fallback) if path else fallback for path in (pair.left, pair.right)]
+            maps = [fallback, fallback] if self.editor_mode.get() else [texture_names(path, fallback) if path else fallback for path in (pair.left, pair.right)]
             # A copied type_106 folder can borrow names from the other side.
             combined = maps[0] | maps[1]
             data = []
             for side, path in enumerate((pair.left, pair.right)):
-                raw, self.records[side] = load_menu(path, combined | maps[side])
+                snapshot = pair.left_data if side == 0 else pair.right_data
+                raw, self.records[side] = load_menu(path, combined | maps[side], snapshot)
                 data.append(raw)
             self.rows = compare_data(data[0], data[1], *self.records)
         except Exception as error:
             # Even unsupported/malformed XFFs retain a complete byte comparison.
             self.records = [[], []]
-            self.rows = compare_data(pair.left.read_bytes() if pair.left else None, pair.right.read_bytes() if pair.right else None)
+            left = pair.left_data if pair.left_data is not None else pair.left.read_bytes() if pair.left else None
+            right = pair.right_data if pair.right_data is not None else pair.right.read_bytes() if pair.right else None
+            self.rows = compare_data(left, right)
             self.status.set(str(error))
         for index, row in enumerate(self.rows):
             key = 'field_' + row.field if row.field in ('u', 'v', 'width', 'height', 'position_x', 'position_y', 'scale_x', 'scale_y') else 'compare_' + row.field
             offsets = ' / '.join('-' if value is None else f'0x{value:X}' for value in (row.offset_left, row.offset_right))
             self.differences.insert('', 'end', iid=str(index), values=(row.record or '-', self.t(key), display_value(row.left), display_value(row.right), offsets))
         self.render()
-        self.after_idle(self.fit)
+        if fit:
+            self.after_idle(self.fit)
 
     def set_detail(self, text):
         self.detail.configure(state='normal')
@@ -355,6 +450,9 @@ class CompareTab(ttk.Frame):
         return 'break'
 
     def destroy(self):
+        if self._live_job is not None:
+            self.after_cancel(self._live_job)
+            self._live_job = None
         if self.poll_job:
             self.after_cancel(self.poll_job)
         self.executor.shutdown(wait=False, cancel_futures=True)

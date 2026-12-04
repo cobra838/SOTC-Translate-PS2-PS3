@@ -3,19 +3,21 @@ import json
 import math
 import struct
 from pathlib import Path
+from decimal import Decimal
 import tkinter as tk
-from tkinter import filedialog, font as tkfont, messagebox, ttk
+from tkinter import colorchooser, filedialog, font as tkfont, messagebox, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
-from model import EditGroup, FIELDS, Project
+from model import EditGroup, FIELDS, EDIT_FIELDS, Project
 from number_field import DragNumber
+from linked_text import LinkedText
 from file_drop import DropTk, enable_file_drop
 from appearance import ScrollPanel, TableTooltip, apply_theme, set_initial_window_geometry
 
 with Path(__file__).with_name('localization.json').open(encoding='utf-8') as stream:
     TRANSLATIONS = json.load(stream)
 
-FIELD_LABELS = {name: 'field_' + name for name in FIELDS}
+FIELD_LABELS = {name: 'field_' + name for name in EDIT_FIELDS}
 LANGUAGE_NAMES = {code: strings['language_name'] for code, strings in TRANSLATIONS.items()}
 
 
@@ -25,7 +27,8 @@ def format_field(value):
     for precision in range(1, 10):
         text = format(value, f'.{precision}g')
         if struct.pack('<f', float(text)) == packed:
-            return text
+            plain = format(Decimal(text), 'f')
+            return plain if len(plain) <= len(text) else text
     return repr(value)
 
 def background(size, mode):
@@ -167,6 +170,8 @@ class Editor(DropTk):
         self.right_panel.viewport.configure(background=self.palette['background'])
         self.canvas.configure(background=self.palette['canvas'])
         self.preview.configure(background=self.palette['field'])
+        self.details_view.apply_theme()
+        self.update_color_swatch()
         self._compare_tab.apply_theme()
         self.schedule_tree_layout()
         self.draw()
@@ -174,7 +179,7 @@ class Editor(DropTk):
     def _build(self):
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
-        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo), ('menu_preview_button', self.show_menu_preview)]:
+        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo)]:
             ttk.Button(bar, textvariable=self.localized(label), command=action).pack(side='left', padx=3)
         options = ttk.Frame(self, padding=(8, 0, 8, 4))
         options.pack(fill='x')
@@ -232,6 +237,7 @@ class Editor(DropTk):
         left.rowconfigure(0, weight=1)
         left.columnconfigure(0, weight=1)
         self.tree.bind('<<TreeviewSelect>>', self.tree_selection)
+        self.tree.bind('<Button-3>', self.tree_preview)
         self.table_tooltip = TableTooltip(self.tree)
         viewbar = ttk.Frame(center)
         viewbar.grid(row=0, column=0, columnspan=2, sticky='ew')
@@ -271,17 +277,28 @@ class Editor(DropTk):
         ttk.Label(right, textvariable=self.link_count).pack(anchor='w', pady=(0, 6))
         self.refresh_overlap_choices()
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
-        ttk.Label(right, textvariable=self.details, wraplength=265).pack(fill='x')
+        self.details_view = LinkedText(right, self)
+        self.details_view.pack(fill='x')
+        self._details_trace = self.details.trace_add('write', self.update_record_details)
         form = ttk.Frame(right)
         form.pack(fill='x', pady=6)
         form.columnconfigure(1, weight=1)
         for row, (name, label) in enumerate(FIELD_LABELS.items()):
             ttk.Label(form, textvariable=self.localized(label)).grid(row=row, column=0, sticky='w', pady=3)
             step = 0.01 if name.startswith('scale_') else 1.0
-            entry = DragNumber(form, width=14, step=step, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag)
+            entry = DragNumber(form, width=14, step=step, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag, undo=self.undo, redo=self.redo)
             entry.grid(row=row, column=1, padx=5, sticky='ew')
             entry.bind('<Return>', lambda event: self.apply_fields())
             self.entries[name] = entry
+        color_bar = ttk.Frame(right)
+        color_bar.pack(fill='x', pady=3)
+        self.color_swatch = tk.Label(color_bar, width=3, relief='solid', borderwidth=1, cursor='hand2')
+        self.color_swatch.pack(side='left', padx=(0, 6), fill='y')
+        self.color_swatch.bind('<Button-1>', lambda event: self.choose_record_color())
+        self.color_picker = ttk.Button(color_bar, textvariable=self.localized('choose_record_color'), command=self.choose_record_color, state='disabled')
+        self.color_picker.pack(side='left', fill='x', expand=True)
+        self.update_color_swatch()
+        ttk.Label(right, textvariable=self.localized('record_color_hint'), wraplength=265).pack(fill='x', pady=(0, 4))
         ttk.Button(right, textvariable=self.localized('reset_button'), command=self.reset_record).pack(fill='x', pady=3)
         ttk.Label(right, textvariable=self.bounds, wraplength=265).pack(fill='x', pady=6)
         ttk.Separator(right).pack(fill='x', pady=6)
@@ -296,6 +313,9 @@ class Editor(DropTk):
         self.preview.pack(fill='x', pady=8)
         ttk.Label(right, textvariable=self.localized('help'), wraplength=265).pack(anchor='w', pady=8)
         self.right_panel.bind_wheel()
+        from menu_preview import MenuPreview
+        MenuPreview(self, docked=True)
+        self.preview_notebook.select(self.atlas_page)
         from compare_ui import CompareTab
         self._compare_tab = CompareTab(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
@@ -307,6 +327,54 @@ class Editor(DropTk):
         if self.project and self.project.dirty_documents:
             return messagebox.askyesno(self.t('unsaved_title'), self.t('discard_prompt'), parent=self)
         return True
+
+    def update_record_details(self, *_):
+        links = []
+        if self.selected:
+            record = self.selected
+            table = record.table
+            links.append((table, lambda table=table: self.open_table_preview(table)))
+        self.details_view.set_content(self.details.get(), links)
+
+    def open_table_preview(self, table, record=None):
+        if not self.project:
+            return
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is None:
+            from menu_preview import MenuPreview
+            preview = MenuPreview(self, table, docked=True)
+        preview.refresh(table)
+        if record is not None and preview.list.exists(str(record.index)):
+            preview.list.selection_set(str(record.index))
+            preview.list.see(str(record.index))
+        if preview.docked:
+            self.preview_notebook.select(preview)
+        else:
+            preview.window.deiconify()
+            preview.window.lift()
+            preview.window.focus_force()
+
+    def tree_preview(self, event):
+        item = self.tree.identify_row(event.y)
+        if not item:
+            return 'break'
+        self.tree.selection_set(item)
+        self.tree.focus(item)
+        if item.startswith('table:'):
+            self.open_table_preview(item[len('table:'):])
+        elif item.isdigit():
+            record = self.records[int(item)]
+            self.select_record(record)
+            self.draw()
+            self.open_table_preview(record.table, record)
+        return 'break'
+
+    def open_png_atlas(self, path):
+        self.load_image(path)
+        self.preview_notebook.select(self.atlas_page)
+        self.deiconify()
+        self.lift()
+        self.focus_force()
 
     def show_menu_preview(self):
         if not self.project:
@@ -351,6 +419,7 @@ class Editor(DropTk):
             self.paths.configure(text=f'XFF: {project.root}')
             self.populate()
             self.set_status('status_loaded', tables=len(project.documents), records=len(project.records), texture=self.texture_var.get())
+            self._compare_tab.schedule_editor_refresh()
         except Exception as error:
             self.report_error(error)
         finally:
@@ -516,15 +585,35 @@ class Editor(DropTk):
             self.tree.see(index)
         self.sync_fields()
 
+    def update_color_swatch(self):
+        if self.selected is None:
+            self.color_swatch.configure(background=self.palette['field'])
+            self.color_picker.configure(state='disabled')
+            return
+        channels = [min(255, max(0, round(self.selected.value(name) * 255 / 128))) for name in ('red', 'green', 'blue')]
+        self.color_swatch.configure(background='#' + ''.join(f'{channel:02x}' for channel in channels))
+        self.color_picker.configure(state='normal')
+
+    def choose_record_color(self):
+        if self.selected is None:
+            return
+        color, _ = colorchooser.askcolor(color=self.color_swatch.cget('background'), parent=self, title=self.t('choose_record_color'))
+        if color is None:
+            return
+        values = {name: round(channel * 128 / 255) for name, channel in zip(('red', 'green', 'blue'), color)}
+        group = self.create_edit(self.selected)
+        group.update(values)
+        self.remember_changes(group.before)
+        self.changed()
+
     def sync_fields(self):
         self.refresh_overlap_choices()
         count = len(self.matching_records(self.selected)) if self.selected else 0
         self.link_count.set(self.t('linked_count', count=count))
         record = self.selected
         for name, entry in self.entries.items():
-            entry.delete(0, 'end')
-            if record:
-                entry.insert(0, format_field(record.value(name)))
+            entry.set_value(format_field(record.value(name)) if record else '')
+        self.update_color_swatch()
         if not record:
             self.details.set(self.t('select_record_hint'))
             self.bounds.set('')
@@ -636,6 +725,9 @@ class Editor(DropTk):
             self.report_error(error)
 
     def refresh_menu_preview(self):
+        comparison = getattr(self, '_compare_tab', None)
+        if comparison is not None:
+            comparison.schedule_editor_refresh()
         preview = getattr(self, '_menu_preview_instance', None)
         if preview is not None and preview.winfo_exists():
             preview.schedule_render()
@@ -663,7 +755,7 @@ class Editor(DropTk):
             return self.redo(event)
 
     def undo(self, event=None):
-        if event and isinstance(self.focus_get(), ttk.Entry):
+        if event and isinstance(self.focus_get(), ttk.Entry) and not isinstance(self.focus_get(), DragNumber):
             return
         self.cancel_drag()
         if self.history:
@@ -675,7 +767,7 @@ class Editor(DropTk):
         return 'break'
 
     def redo(self, event=None):
-        if event and isinstance(self.focus_get(), ttk.Entry):
+        if event and isinstance(self.focus_get(), ttk.Entry) and not isinstance(self.focus_get(), DragNumber):
             return
         if self.future:
             changes = self.future.pop()
@@ -696,6 +788,7 @@ class Editor(DropTk):
             self.future.clear()
             self.populate()
             self.set_status('status_saved', count=count)
+            self._compare_tab.schedule_editor_refresh()
         except Exception as error:
             self.report_error(error)
 
@@ -1121,6 +1214,9 @@ class Editor(DropTk):
             self.refresh_menu_preview()
 
     def destroy(self):
+        if getattr(self, '_details_trace', None) is not None:
+            self.details.trace_remove('write', self._details_trace)
+            self._details_trace = None
         layout_job = getattr(self, '_tree_layout_job', None)
         if layout_job is not None:
             self.after_cancel(layout_job)

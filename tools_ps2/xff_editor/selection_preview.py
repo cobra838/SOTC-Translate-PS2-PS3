@@ -74,12 +74,10 @@ def preview_records(records, profile, index, mode=0, submenu_id=0):
         if record.index not in captions or record.index in selected:
             result.append(record)
             continue
-        data = bytearray(record.document.original)
-        for offset in (0x3C, 0x40, 0x44):
-            value = struct.unpack_from('<f', data, record.offset + offset)[0]
-            struct.pack_into('<f', data, record.offset + offset, value * 0.5)
-        document = replace(record.document, original=bytes(data), edits=dict(record.document.edits))
-        result.append(replace(record, document=document))
+        document = replace(record.document, edits=dict(record.document.edits))
+        dimmed = replace(record, document=document)
+        dimmed.update({name: record.value(name) * 0.5 for name in ('red', 'green', 'blue')})
+        result.append(dimmed)
     return result
 
 def is_cursor(record):
