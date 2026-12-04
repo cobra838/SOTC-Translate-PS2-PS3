@@ -382,7 +382,7 @@ class MenuPreview(tk.Frame):
         records = preview_records(self.records, profile, self.selection_index) if active else self.records
         self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
         if active:
-            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index)
+            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get())
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
         used = sorted({
             Path(r.texture).with_suffix('.png').name

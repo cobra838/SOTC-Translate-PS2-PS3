@@ -9,7 +9,7 @@ rules, not an execution of GAMECORE callbacks or the complete game navigator.
 from dataclasses import dataclass, replace
 import math
 import struct
-from PIL import ImageDraw
+
 
 @dataclass(frozen=True)
 class Item:
@@ -41,6 +41,8 @@ def preview_records(records, profile, index):
     captions = {n for item in profile for n in item.records}
     result = []
     for record in records:
+        if is_cursor(record):
+            continue
         if record.index not in captions or record.index in selected:
             result.append(record)
             continue
@@ -52,19 +54,32 @@ def preview_records(records, profile, index):
         result.append(replace(record, document=document))
     return result
 
-def draw_cursor(screen, records, enabled, profile, index):
+def is_cursor(record):
+    flags = struct.unpack_from('<I', record.document.original, record.offset + 0x10)[0]
+    return bool(flags & 4)
+
+def draw_cursor(screen, records, enabled, profile, index, textures, ps2_alpha=True):
+    # Reuse the normal XFF renderer: live UV, dimensions, signed scale,
+    # material colour and alpha must match the editable cursor resource.
+    from menu_preview import compose
     item = profile[index % len(profile)]
     anchor = next((r for r in records if r.index == item.anchor), None)
     if anchor is None or anchor.index not in enabled:
         return
     sx, sy = anchor.value('scale_x'), anchor.value('scale_y')
-    if not sx or not sy:
+    if not sx or not sy or anchor.value('width') <= 0 or anchor.value('height') <= 0:
         return
-    width, height = anchor.value('width'), anchor.value('height')
-    if width <= 0 or height <= 0:
-        return
-    left = screen.width / 2 + anchor.value('position_x') - abs(width * sx) / 2
-    cy = screen.height / 2 + anchor.value('position_y')
-    tip = math.floor(left - 3)
-    y = round(cy)
-    ImageDraw.Draw(screen).polygon([(tip - 6, y - 4), (tip, y), (tip - 6, y + 4)], fill='white')
+    left = anchor.value('position_x') - abs(anchor.value('width') * sx) / 2
+    for cursor in records:
+        if not is_cursor(cursor) or cursor.index not in enabled:
+            continue
+        width = cursor.value('width')
+        scale = cursor.value('scale_x')
+        document = replace(cursor.document, edits=dict(cursor.document.edits))
+        placed = replace(cursor, document=document)
+        placed.update({
+            'position_x': left - 3 - abs(width * scale) / 2,
+            'position_y': anchor.value('position_y'),
+        })
+        layer, _, _ = compose([placed], textures, {placed.index}, screen.size, ps2_alpha)
+        screen.alpha_composite(layer)
