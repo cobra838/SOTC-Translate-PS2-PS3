@@ -6,6 +6,7 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import schedule_windows_title_bar
+from selection_preview import build_profile, preview_records, draw_cursor
 
 
 def compose(records, textures, enabled, size, ps2_alpha=True):
@@ -57,7 +58,7 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
 
 
 class MenuPreview(tk.Frame):
-    def __init__(self, owner, initial_table=None, docked=False, state=None):
+    def __init__(self, owner, initial_table=None, docked=True, state=None):
         state = state or {}
         self.docked = docked
         self.window = None if docked else tk.Toplevel(owner)
@@ -78,6 +79,9 @@ class MenuPreview(tk.Frame):
             self.window.geometry(self._window_geometry)
             self.window.minsize(480, 300)
             self.window.protocol('WM_DELETE_WINDOW', self.close)
+        self.selection_check = tk.BooleanVar(value=state.get('selection_check', False))
+        self.selection_index = state.get('selection_index', 0)
+        self._selection_table = state.get('table')
         self.table = tk.StringVar()
         self.current_texture_only = tk.BooleanVar(value=False)
         self.width_var = tk.StringVar(value='512')
@@ -86,6 +90,7 @@ class MenuPreview(tk.Frame):
         self.folder = owner.image_directory
         self._follow_image_folder = True
         self._source_refresh_job = None
+        self._render_job = None
         self._source_trace = None
         self._background_trace = None
         self.png_paths = {}
@@ -139,6 +144,14 @@ class MenuPreview(tk.Frame):
         self.texture_box.pack(side='left', padx=6)
         self.texture_box.bind('<<ComboboxSelected>>', owner.texture_changed)
         ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
+        selection_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
+        selection_bar.pack(fill='x')
+        ttk.Checkbutton(selection_bar, text=self.t('selection_check'), variable=self.selection_check, command=self.render).pack(side='left')
+        ttk.Button(selection_bar, text=self.t('selection_previous'), command=lambda: self.step_selection(-1)).pack(side='left', padx=4)
+        ttk.Button(selection_bar, text=self.t('selection_next'), command=lambda: self.step_selection(1)).pack(side='left')
+        self.selection_box = ttk.Combobox(selection_bar, state='readonly', width=32)
+        self.selection_box.pack(side='left', padx=6)
+        self.selection_box.bind('<<ComboboxSelected>>', self.choose_selection)
         body = ttk.Panedwindow(self, orient='horizontal')
         body.pack(fill='both', expand=True, padx=6)
         left = ttk.Frame(body, width=220)
@@ -170,6 +183,9 @@ class MenuPreview(tk.Frame):
         self.zoom_label.pack(side='left', padx=6)
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
+        self.canvas.bind('<Up>', lambda event: self.step_selection(-1, event))
+        self.canvas.bind('<Down>', lambda event: self.step_selection(1, event))
+        self.canvas.bind('<Button-1>', lambda event: self.canvas.focus_set())
         self.canvas.bind('<Configure>', self.schedule_display)
         self.canvas.bind('<MouseWheel>', self.wheel)
         self.canvas.bind('<Button-4>', lambda event: self.zoom_at(event, 1.25))
@@ -197,6 +213,7 @@ class MenuPreview(tk.Frame):
         state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
         state.update(folder=self.folder, follow_image_folder=self._follow_image_folder, enabled=dict(self.enabled))
         state.update(zoom=self.zoom, origin=self.origin, window_geometry=geometry)
+        state.update(selection_check=self.selection_check.get(), selection_index=self.selection_index)
         return state
 
     def toggle_dock(self):
@@ -273,6 +290,9 @@ class MenuPreview(tk.Frame):
 
 
     def table_changed(self, event=None):
+        if self._selection_table != self.table.get():
+            self.selection_index = 0
+            self._selection_table = self.table.get()
         project = self.owner.project
         self.records = [r for r in project.records if r.table == self.table.get()] if project else []
         self.list.delete(*self.list.get_children())
@@ -307,6 +327,19 @@ class MenuPreview(tk.Frame):
             self.list.set(str(r.index), 'visible', '✓' if value else '')
         self.render()
 
+    def step_selection(self, amount, event=None):
+        profile = build_profile(self.records)
+        if profile and self.selection_check.get():
+            self.selection_index = (self.selection_index + amount) % len(profile)
+            self.render()
+            if event is not None:
+                return 'break'
+
+    def choose_selection(self, event=None):
+        self.selection_index = max(0, self.selection_box.current())
+        self.selection_check.set(True)
+        self.render()
+
     def render(self):
         try:
             size = int(self.width_var.get()), int(self.height_var.get())
@@ -336,8 +369,30 @@ class MenuPreview(tk.Frame):
                 except (OSError, ValueError) as error:
                     errors.append(f'{candidates[0]}: {error}')
         enabled = {r.index for r in self.records if self.enabled.get((r.table, r.index), True)}
-        self.screen, missing, rotated = compose(self.records, textures, enabled, size, self.ps2_alpha.get())
+        profile = build_profile(self.records)
+        if profile:
+            self.selection_index %= len(profile)
+            values = [self.t('selection_item', order=i + 1, record=item.anchor, menu_id=item.menu_id) for i, item in enumerate(profile)]
+            self.selection_box.configure(state='readonly', values=values)
+            self.selection_box.current(self.selection_index)
+        else:
+            self.selection_box.configure(state='disabled', values=())
+            self.selection_box.set(self.t('selection_unavailable'))
+        active = bool(profile and self.selection_check.get())
+        records = preview_records(self.records, profile, self.selection_index) if active else self.records
+        self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
+        if active:
+            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index)
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
+        used = sorted({
+            Path(r.texture).with_suffix('.png').name
+            for r in self.records
+            if r.index in enabled and r.texture in textures
+            and r.value('scale_x') and r.value('scale_y')
+            and r.value('width') > 0 and r.value('height') > 0
+            and abs(struct.unpack_from('<f', r.document.original, r.offset + 0x4C)[0]) <= 0.00001
+        }, key=str.casefold)
+        messages.append(self.t('menu_preview_used', names=', '.join(used) or '—'))
         if missing:
             messages.append(self.t('menu_preview_missing', names=', '.join(missing)))
         if ambiguous:
@@ -347,6 +402,16 @@ class MenuPreview(tk.Frame):
         messages.extend(errors)
         self.message.set('\n'.join(messages))
         self.display()
+
+    def schedule_render(self):
+        if self._render_job is None:
+            self._render_job = self.after(40, self.render_live)
+
+    def render_live(self):
+        self._render_job = None
+        project = self.owner.project
+        self.records = [r for r in project.records if r.table == self.table.get()] if project else []
+        self.render()
 
     def schedule_display(self, event=None):
         if self._display_job is None:
@@ -420,6 +485,9 @@ class MenuPreview(tk.Frame):
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
     def destroy(self):
+        if self._render_job is not None:
+            self.after_cancel(self._render_job)
+            self._render_job = None
         if getattr(self.owner, '_menu_preview_instance', None) is self:
             self.owner._menu_preview_instance = None
         if self._background_trace is not None:

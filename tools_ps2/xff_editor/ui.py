@@ -312,7 +312,7 @@ class Editor(DropTk):
             table = focus[len('table:'):]
         if not table and self.records:
             table = self.records[0].table
-        MenuPreview(self, table)
+        MenuPreview(self, table, docked=True)
 
     def choose_folder(self):
         folder = filedialog.askdirectory(title=self.t('choose_folder_title'), parent=self)
@@ -584,6 +584,7 @@ class Editor(DropTk):
             return False
         self.sync_fields()
         self.schedule_draw()
+        self.refresh_menu_preview()
         return True
 
     def finish_field_drag(self):
@@ -603,6 +604,7 @@ class Editor(DropTk):
         group.restore()
         self.sync_fields()
         self.draw()
+        self.refresh_menu_preview()
 
     def apply_fields(self):
         if not self.selected:
@@ -620,8 +622,14 @@ class Editor(DropTk):
         except (ValueError, OverflowError) as error:
             self.report_error(error)
 
+    def refresh_menu_preview(self):
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is not None and preview.winfo_exists():
+            preview.schedule_render()
+
     def changed(self):
         self.populate()
+        self.refresh_menu_preview()
         count = len(self.project.dirty_documents) if self.project else 0
         self.set_status('status_changed', count=count)
 
@@ -971,6 +979,7 @@ class Editor(DropTk):
             group.update(dict(zip(('u', 'v', 'width', 'height'), (u, v, w, h))))
             self.sync_fields()
             self.draw()
+            self.refresh_menu_preview()
         except (ValueError, OverflowError):
             self.cancel_drag()
 
@@ -1008,6 +1017,7 @@ class Editor(DropTk):
             self.drag = None
             self.sync_fields()
             self.draw()
+            self.refresh_menu_preview()
 
     def destroy(self):
         layout_job = getattr(self, '_tree_layout_job', None)

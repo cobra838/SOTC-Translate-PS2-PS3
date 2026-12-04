@@ -97,6 +97,7 @@
     "menu_preview_visible": "Видна",
     "menu_preview_bad_size": "Ширина и высота должны быть целыми числами от 1 до 2048.",
     "menu_preview_count": "Включено записей: {shown} из {total}.",
+    "menu_preview_used": "Используются PNG: {names}",
     "menu_preview_missing": "Нет PNG: {names}",
     "menu_preview_ambiguous": "Найдены разные PNG с одним именем; выберите папку точнее: {names}",
     "menu_preview_rotated": "Записи с поворотом пока не показаны: {names}",
@@ -105,7 +106,12 @@
     "atlas_tab": "Текстура и области XFF",
     "menu_preview_tab": "Предпросмотр меню",
     "menu_preview_dock": "Прикрепить",
-    "menu_preview_undock": "Открепить"
+    "menu_preview_undock": "Открепить",
+    "selection_check": "Проверка выбора",
+    "selection_previous": "↑ Предыдущий",
+    "selection_next": "↓ Следующий",
+    "selection_item": "{order}. menuId {menu_id} · запись {record}",
+    "selection_unavailable": "Нет выбираемых пунктов в XFF"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -205,6 +211,7 @@
     "menu_preview_visible": "Shown",
     "menu_preview_bad_size": "Width and height must be integers from 1 to 2048.",
     "menu_preview_count": "Enabled records: {shown} of {total}.",
+    "menu_preview_used": "Used PNGs: {names}",
     "menu_preview_missing": "Missing PNG: {names}",
     "menu_preview_ambiguous": "Multiple PNGs have the same name; choose a more specific folder: {names}",
     "menu_preview_rotated": "Rotated records are not shown yet: {names}",
@@ -213,6 +220,11 @@
     "atlas_tab": "Texture and XFF regions",
     "menu_preview_tab": "Menu preview",
     "menu_preview_dock": "Dock",
-    "menu_preview_undock": "Undock"
+    "menu_preview_undock": "Undock",
+    "selection_check": "Selection",
+    "selection_previous": "↑ Previous",
+    "selection_next": "↓ Next",
+    "selection_item": "{order}. menuId {menu_id} · record {record}",
+    "selection_unavailable": "No selectable XFF entries"
   }
 }
