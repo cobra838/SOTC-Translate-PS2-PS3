@@ -127,30 +127,7 @@ a different breed...
 Что изменилось:
 Увеличение урона колоссу заменено изменением внешности лошади: она станет похожа на другую породу.
 
-5. wanda_cap_uk_next_boss01 — две верхние реплики
-
-Область PS2: 0,0,512,64
-На текстуре PS2:
-A giant that walks along the valley...
-
-В ремастере:
-A giant that walks along the valley...
-Ключ: wanda_cap_next_boss01_0:A7ECD2DD
-
-Область PS2: 0,64,512,64
-На текстуре PS2:
-The servant shall rise from behind...
-and make the earth quiver.
-
-В ремастере:
-The servant shall rise from behind...
-and make the earth quiver.
-Ключ: wanda_cap_next_boss01_1:A6ECD14A
-
-Отличие: эти две реплики на PS2-текстуре и в CTXT совпадают. Они были ошибочно пропущены при создании рабочего TXT субтитров. Верхние две области добавлены в wanda_cap_uk_next_boss01.txt.
-В doc/ps2-subtitle-layout.csv эти области не привязаны к записям XFF; имена блоков обозначают координаты, а не выдуманные идентификаторы игры. Добавление текста в TXT не создает новых записей показа в XFF и не задает время показа.
-
-6. wanda_cap_uk_op2_01
+5. wanda_cap_uk_op2_01
 
 [DEMO2_CUT31_CAPTION_1]
 Область PS2: 0,192,512,64
