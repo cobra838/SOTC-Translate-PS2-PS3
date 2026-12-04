@@ -152,10 +152,12 @@ class Editor(DropTk):
         self.update_title()
         self.schedule_tree_layout()
         self.draw()
+        self._compare_tab.relabel()
 
     def background_changed(self, event=None):
         self.background_mode = next(mode for mode in ('dark', 'light', 'checker') if self.t('background_' + mode) == self.background_var.get())
         self.prepare_image()
+        self._compare_tab.draw()
 
     def theme_changed(self, event=None):
         self.theme_mode = next(mode for mode in ('light', 'dark') if self.t('theme_' + mode) == self.theme_var.get())
@@ -165,6 +167,7 @@ class Editor(DropTk):
         self.right_panel.viewport.configure(background=self.palette['background'])
         self.canvas.configure(background=self.palette['canvas'])
         self.preview.configure(background=self.palette['field'])
+        self._compare_tab.apply_theme()
         self.schedule_tree_layout()
         self.draw()
 
@@ -293,6 +296,8 @@ class Editor(DropTk):
         self.preview.pack(fill='x', pady=8)
         ttk.Label(right, textvariable=self.localized('help'), wraplength=265).pack(anchor='w', pady=8)
         self.right_panel.bind_wheel()
+        from compare_ui import CompareTab
+        self._compare_tab = CompareTab(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
 
     def report_error(self, error):
