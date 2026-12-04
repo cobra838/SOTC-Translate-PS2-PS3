@@ -257,7 +257,7 @@ class Editor(DropTk):
         self.canvas.bind('<B1-Motion>', self.pointer_move)
         self.canvas.bind('<ButtonRelease-1>', self.pointer_up)
         self.canvas.bind('<Button-3>', self.overlap_menu)
-        self.canvas.bind('<ButtonPress-2>', lambda event: self.canvas.scan_mark(event.x, event.y))
+        self.canvas.bind('<ButtonPress-2>', self.begin_pan)
         self.canvas.bind('<B2-Motion>', self.pan)
         self.canvas.bind('<Motion>', self.cursor)
         ttk.Label(right, textvariable=self.overlap_count).pack(anchor='w', pady=(4, 2))
@@ -733,6 +733,16 @@ class Editor(DropTk):
         self.canvas.yview(*args)
         self.draw()
 
+    def begin_pan(self, event):
+        popup = getattr(self, '_overlap_popup', None)
+        if popup is not None and popup.winfo_exists():
+            popup.destroy()
+        x = event.x_root - self.canvas.winfo_rootx()
+        y = event.y_root - self.canvas.winfo_rooty()
+        self.canvas.focus_set()
+        self.canvas.scan_mark(x, y)
+        return 'break'
+
     def pan(self, event):
         self.canvas.scan_dragto(event.x, event.y, gain=1)
         self.draw()
@@ -912,16 +922,94 @@ class Editor(DropTk):
         previous_menu = getattr(self, '_overlap_popup', None)
         if previous_menu is not None:
             previous_menu.destroy()
-        menu = self._overlap_popup = tk.Menu(self, tearoff=False)
-        menu.add_command(label=self.t('overlap_choices', count=len(records)), state='disabled')
-        menu.add_separator()
-        for record in records:
-            prefix = '\u2713 ' if record is self.selected else '   '
-            menu.add_command(label=f'{prefix}{record.table} [{record.index}]', command=lambda item=record: self.choose_overlap(item))
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
+        popup = self._overlap_popup = tk.Toplevel(self, borderwidth=0, highlightthickness=0, relief='flat')
+        popup.withdraw()
+        popup.overrideredirect(True)
+        popup.transient(self)
+        menu_font = tkfont.nametofont('TkMenuFont')
+        row_height = menu_font.metrics('linespace') + 10
+        header_height = row_height + 4
+        title = self.t('overlap_choices', count=len(records))
+        labels = [('\u2713  ' if record is self.selected else '    ') + f'{record.table} [{record.index}]' for record in records]
+        width = min(popup.winfo_screenwidth() - 48, max(260, max(menu_font.measure(label) for label in labels + [title]) + 24))
+        height = header_height + min(16, len(records)) * row_height
+        listing = tk.Canvas(popup, width=width, height=height, background=self.palette['surface'], borderwidth=0, highlightthickness=1, highlightbackground=self.palette['border'], highlightcolor=self.palette['border'], takefocus=True)
+        listing.pack(fill='both', expand=True)
+        listing.configure(scrollregion=(0, 0, width, header_height + len(records) * row_height))
+        listing.create_text(12, header_height / 2, anchor='w', text=title, font='TkMenuFont', fill=self.palette['muted'])
+        active = [next((index for index, record in enumerate(records) if record is self.selected), 0)]
+        for index, label in enumerate(labels):
+            top = header_height + index * row_height
+            listing.create_rectangle(3, top, width - 3, top + row_height, fill=self.palette['surface'], outline='', tags=(f'row{index}',))
+            listing.create_text(10, top + row_height / 2, anchor='w', text=label, font='TkMenuFont', fill=self.palette['text'], tags=(f'text{index}',))
+
+        def highlight(index):
+            previous = active[0]
+            listing.itemconfigure(f'row{previous}', fill=self.palette['surface'])
+            listing.itemconfigure(f'text{previous}', fill=self.palette['text'])
+            active[0] = index
+            listing.itemconfigure(f'row{index}', fill=self.palette['accent'])
+            listing.itemconfigure(f'text{index}', fill=self.palette['selection'])
+
+        def hover(event):
+            index = int((listing.canvasy(event.y) - header_height) // row_height)
+            if 0 <= index < len(records):
+                highlight(index)
+
+        def step(offset):
+            highlight((active[0] + offset) % len(records))
+            top = header_height + active[0] * row_height
+            visible_top = listing.canvasy(0)
+            visible_bottom = listing.canvasy(listing.winfo_height())
+            if top < visible_top:
+                listing.yview_moveto(top / (header_height + len(records) * row_height))
+            elif top + row_height > visible_bottom:
+                listing.yview_moveto((top + row_height - height) / (header_height + len(records) * row_height))
+            return 'break'
+
+        highlight(active[0])
+        listing.bind('<Motion>', hover)
+        listing.bind('<Up>', lambda event: step(-1))
+        listing.bind('<Down>', lambda event: step(1))
+        if len(records) > 16:
+            listing.bind('<MouseWheel>', lambda event: listing.yview_scroll(-1 if event.delta > 0 else 1, 'units') or 'break')
+
+        def close(event=None):
+            if popup.winfo_exists():
+                popup.destroy()
+
+        def choose(event=None):
+            if event is not None and event.num == 1:
+                index = int((listing.canvasy(event.y) - header_height) // row_height)
+                if not 0 <= index < len(records):
+                    return 'break'
+                active[0] = index
+            record = records[active[0]]
+            close()
+            self.choose_overlap(record)
+            return 'break'
+
+        listing.bind('<ButtonRelease-1>', choose)
+        listing.bind('<Return>', choose)
+        popup.bind('<Escape>', lambda event: close() or 'break')
+        popup.bind('<ButtonPress-2>', self.begin_pan)
+        outside_binding = self.bind('<ButtonPress-1>', close, add='+')
+        pan_binding = self.bind('<ButtonPress-2>', close, add='+')
+
+        def cleanup(event):
+            if event.widget is popup:
+                self.unbind('<ButtonPress-1>', outside_binding)
+                self.unbind('<ButtonPress-2>', pan_binding)
+                if self._overlap_popup is popup:
+                    self._overlap_popup = None
+
+        popup.bind('<Destroy>', cleanup)
+        popup.update_idletasks()
+        x = max(0, min(event.x_root, popup.winfo_screenwidth() - popup.winfo_reqwidth()))
+        y = max(0, min(event.y_root, popup.winfo_screenheight() - popup.winfo_reqheight()))
+        popup.geometry(f'+{x}+{y}')
+        popup.deiconify()
+        listing.focus_set()
 
     def hit(self, x, y):
         if self.selected:
