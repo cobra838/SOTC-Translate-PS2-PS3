@@ -27,7 +27,7 @@ glow_mode = contour
 glow_radius = 5.5
 glow_spread = 0
 glow_strength = 0.95
-glow_noise = 0
+glow_noise = 15
 glow_color = #000000FF
 
 wrap = false
