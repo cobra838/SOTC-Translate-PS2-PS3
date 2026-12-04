@@ -111,7 +111,8 @@
     "selection_previous": "↑ Предыдущий",
     "selection_next": "↓ Следующий",
     "selection_item": "{order}. menuId {menu_id} · запись {record}",
-    "selection_unavailable": "Нет выбираемых пунктов в XFF"
+    "selection_unavailable": "Нет выбираемых пунктов в XFF",
+    "selection_enter": "Enter"
   },
   "en": {
     "window_title": "SOTC — XFF menu region editor",
@@ -225,6 +226,7 @@
     "selection_previous": "↑ Previous",
     "selection_next": "↓ Next",
     "selection_item": "{order}. menuId {menu_id} · record {record}",
-    "selection_unavailable": "No selectable XFF entries"
+    "selection_unavailable": "No selectable XFF entries",
+    "selection_enter": "Enter"
   }
 }

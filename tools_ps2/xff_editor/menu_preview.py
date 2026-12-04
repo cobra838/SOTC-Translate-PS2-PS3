@@ -6,7 +6,7 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import schedule_windows_title_bar
-from selection_preview import build_profile, preview_records, draw_cursor
+from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu
 
 
 def compose(records, textures, enabled, size, ps2_alpha=True):
@@ -79,8 +79,10 @@ class MenuPreview(tk.Frame):
             self.window.geometry(self._window_geometry)
             self.window.minsize(480, 300)
             self.window.protocol('WM_DELETE_WINDOW', self.close)
-        self.selection_check = tk.BooleanVar(value=state.get('selection_check', False))
+        self.selection_check = tk.BooleanVar(value=state.get('selection_check', True))
         self.selection_index = state.get('selection_index', 0)
+        self.submenu_active = state.get('submenu_active', False)
+        self.submenu_state = dict(state.get('submenu_state', {}))
         self._selection_table = state.get('table')
         self.table = tk.StringVar()
         self.current_texture_only = tk.BooleanVar(value=False)
@@ -152,6 +154,9 @@ class MenuPreview(tk.Frame):
         self.selection_box = ttk.Combobox(selection_bar, state='readonly', width=32)
         self.selection_box.pack(side='left', padx=6)
         self.selection_box.bind('<<ComboboxSelected>>', self.choose_selection)
+        ttk.Button(selection_bar, text=self.t('selection_enter'), command=self.enter_submenu).pack(side='left', padx=4)
+        ttk.Button(selection_bar, text='←', width=3, command=lambda: self.step_submenu(-1)).pack(side='left')
+        ttk.Button(selection_bar, text='→', width=3, command=lambda: self.step_submenu(1)).pack(side='left')
         body = ttk.Panedwindow(self, orient='horizontal')
         body.pack(fill='both', expand=True, padx=6)
         left = ttk.Frame(body, width=220)
@@ -183,6 +188,9 @@ class MenuPreview(tk.Frame):
         self.zoom_label.pack(side='left', padx=6)
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
+        self.canvas.bind('<Return>', self.enter_submenu)
+        self.canvas.bind('<Left>', lambda event: self.step_submenu(-1, event))
+        self.canvas.bind('<Right>', lambda event: self.step_submenu(1, event))
         self.canvas.bind('<Up>', lambda event: self.step_selection(-1, event))
         self.canvas.bind('<Down>', lambda event: self.step_selection(1, event))
         self.canvas.bind('<Button-1>', lambda event: self.canvas.focus_set())
@@ -213,7 +221,7 @@ class MenuPreview(tk.Frame):
         state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
         state.update(folder=self.folder, follow_image_folder=self._follow_image_folder, enabled=dict(self.enabled))
         state.update(zoom=self.zoom, origin=self.origin, window_geometry=geometry)
-        state.update(selection_check=self.selection_check.get(), selection_index=self.selection_index)
+        state.update(selection_check=self.selection_check.get(), selection_index=self.selection_index, submenu_active=self.submenu_active, submenu_state=dict(self.submenu_state))
         return state
 
     def toggle_dock(self):
@@ -293,6 +301,7 @@ class MenuPreview(tk.Frame):
         if self._selection_table != self.table.get():
             self.selection_index = 0
             self._selection_table = self.table.get()
+            self.submenu_active = False
         project = self.owner.project
         self.records = [r for r in project.records if r.table == self.table.get()] if project else []
         self.list.delete(*self.list.get_children())
@@ -330,15 +339,51 @@ class MenuPreview(tk.Frame):
     def step_selection(self, amount, event=None):
         profile = build_profile(self.records)
         if profile and self.selection_check.get():
+            if self.submenu_active:
+                return 'break' if event is not None else None
             self.selection_index = (self.selection_index + amount) % len(profile)
             self.render()
             if event is not None:
                 return 'break'
 
     def choose_selection(self, event=None):
+        self.submenu_active = False
         self.selection_index = max(0, self.selection_box.current())
         self.selection_check.set(True)
         self.render()
+
+    def submenu_context(self):
+        profile = build_profile(self.records)
+        if not profile:
+            return None
+        item = profile[self.selection_index % len(profile)]
+        key = (self.table.get(), item.menu_id)
+        choices = submenu_values(self.records, item.menu_id)
+        value = self.submenu_state.get(key, choices[0] if choices else 0)
+        if choices and value not in choices:
+            value = choices[0]
+        return item, key, choices, value
+
+    def enter_submenu(self, event=None):
+        context = self.submenu_context()
+        if self.selection_check.get() and context and context[2]:
+            if self.submenu_active:
+                self.submenu_active = False
+            else:
+                self.submenu_state[context[1]] = context[3]
+                self.submenu_active = True
+            self.render()
+            if event is not None:
+                return 'break'
+
+    def step_submenu(self, amount, event=None):
+        context = self.submenu_context()
+        if self.selection_check.get() and self.submenu_active and context:
+            item, key, choices, value = context
+            self.submenu_state[key] = change_submenu(self.records, item.menu_id, value, amount)
+            self.render()
+            if event is not None:
+                return 'break'
 
     def render(self):
         try:
@@ -379,10 +424,16 @@ class MenuPreview(tk.Frame):
             self.selection_box.configure(state='disabled', values=())
             self.selection_box.set(self.t('selection_unavailable'))
         active = bool(profile and self.selection_check.get())
-        records = preview_records(self.records, profile, self.selection_index) if active else self.records
+        context = self.submenu_context() if active else None
+        if self.submenu_active and (not context or not context[2]):
+            self.submenu_active = False
+        mode = 0x200 if self.submenu_active else 0
+        sub_id = context[3] if context else 0
+        records = preview_records(self.records, profile, self.selection_index, mode, sub_id) if active else self.records
         self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
         if active:
-            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get())
+            values = {item.menu_id: self.submenu_state.get((self.table.get(), item.menu_id), 0) for item in profile}
+            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get(), mode=mode, submenu_id=sub_id, values=values)
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
         used = sorted({
             Path(r.texture).with_suffix('.png').name
