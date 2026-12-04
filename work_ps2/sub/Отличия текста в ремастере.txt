@@ -1,95 +1,169 @@
-[KNIGHT_HINT1_CAPTION]в ремастере: The armour it wears seems brittle...\nKnock it to the ground to break it...
-rect = 0, 256, 512, 64
-margin_x = 10
-margin_y = -4
-line_spacing = -3
-text =
-The armour it wears
+﻿Отличия текста в ремастере
+
+1. wanda_cap_uk_dormin_hint_01
+
+[KNIGHT_HINT1_CAPTION]
+Область PS2: 0,256,512,64
+
+На текстуре PS2:
+The armor it wears
 seems brittle...
 
-___
-wanda_cap_uk_ed_05
+В ремастере:
+The armour it wears seems brittle...
+Knock it to the ground to break it...
+Ключ: wanda_cap_dormin_hint_01_4:D5DF2004
+
+Что изменилось:
+armor заменено на armour; добавлена фраза «Knock it to the ground to break it...» — указание повалить колосса, чтобы разбить броню.
+
+2. wanda_cap_uk_ed_05
+
 [ED_S7_CUT7_CAPTION]
-rect = 0, 192, 512, 64
-margin_x = -5
-margin_y = -1
-line_spacing = -8
-text =
-One day, perhaps you will make
+Область PS2: 0,192,512,64
+
+На текстуре PS2:
+one day, perhaps you will make
 atonement for what you've done.
 
+В ремастере:
+One day, perhaps you will make
+atonement for what you've done.
+Ключ: wanda_cap_ed_05_3:A3461A91
 
-___
+Что изменилось:
+one в начале реплики заменено на One. Остальной текст совпадает.
 
-wanda_cap_uk_item02
+3. wanda_cap_uk_item02
+
 [BOSS_EYE_CAPTION_1]
-rect = 0, 448, 512, 64
-margin_x = -2
-margin_y = -3
-line_spacing = -3
-text =
+Область PS2: 0,448,512,64
+
+На текстуре PS2:
+That is the
+Eye of the Colossus...
+
+В ремастере:
 That is the
 Curse of the Colossus...
+Ключ: wanda_cap_item02_7:D666B0DD
 
+Что изменилось:
+Eye of the Colossus («Глаз колосса») заменено на Curse of the Colossus («Проклятие колосса»).
 
-___
-wanda_cap_uk_item03
+4. wanda_cap_uk_item03
+
 [BOSS_EYE_CAPTION_2]
-rect = 0, 0, 512, 64
-margin_x = 1
-margin_y = -5
-line_spacing = -7
-text =
+Область PS2: 0,0,512,64
+
+На текстуре PS2:
+By using it
+near a colossus,
+
+В ремастере:
 By using it,
 thou shalt resemble
+Ключ: wanda_cap_item03_0:54DE5083
+
+Что изменилось:
+Начало описания предмета заменено: вместо использования рядом с колоссом — начало фразы о превращении внешности.
 
 [BOSS_EYE_CAPTION_3]
-rect = 0, 64, 512, 64
-margin_x = 7
-margin_y = -4
-line_spacing = 1
-text =
+Область PS2: 0,64,512,64
+
+На текстуре PS2:
+thou shalt be able to
+see what the colossus sees...
+
+В ремастере:
 one in service
 of Dormin...
+Ключ: wanda_cap_item03_1:53DE4EF0
+
+Что изменилось:
+Возможность видеть глазами колосса заменена сходством со слугой Дормина. Обе записи BOSS_EYE_CAPTION_2–3 описывают другой эффект предмета.
 
 [GUARD_C_MASK_CAPTION_1]
-rect = 0, 128, 512, 64
-margin_x = 2
-margin_y = -2
-line_spacing = -3
-text =
+Область PS2: 0,128,512,64
+
+На текстуре PS2:
+That is the
+Mask of the Titans...
+
+В ремастере:
 That is the
 Shaman's Steed...
+Ключ: wanda_cap_item03_2:56DE53A9
+
+Что изменилось:
+Mask of the Titans («Маска титанов») заменено на Shaman’s Steed («Шаманский скакун»).
 
 [GUARD_C_MASK_CAPTION_2]
-rect = 0, 192, 512, 64
-margin_x = -1
-margin_y = 0
-text =
+Область PS2: 0,192,512,64
+
+На текстуре PS2:
+By wearing it, thou
+shalt gain the power to
+
+В ремастере:
 By using it,
+Ключ: wanda_cap_item03_3:55DE5216
+
+Что изменилось:
+Начало описания силы от ношения маски заменено на «By using it,».
 
 [GUARD_C_MASK_CAPTION_3]
-rect = 0, 256, 512, 64
-margin_x = 0
-margin_y = 0
-line_spacing = -7
-text =
+Область PS2: 0,256,512,64
+
+На текстуре PS2:
+inflict deeper wounds
+upon a colossus...
+
+В ремастере:
 thy horse shall resemble
 a different breed...
+Ключ: wanda_cap_item03_4:58DE56CF
 
-___
+Что изменилось:
+Увеличение урона колоссу заменено изменением внешности лошади: она станет похожа на другую породу.
 
-wanda_cap_uk_next_boss01
-В ремастере нет верхнего текста???
+5. wanda_cap_uk_next_boss01 — две верхние реплики
 
-___
-wanda_cap_uk_op2_01
+Область PS2: 0,0,512,64
+На текстуре PS2:
+A giant that walks along the valley...
+
+В ремастере:
+A giant that walks along the valley...
+Ключ: wanda_cap_next_boss01_0:A7ECD2DD
+
+Область PS2: 0,64,512,64
+На текстуре PS2:
+The servant shall rise from behind...
+and make the earth quiver.
+
+В ремастере:
+The servant shall rise from behind...
+and make the earth quiver.
+Ключ: wanda_cap_next_boss01_1:A6ECD14A
+
+Отличие: эти две реплики на PS2-текстуре и в CTXT совпадают. Они были ошибочно пропущены при создании рабочего TXT субтитров. Верхние две области добавлены в wanda_cap_uk_next_boss01.txt.
+В doc/ps2-subtitle-layout.csv эти области не привязаны к записям XFF; имена блоков обозначают координаты, а не выдуманные идентификаторы игры. Добавление текста в TXT не создает новых записей показа в XFF и не задает время показа.
+
+6. wanda_cap_uk_op2_01
+
 [DEMO2_CUT31_CAPTION_1]
-rect = 0, 192, 512, 64
-margin_x = 6
-margin_y = 1
-line_spacing = -2
-text =
+Область PS2: 0,192,512,64
+
+На текстуре PS2:
+Hmm?
+Thou possesses the Ancient Sword?
+
+В ремастере:
 Hmm?
 Thou possess the Ancient Sword?
+Ключ: wanda_cap_op2_01_3:E9456E97
+
+Что изменилось:
+possesses заменено на possess. Остальные слова совпадают; исходная грамматика не исправлялась при записи сравнения.
 
