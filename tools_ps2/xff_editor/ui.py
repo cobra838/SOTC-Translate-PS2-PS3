@@ -282,7 +282,7 @@ class Editor(DropTk):
         ttk.Button(right, textvariable=self.localized('reset_button'), command=self.reset_record).pack(fill='x', pady=3)
         ttk.Label(right, textvariable=self.bounds, wraplength=265).pack(fill='x', pady=6)
         ttk.Separator(right).pack(fill='x', pady=6)
-        ttk.Label(right, textvariable=self.localized('png_preview')).pack(anchor='w')
+        ttk.Label(right, textvariable=self.localized('record_preview')).pack(anchor='w')
         self.background_box = ttk.Combobox(right, values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')], textvariable=self.background_var, state='readonly')
         bg = self.background_box
         bg.pack(fill='x', pady=4)
@@ -534,20 +534,15 @@ class Editor(DropTk):
         self.draw_preview()
 
     def draw_preview(self):
-        if not self.selected or not self.display_image:
+        if not self.selected or self.image is None:
             self.preview.configure(image='')
             return
-        u, v, w, h = self.selected.rect
-        if w <= 0 or h <= 0:
+        from menu_preview import compose_record_preview
+        piece = compose_record_preview(self.selected, self.image, self.alpha_var.get())
+        if piece is None:
             self.preview.configure(image='')
             return
-        # Clip only the preview allocation; source coordinates are never clamped.
-        left, top = max(0, math.floor(u)), max(0, math.floor(v))
-        right, bottom = min(self.image.width, math.ceil(u + w)), min(self.image.height, math.ceil(v + h))
-        if right <= left or bottom <= top:
-            self.preview.configure(image='')
-            return
-        piece = self.display_image.crop((left, top, right, bottom))
+        piece = Image.alpha_composite(background(piece.size, self.background_mode), piece)
         ratio = min(4, 260 / piece.width, 110 / piece.height)
         piece = piece.resize((max(1, round(piece.width * ratio)), max(1, round(piece.height * ratio))), Image.Resampling.NEAREST)
         self.preview_photo = ImageTk.PhotoImage(piece)

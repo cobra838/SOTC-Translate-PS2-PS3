@@ -1,5 +1,6 @@
 """Static menu composition from the editor's live XFF records. No file writes."""
 import math
+from copy import copy
 import struct
 import tkinter as tk
 from pathlib import Path
@@ -51,10 +52,29 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
         # Do not let the source transform sample neighbouring atlas fragments.
         clip = Image.new('L', tile.size)
         bounds = (math.ceil(x0 - left), math.ceil(y0 - top), math.ceil(x1 - left) - 1, math.ceil(y1 - top) - 1)
-        ImageDraw.Draw(clip).rectangle(bounds, fill=255)
+        if bounds[2] >= bounds[0] and bounds[3] >= bounds[1]:
+            ImageDraw.Draw(clip).rectangle(bounds, fill=255)
         channels[3] = ImageChops.multiply(channels[3], clip)
         screen.alpha_composite(Image.merge('RGBA', channels), (left, top))
     return screen, sorted(missing), rotated
+
+
+def compose_record_preview(record, source, ps2_alpha=True, limit=(260, 110)):
+    """Use the menu renderer for a centered, fitted view of one live record."""
+    width = abs(record.value('scale_x')) * record.value('width')
+    height = abs(record.value('scale_y')) * record.value('height')
+    if width <= 0 or height <= 0:
+        return None
+    ratio = min(1, (limit[0] - 8) / width, (limit[1] - 8) / height)
+    preview = copy(record)
+    preview.document = copy(record.document)
+    preview.document.edits = record.document.snapshot()
+    preview.update({'position_x': 0, 'position_y': 0, 'scale_x': record.value('scale_x') * ratio, 'scale_y': record.value('scale_y') * ratio})
+    size = (math.ceil(width * ratio) + 8, math.ceil(height * ratio) + 8)
+    screen, missing, rotated = compose([preview], {record.texture: source}, {record.index}, size, ps2_alpha)
+    if rotated:
+        return None
+    return screen
 
 
 class MenuPreview(tk.Frame):
