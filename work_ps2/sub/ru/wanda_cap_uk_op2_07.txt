@@ -1,0 +1,89 @@
+texture = wanda_cap_uk_op2_07
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[DEMO2_CUT18_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = 6
+margin_y = 1
+line_spacing = 2
+text =
+Это место… возникло из
+резонанса пересекающихся моментов…
+
+[DEMO2_CUT18_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 0
+margin_y = -3
+line_spacing = 2
+text =
+Это воспоминания, замененные
+бытием и небытием, высеченные в камне.
+
+[DEMO2_CUT18_CAPTION_3]
+rect = 0, 128, 512, 64
+margin_x = 7
+margin_y = 13
+text =
+Кровь, молодые побеги, небо -
+
+[DEMO2_CUT18_CAPTION_4]
+rect = 0, 192, 512, 64
+margin_x = 8
+margin_y = 0
+line_spacing = 2
+text =
+и тот, кто способен контролировать
+существ, созданных из света…
+
+[DEMO2_CUT18_CAPTION_5]
+rect = 0, 256, 512, 64
+margin_x = 5
+margin_y = 0
+line_spacing = 2
+text =
+Говорят, в этом мире по желанию
+можно вернуть души умерших...
+
+[DEMO2_CUT18_CAPTION_6]
+rect = 0, 320, 512, 64
+margin_x = -4
+margin_y = -1
+line_spacing = 2
+text =
+…Но вступать на эти земли
+никому не позволено.
+

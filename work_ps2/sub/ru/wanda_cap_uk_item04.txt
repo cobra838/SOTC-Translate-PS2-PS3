@@ -1,0 +1,104 @@
+texture = wanda_cap_uk_item04
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[SHAMAN_MANTLE_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = 1
+margin_y = -2
+line_spacing = 2
+text =
+Это
+шаманский плащ...
+
+[SHAMAN_MANTLE_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = 0
+margin_y = 13
+text =
+Надев его,
+
+[SHAMAN_MANTLE_CAPTION_3]
+rect = 0, 128, 512, 64
+margin_x = 6
+margin_y = 12
+text =
+ты будешь получать меньше ран...
+
+[GEX_RADAR_CAPTION_1]
+rect = 0, 192, 512, 64
+margin_x = 4
+margin_y = -2
+line_spacing = 2
+text =
+Это
+камень обнаружения ящериц...
+
+[GEX_RADAR_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = 2
+margin_y = -5
+line_spacing = 2
+text =
+С его помощью
+ты сможешь
+
+[GEX_RADAR_CAPTION_3]
+rect = 0, 320, 512, 64
+margin_x = 2
+margin_y = 0
+line_spacing = 3
+text =
+находить ящериц
+по всему миру...
+
+[GUARD_MANTLE_CAPTION_1]
+rect = 0, 384, 512, 64
+margin_x = 3
+margin_y = -2
+line_spacing = 2
+text =
+Это
+плащ Мощи...
+
+[GUARD_MANTLE_CAPTION_2]
+rect = 0, 448, 512, 64
+margin_x = 2
+margin_y = -5
+line_spacing = -5
+text =
+Надев его, ты сможешь
+

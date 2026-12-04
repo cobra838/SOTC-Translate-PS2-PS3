@@ -1,0 +1,90 @@
+texture = wanda_cap_uk_ed_04
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[ED_S2_CUT21_CAPTION_3]
+rect = 0, 0, 512, 64
+margin_x = 7
+margin_y = 9
+text =
+Мы, Дормин, поднялись вновь…
+
+[ED_S2_CUT22_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = 7
+margin_y = 8
+text =
+Его оживили!..
+
+[ED_S2_CUT23_3_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 2
+margin_y = -2
+line_spacing = 2
+text =
+Запечатайте все
+святилище, пока не стало слишком поздно!
+
+[ED_S3_CUT2_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = 3
+margin_y = 12
+text =
+Приведите моего коня.
+
+[ED_S3_CUT8_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = 4
+margin_y = 11
+text =
+Исчезни, злобный зверь!
+
+[ED_S7_CUT5_CAPTION_1]
+rect = 0, 320, 512, 64
+margin_x = 7
+margin_y = 11
+text =
+Несчастная пропащая душа…
+
+[ED_S7_CUT5_CAPTION_2]
+rect = 0, 384, 512, 64
+margin_x = 1
+margin_y = 0
+line_spacing = 2
+text =
+Отныне никто больше
+не вступит в это место.
+

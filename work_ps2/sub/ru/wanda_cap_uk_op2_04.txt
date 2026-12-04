@@ -1,0 +1,85 @@
+texture = wanda_cap_uk_op2_04
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[DEMO2_CUT37_3_CAPTION_3]
+rect = 0, 0, 512, 64
+margin_x = 1
+margin_y = 11
+text =
+Тогда что же я могу сделать?
+
+[DEMO2_CUT37_3_CAPTION_4]
+rect = 0, 64, 512, 64
+margin_x = 2
+margin_y = 0
+line_spacing = 2
+text =
+В этих землях существуют колоссы -
+воплощения этих истуканов.
+
+[DEMO2_CUT37_3_CAPTION_5]
+rect = 0, 256, 512, 64
+margin_x = 5
+margin_y = 0
+line_spacing = 2
+text =
+Если ты сумеешь
+колоссов этих сразить -
+
+[DEMO2_CUT37_3_CAPTION_6]
+rect = 0, 320, 512, 64
+margin_x = 0
+margin_y = 8
+text =
+падут и истуканы.
+
+[DEMO2_CUT37_3_CAPTION_7]
+rect = 0, 384, 512, 64
+margin_x = 2
+margin_y = 9
+text =
+Понимаю.
+
+[DEMO2_CUT37_3_CAPTION_8]
+rect = 0, 448, 512, 64
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+text =
+Но имей в виду: цена, что ты заплатишь,
+может быть высока чрезвычайно.
+

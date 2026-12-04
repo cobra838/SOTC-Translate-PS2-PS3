@@ -1,0 +1,635 @@
+﻿file,block,source_key,en,ru,margin_x,margin_y,adapted,note,line_spacing,font_size,font_scale_x,source_ru
+wanda_cap_uk_alert_common1.txt,JUMP_ALERT_CAPTION,wanda_cap_alert_common1_0:6799C204,Press {Triangle} to Jump.,"Нажмите {Triangle}, чтобы прыгнуть.",0,0,1,Адаптация подсказки под PS2,0,15.0,100.0,Нажмите <JUMP_BUTTON                                                                                                                     > для прыжка.
+wanda_cap_uk_alert_common1.txt,RIDE_ALERT_CAPTION,wanda_cap_alert_common1_1:6899C397,"Press {Triangle} when you're next to the horse to
+get on.","Находясь рядом с конем, нажмите {Triangle},
+чтобы подняться в седло.",126,1,1,Адаптация подсказки под PS2,2,15.0,100.0,"Нажмите <HORSE_BUTTON                                                                                                                    > или <JUMP_BUTTON                                                                                                                     >, находясь рядом с Агро, чтобы подняться в седло."
+wanda_cap_uk_alert_common1.txt,ACCEL_ALERT_CAPTION,wanda_cap_alert_common1_2:6999C52A,"Kick the side of the horse to make him run by using
+{Cross}. The horse goes faster every time you kick.","Пришпорьте коня кнопкой {Cross}. С каждым ударом
+по бокам конь будет бежать быстрее.",90,-2,1,Адаптация подсказки под PS2,2,15.0,100.0,"Нажмите <HORSE_BUTTON                                                                                                                    >, чтобы пришпорить Агро."
+wanda_cap_uk_alert_common1.txt,BRAKE_ALERT_CAPTION,wanda_cap_alert_common1_3:6A99C6BD,"Control the reins with {Analog} [left analog stick].
+To stop, pull {Analog} [left analog stick] towards you.","Управляйте конем левым джойстиком {Analog}.
+Для остановки отклоните {Analog} к себе.",112,-2,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Управляйте конем с помощью <MOVE_BUTTON                                                                                                                     >.
+Чтобы остановиться, отклоните <MOVE_BUTTON                                                                                                                     > к себе."
+wanda_cap_uk_alert_common1.txt,BACKJUMP_ALERT_CAPTION_1,wanda_cap_alert_common1_4:6399BBB8,"While still holding on, press and hold {Triangle}
+then use {Analog} [left analog stick] to aim your jump.","Держась, удерживайте {Triangle}.
+Нацельте прыжок левым джойстиком {Analog}.",116,-2,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Продолжая цепляться, нажмите и удерживайте <JUMP_BUTTON                                                                                                                     >, а затем с помощью <MOVE_BUTTON                                                                                                                     > нацельте свой прыжок."
+wanda_cap_uk_alert_common1.txt,BACKJUMP_ALERT_CAPTION_2,wanda_cap_alert_common1_5:6499BD4B,Release {Triangle} to jump in the chosen direction.,"Отпустите {Triangle}, чтобы прыгнуть
+в выбранном направлении.",0,-1,1,Адаптация подсказки под PS2,2,15.0,100.0,"Отпустите <JUMP_BUTTON                                                                                                                     >, чтобы совершить прыжок в выбранном направлении."
+wanda_cap_uk_alert_common1.txt,MAP_ALERT_CAPTION,wanda_cap_alert_common1_6:6599BEDE,"{Start} [START button]
+to display map and current location.","Нажмите {Start} [кнопка START], чтобы открыть карту
+и увидеть свое местоположение.",0,-6,1,Адаптация подсказки под PS2,2,15.0,100.0,"Нажмите <MAP_BUTTON                                                                                                                      >, чтобы отобразить карту и ваше текущее местоположение."
+wanda_cap_uk_alert_common1.txt,R_STICK_ALERT_CAPTION,wanda_cap_alert_common1_7:6699C071,Use {Analog} [right analog stick] to adjust camera.,Правым джойстиком {Analog} управляйте камерой.,0,0,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,0,15.0,100.0,Для регулировки камеры воспользуйтесь <CAMERA_MOVE_BUTTON                                                                                                              >.
+wanda_cap_uk_alert_common2.txt,ENDDEMO_ALERT_CAPTION1,wanda_cap_alert_common2_0:C221E4F9,"Now you can enter Time Attack Mode by praying
+({Circle}) in front of the colossus statue in the shrine.","Помолитесь ({Circle}) перед статуей колосса
+в святилище, чтобы начать бой на время.",0,-1,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Чтобы войти в режим боя на время, нажмите <ACTION_BUTTON                                                                                                                   > перед статуей колосса в святилище."
+wanda_cap_uk_alert_common2.txt,ENDDEMO_ALERT_CAPTION2,wanda_cap_alert_common2_1:C121E366,"You can now choose HARD Mode
+when starting a new game.","Теперь при начале новой игры
+можно выбрать сложный режим.",146,0,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,Доступны «Новая игра+» и режим «Отраженный мир»
+wanda_cap_uk_alert_common2.txt,AVOID_ALERT_CAPTION,wanda_cap_alert_common2_2_LEGACY:9BB9728B,"Press {R1} and {Triangle} at the same time
+to execute a dive roll.","Нажмите {R1} и {Triangle} одновременно, чтобы
+выполнить кувырок.",116,-1,1,Адаптация подсказки под PS2,2,15.0,100.0,"Нажмите <GRAB_BUTTON                                                                                                                     > и <JUMP_BUTTON                                                                                                                     >, чтобы выполнить кувырок."
+wanda_cap_uk_alert_common2.txt,BROWN_HORSE_ALERT_CAPTION_1,wanda_cap_alert_common2_4:C621EB45,"To use the brown horse, hold {Square}
+while making a selection on the title screen.","Чтобы выбрать гнедого коня, удерживайте {Square}
+при выборе пункта на титульном экране.",100,0,1,Адаптация подсказки под PS2,2,15.0,100.0,"Чтобы использовать гнедую масть, выберите ее в меню предметов."
+wanda_cap_uk_alert_common2.txt,BROWN_HORSE_ALERT_CAPTION_2,wanda_cap_alert_common2_4:C621EB45,"To go back to the black horse, hold {Square}
+while making a selection on the title screen.","Чтобы вернуть вороного коня, удерживайте {Square}
+при выборе пункта на титульном экране.",96,-2,1,Адаптация подсказки под PS2,2,15.0,100.0,"Чтобы использовать гнедую масть, выберите ее в меню предметов."
+wanda_cap_uk_alert_common2.txt,WHITE_HORSE_ALERT_CAPTION_1,wanda_cap_alert_common2_7:C321E68C,"To use the white horse, hold {Circle}
+while making a selection on the title screen.","Чтобы выбрать белого коня, удерживайте {Circle}
+при выборе пункта на титульном экране.",103,-2,1,Адаптация подсказки под PS2,2,15.0,100.0,"Чтобы использовать белую масть, выберите ее в меню предметов."
+wanda_cap_uk_alert_common2.txt,WHITE_HORSE_ALERT_CAPTION_2,wanda_cap_alert_common2_7:C321E68C,"To go back to the black horse, hold {Circle}
+while making a selection on the title screen.","Чтобы вернуть вороного коня, удерживайте {Circle}
+при выборе пункта на титульном экране.",96,-2,1,Адаптация подсказки под PS2,2,15.0,100.0,"Чтобы использовать белую масть, выберите ее в меню предметов."
+wanda_cap_uk_alert_temple1.txt,R1_HANG_ALERT_CAPTION_1,wanda_cap_alert_temple1_0:496E83FC,"By using {R1} , you can grab on to places.","Удерживайте {R1}, чтобы цепляться за уступы.",-1,0,1,Адаптация подсказки под PS2,0,15.0,100.0,"Удерживайте <GRAB_BUTTON                                                                                                                     >, чтобы зацепляться за определенные точки."
+wanda_cap_uk_alert_temple1.txt,R1_HANG_ALERT_CAPTION_2,wanda_cap_alert_temple1_1:4A6E858F,"Press {Triangle} to jump up, then hold {R1} to hold on.","Нажмите {Triangle}, чтобы подпрыгнуть,
+затем удерживайте {R1}, чтобы уцепиться.",-1,0,1,Адаптация подсказки под PS2,2,15.0,100.0,"Чтобы подпрыгнуть, нажмите <JUMP_BUTTON                                                                                                                     >, а затем нажмите и удерживайте <GRAB_BUTTON                                                                                                                     >, чтобы уцепиться покрепче."
+wanda_cap_uk_alert_temple1.txt,R1_MOVE_ALERT_CAPTION,wanda_cap_alert_temple1_2:4B6E8722,"While using {R1} to grab on,
+use {Analog} [left analog stick] to Climb.","Удерживая {R1}, карабкайтесь
+с помощью {Analog} [левый джойстик].",144,-2,1,Адаптация подсказки под PS2,2,15.0,100.0,"Удерживая<GRAB_BUTTON                                                                                                                     >, карабкайтесь с помощью <MOVE_BUTTON                                                                                                                     >."
+wanda_cap_uk_alert_temple1.txt,WEAPON_ALERT_CAPTION,wanda_cap_alert_temple1_3:4C6E88B5,"To switch weapons, use {DpadLeft} [left directional button]
+and {DpadRight} [right directional button].","Для смены оружия используйте
+{DpadLeft} [кнопка влево] и {DpadRight} [кнопка вправо].",120,0,1,Адаптация подсказки под PS2,2,15.0,100.0,Для смены оружия нажмите <PREV_WEAPON_BUTTON                                                                                                              > или <NEXT_WEAPON_BUTTON                                                                                                              >.
+wanda_cap_uk_alert_temple1.txt,L1_ALERT_CAPTION,wanda_cap_alert_temple1_4:456E7DB0,"Use {L1} to look at the colossus.
+Hold {L1} to fix camera on the colossus.","Нажмите {L1}, чтобы посмотреть на колосса.
+Удерживайте {L1}, чтобы следить за ним.",104,-3,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Удерживайте <VIEW_COLOSSUS_BUTTON                                                                                                            >, чтобы сосредоточиться на колоссе."
+wanda_cap_uk_alert_temple1.txt,SEARCH_ALERT_CAPTION,wanda_cap_alert_temple1_5:466E7F43,"In a sunlit place, hold up the sword using {Circle}
+and look to where the light beam focuses.","На солнце поднимите меч кнопкой {Circle}.
+Посмотрите, куда указывает луч света.",124,-1,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"В освещенном солнцем месте поднимите меч, воспользовавшись <RAISE_SWORD_BUTTON                                                                                                              >, и посмотрите, куда указывает луч света."
+wanda_cap_uk_alert_temple1.txt,R1_ATTACK_ALERT_CAPTION_1,wanda_cap_alert_temple1_6:476E80D6,"Raise your sword by using {Square} while still holding on
+with {R1} . Press {Square} again to perform a stab attack.","Держась ({R1}), поднимите меч кнопкой {Square}.
+Снова нажмите {Square}, чтобы нанести укол.",106,0,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Не отпуская кнопку, нажмите и удерживайте <ATTACK_BUTTON                                                                                                                   >, чтобы поднять меч. Нажмите <ATTACK_BUTTON                                                                                                                   > еще раз, чтобы сделать выпад."
+wanda_cap_uk_alert_temple1.txt,R1_ATTACK_ALERT_CAPTION_2,wanda_cap_alert_temple1_7:486E8269,"Attack the place you're holding on to.  The longer
+you gather power, the greater the damage will be.","Атакуйте место, за которое держитесь.
+Чем дольше копите силу, тем больше урон.",110,0,1,Адаптация подсказки под PS2; Сокращено для размещения в исходной области PS2,2,15.0,100.0,"Чем дольше вы накапливаете силу в ходе атаки, тем больше будет нанесенный урон."
+wanda_cap_uk_dormin_hint_01.txt,MINO_A_HINT1_CAPTION,wanda_cap_dormin_hint_01_0:D1DF19B8,"Thou must climb the colossus
+to reach its vitals...","Чтобы достичь уязвимых мест колосса,
+тебе придется забраться на него...",-2,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Чтобы добраться до уязвимых мест колосса,
+тебе придется забраться на него…"
+wanda_cap_uk_dormin_hint_01.txt,MINO_A_HINT2_CAPTION,wanda_cap_dormin_hint_01_1:D2DF1B4B,"Attack its leg in order to
+cut a path for thyself...","Ударь его по ноге, чтобы
+прорезать себе путь…",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ударь его по ноге, чтобы
+прорезать себе путь…"
+wanda_cap_uk_dormin_hint_01.txt,MAM_HINT1_CAPTION,wanda_cap_dormin_hint_01_2:D3DF1CDE,"The place that emits light
+is its vitals...","Область, излучающая свет, -
+его уязвимое место…",-1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Область, излучающая свет, - 
+его уязвимое место…"
+wanda_cap_uk_dormin_hint_01.txt,MAM_HINT2_CAPTION,wanda_cap_dormin_hint_01_3:D4DF1E71,It may have more than one vital point...,Уязвимых мест может быть несколько…,6,12,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Уязвимых мест может быть несколько…
+wanda_cap_uk_dormin_hint_01.txt,KNIGHT_HINT1_CAPTION,wanda_cap_dormin_hint_01_4:D5DF2004,"The armour it wears
+seems brittle...","Кажется, у него
+хрупкие доспехи...",0,0,1,Перевод отличающегося текста PS2,2,24.0,100.0,"Кажется, у него хрупкие доспехи...
+Сбейте его наземь, чтобы они разбились..."
+wanda_cap_uk_dormin_hint_01.txt,KNIGHT_HINT2_CAPTION,wanda_cap_dormin_hint_01_5:D6DF2197,"The colossus's sword
+shall be thy path...","Меч колосса
+станет твоим путем…",-4,2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Меч колосса
+станет твоим путем…"
+wanda_cap_uk_dormin_hint_01.txt,BIRD_HINT1_CAPTION,wanda_cap_dormin_hint_01_6:D7DF232A,"Use thy bow and arrow
+to gain the colossus's attention...","Используй лук и стрелы,
+чтобы привлечь внимание колосса…",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Используй лук и стрелы,
+чтобы привлечь внимание колосса…"
+wanda_cap_uk_dormin_hint_01.txt,BIRD_HINT2_CAPTION,wanda_cap_dormin_hint_01_7:D8DF24BD,"Stand on the platform on the
+surface of the lake to draw its attack...","Встань на платформу на поверхности
+озера, чтобы колосс направил туда атаку…",0,0,0,Перевод ремастера; возможен другой перенос строк,-2,24.0,100.0,"Встань на платформу на поверхности
+озера, чтобы колосс направил туда атаку…"
+wanda_cap_uk_dormin_hint_02.txt,KIRIN_HINT1_CAPTION,wanda_cap_dormin_hint_02_0:CD06094D,"One strategy to consider is to
+hide thyself underground...","Одна из возможных стратегий -
+спрятаться под землей…",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Одна из возможных стратегий -
+спрятаться под землей…"
+wanda_cap_uk_dormin_hint_02.txt,KIRIN_HINT2_CAPTION,wanda_cap_dormin_hint_02_1:CC0607BA,"Deceive the colossus
+to reach its back...","Обмани колосса,
+чтобы оказаться у него за спиной…",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Обмани колосса,
+чтобы оказаться у него за спиной…"
+wanda_cap_uk_dormin_hint_02.txt,MINO_B_HINT1_CAPTION,wanda_cap_dormin_hint_02_2:CB060627,"Use thy sword
+to find its vitals...","Используй меч,
+чтобы найти уязвимое место колосса…",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Используй меч,
+чтобы найти уязвимое место колосса…"
+wanda_cap_uk_dormin_hint_02.txt,MINO_B_HINT2_CAPTION,wanda_cap_dormin_hint_02_3:CA060494,"Find a place where
+thou art hidden...","Найди место,
+где ты сможешь спрятаться…",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Найди место,
+где ты сможешь спрятаться…"
+wanda_cap_uk_dormin_hint_02.txt,EEL_HINT1_CAPTION,wanda_cap_dormin_hint_02_4:C9060301,"Swim on the lake surface
+to draw out the colossus...","Плавай на поверхности озера,
+чтобы выманить колосса…",5,-3,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Плавай на поверхности озера,
+чтобы выманить колосса…"
+wanda_cap_uk_dormin_hint_02.txt,EEL_HINT2_CAPTION,wanda_cap_dormin_hint_02_5:C806016E,"Grab on to the
+colossus's tail...","Схватись
+за хвост колосса…",3,-6,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Схватись
+за хвост колосса…"
+wanda_cap_uk_dormin_hint_02.txt,EEL_HINT3_CAPTION,wanda_cap_dormin_hint_02_6:C705FFDB,"Sever the power of the
+radiating horn at its root...","Отсеки источник силы
+сияющего рога у самого корня...",7,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Отсеки источник силы
+сияющего рога у самого корня..."
+wanda_cap_uk_dormin_hint_03.txt,YAMO_HINT1_CAPTION,wanda_cap_dormin_hint_03_0:A78EF5C2,"Draw it out to
+higher ground...","Вымани его
+на более высокую поверхность…",2,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Вымани его
+на более высокую поверхность…"
+wanda_cap_uk_dormin_hint_03.txt,YAMO_HINT2_CAPTION,wanda_cap_dormin_hint_03_1:A88EF755,"Find a way to seal its
+quick movement...","Найди способ воспрепятствовать
+быстроте его движений…",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Найди способ воспрепятствовать
+быстроте его движений…"
+wanda_cap_uk_dormin_hint_03.txt,KAME_HINT1_CAPTION,wanda_cap_dormin_hint_03_2:A58EF29C,"The power of the earth
+shall shake even the colossus...","Мощь земли может потрясти
+даже колосса…",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Мощь земли может потрясти
+даже колосса…"
+wanda_cap_uk_dormin_hint_03.txt,KAME_HINT2_CAPTION,wanda_cap_dormin_hint_03_3:A68EF42F,"Aim for the legs that support the
+body of the floating colossus...","Целься в ноги, поддерживающие
+тело плавающего колосса…",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Целься в ноги, поддерживающие
+тело плавающего колосса…"
+wanda_cap_uk_dormin_hint_03.txt,NARGA_HINT1_CAPTION,wanda_cap_dormin_hint_03_4:A38EEF76,"Thy legs cannot possibly
+carry thee away from its danger...","Твои ноги, скорее всего, не успеют
+унести тебя от опасности…",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Твои ноги, скорее всего, не успеют
+унести тебя от опасности…"
+wanda_cap_uk_dormin_hint_03.txt,NARGA_HINT2_CAPTION,wanda_cap_dormin_hint_03_5:A48EF109,Aim for its eyes...,Целься в глаза…,5,13,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Целься в глаза…
+wanda_cap_uk_dormin_hint_03.txt,LEO_HINT1_CAPTION,wanda_cap_dormin_hint_03_6:A18EEC50,"Perhaps thou can use the
+pedestal of flames...","Возможно, у тебя получится использовать
+огненный постамент…",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Возможно, у тебя получится использовать
+огненный постамент…"
+wanda_cap_uk_dormin_hint_03.txt,LEO_HINT2_CAPTION,wanda_cap_dormin_hint_03_7:A28EEDE3,It fears the flames...,Колосс боится огня…,4,9,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Колосс боится огня…
+wanda_cap_uk_dormin_hint_04.txt,POSE_HINT1_CAPTION,wanda_cap_dormin_hint_04_0:2B58720F,"Thou cannot aim for its
+vitals as thou art now...","Ты не сможешь целиться в уязвимые места
+из такого положения…",1,-5,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты не сможешь целиться в уязвимые места
+из такого положения…"
+wanda_cap_uk_dormin_hint_04.txt,POSE_HINT2_CAPTION,wanda_cap_dormin_hint_04_1:2A58707C,Cross to higher ground...,Заберись повыше…,4,10,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Заберись повыше…
+wanda_cap_uk_dormin_hint_04.txt,SNAKE_HINT1_CAPTION,wanda_cap_dormin_hint_04_2:2D587535,"The power of the sword
+will not get thee close to it...","Сила меча
+не поможет тебе подобраться поближе…",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Сила меча
+не поможет тебе подобраться поближе…"
+wanda_cap_uk_dormin_hint_04.txt,SNAKE_HINT2_CAPTION,wanda_cap_dormin_hint_04_3:2C5873A2,"Climb from where the colossus
+and the earth are connected...","Взбирайся оттуда, где колосс
+соединяется с землей…",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Взбирайся оттуда, где колосс
+соединяется с землей…"
+wanda_cap_uk_dormin_hint_04.txt,CERB_HINT1_CAPTION,wanda_cap_dormin_hint_04_4:27586BC3,"Climb the tower and draw
+the colossus's anger...","Вскарабкайся на башню и вызови
+гнев колосса…",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Вскарабкайся на башню и вызови
+гнев колосса…"
+wanda_cap_uk_dormin_hint_04.txt,CERB_HINT2_CAPTION,wanda_cap_dormin_hint_04_5:26586A30,"It cannot pursue thee at the
+top of the tower. Proceed forward...","Колосс не сможет преследовать тебя
+на вершине башни. Двигайся вперед…",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Колосс не сможет преследовать тебя
+на вершине башни. Двигайся вперед…"
+wanda_cap_uk_dormin_hint_05.txt,MINO_C_HINT1_CAPTION,wanda_cap_dormin_hint_05_0:25422D24,"A fight on the ground is unfavourable...
+Find a place where thou hast an advantage.","Бой на земле - не в твою пользу… Найди
+место, где у тебя будет преимущество.",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Бой на земле - не в твою пользу…
+Найди место, где у тебя будет преимущество."
+wanda_cap_uk_dormin_hint_05.txt,MINO_C_HINT2_CAPTION,wanda_cap_dormin_hint_05_1:26422EB7,Find much higher ground...,Ищи место намного выше этого…,6,12,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Ищи место намного выше этого…
+wanda_cap_uk_dormin_hint_05.txt,MINO_C_HINT3_CAPTION,wanda_cap_dormin_hint_05_2:2742304A,Find its hidden vitals...,Найди его скрытое уязвимое место…,7,9,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Найди его скрытое уязвимое место…
+wanda_cap_uk_dormin_hint_05.txt,EVIS_HINT1_CAPTION,wanda_cap_dormin_hint_05_3:284231DD,"There should be a place where
+thee can approach whilst hiding...","Там должно быть место, где ты сможешь
+приблизиться, оставаясь незамеченным…",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Там должно быть место, где ты
+сможешь приблизиться, оставаясь незамеченным…"
+wanda_cap_uk_dormin_hint_05.txt,EVIS_HINT2_CAPTION,wanda_cap_dormin_hint_05_4:214226D8,Its response will be thy road...,Ответ станет твоей дорогой…,5,12,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,Ответ станет твоей дорогой…
+wanda_cap_uk_dormin_hint_05.txt,EVIS_HINT3_CAPTION,wanda_cap_dormin_hint_05_5:2242286B,Climb higher from that place...,С того места вскарабкайся еще выше…,7,12,0,Перевод ремастера; возможен другой перенос строк,-4,24.0,100.0,С того места вскарабкайся еще выше…
+wanda_cap_uk_dormin_hint_05.txt,EVIS_HINT4_CAPTION,wanda_cap_dormin_hint_05_6:234229FE,"The vitals are in a place
+thou cannot reach from there...","Уязвимое место находится там,
+куда тебе отсюда не добраться…",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Уязвимое место находится там,
+куда тебе отсюда не добраться…"
+wanda_cap_uk_ed_01.txt,HOME_CHASE_C3_CAPTION,wanda_cap_ed_01_0:76245BC4,Only a little more to go.,Осталось совсем немного.,2,12,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,Осталось совсем немного.
+wanda_cap_uk_ed_01.txt,ED_S1_CUT5_CAPTION,wanda_cap_ed_01_2:78245EEA,Lord Emon!,Лорд Эмон!,2,10,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,Лорд Эмон!
+wanda_cap_uk_ed_01.txt,ED_S1_CUT6_CAPTION,wanda_cap_ed_01_3:7924607D,No...,Нет…,2,12,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,Нет…
+wanda_cap_uk_ed_01.txt,ED_S1_CUT18_CAPTION_1,wanda_cap_ed_01_5:7324570B,"I don't believe this...
+So it was you after all.","Не могу поверить...
+Так, значит, это был ты.",-3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Не могу поверить...
+Так, значит, это был ты."
+wanda_cap_uk_ed_01.txt,ED_S1_CUT18_CAPTION_2,wanda_cap_ed_01_7:75245A31,"Have you any idea
+what you've done?!","Ты хоть представляешь,
+что натворил?!",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты хоть представляешь,
+что натворил?!"
+wanda_cap_uk_ed_02.txt,ED_S1_CUT19_CAPTION_1,wanda_cap_ed_02_0:D0AC7EB9,"Not only did you steal the sword
+and trespass upon this cursed land,","Ты не только похитил меч
+и вступил на эту проклятую землю,",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты не только похитил меч
+и вступил на эту проклятую землю,"
+wanda_cap_uk_ed_02.txt,ED_S1_CUT19_CAPTION_2,wanda_cap_ed_02_1:CFAC7D26,"you used the
+forbidden spell as well...","ты еще и произнес
+запретное заклинание…",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"ты еще и произнес
+запретное заклинание…"
+wanda_cap_uk_ed_02.txt,ED_S1_CUT20_CAPTION,wanda_cap_ed_02_2:CEAC7B93,"To be reduced to
+such a sight...","И стал таким,
+каким стал…",-1,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"И стал таким,
+каким стал…"
+wanda_cap_uk_ed_02.txt,ED_S1_CUT21_CAPTION,wanda_cap_ed_02_3:CDAC7A00,You were only being used.,Тебя просто использовали.,3,10,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Тебя просто использовали.
+wanda_cap_uk_ed_02.txt,ED_S1_CUT22_CAPTION,wanda_cap_ed_02_5:D3AC8372,Eradicate the source of the evil.,Искорени источник зла.,2,10,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Искорени источник зла.
+wanda_cap_uk_ed_02.txt,ED_S1_CUT23_CAPTION,wanda_cap_ed_02_7:D1AC804C,"Look...
+He's possessed by the dead.","Послушай…
+Он одержим умершими.",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Послушай…
+Он одержим умершими."
+wanda_cap_uk_ed_03.txt,ED_S1_CUT24_CAPTION,wanda_cap_ed_03_0:4A97034E,Hurry up and do it!,Лучше поторопись!,2,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Лучше поторопись!
+wanda_cap_uk_ed_03.txt,ED_S1_CUT27_CAPTION,wanda_cap_ed_03_1:4B9704E1,"It is better to put him out of his misery
+than to exist, cursed as he is.","Лучше избавить его от мучений,
+чем оставлять жить с проклятьем.",-1,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Будет лучше, если его мучения прекратятся,
+чем если он продолжит существовать с таким проклятьем."
+wanda_cap_uk_ed_03.txt,ED_S2_CUT21_CAPTION_1,wanda_cap_ed_03_4:4E97099A,"Thou severed our body
+into sixteen segments","Ты расчленил наше тело
+на шестнадцать сегментов",-1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты расчленил наше тело
+на шестнадцать сегментов"
+wanda_cap_uk_ed_03.txt,ED_S2_CUT21_CAPTION_2,wanda_cap_ed_03_6:4C970674,"for an eternity in order
+to seal away our power...","навечно - для того, чтобы
+запечатать вне досягаемости нашу силу…",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"навечно - для того, чтобы
+запечатать вне досягаемости нашу силу…"
+wanda_cap_uk_ed_03.txt,ED_S2_CUT23_1_CAPTION,wanda_cap_ed_03_7:4D970807,"We have borrowed
+the body of this warrior...","Мы позаимствовали
+тело этого воина…",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Мы позаимствовали
+тело этого воина…"
+wanda_cap_uk_ed_04.txt,ED_S2_CUT21_CAPTION_3,wanda_cap_ed_04_0:25BDC083,"We, Dormin, have arisen anew...","Мы, Дормин, поднялись вновь…",7,9,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Мы, Дормин, поднялись вновь…"
+wanda_cap_uk_ed_04.txt,ED_S2_CUT22_CAPTION,wanda_cap_ed_04_1:24BDBEF0,He's been resurrected...!,Его оживили!..,7,8,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Его оживили!..
+wanda_cap_uk_ed_04.txt,ED_S2_CUT23_3_CAPTION,wanda_cap_ed_04_2:27BDC3A9,"Place a seal over the entire
+shrine before it's too late!","Запечатайте все
+святилище, пока не стало слишком поздно!",2,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Запечатайте все
+святилище, пока не стало слишком поздно!"
+wanda_cap_uk_ed_04.txt,ED_S3_CUT2_CAPTION,wanda_cap_ed_04_3:26BDC216,Ready my horse.,Приведите моего коня.,3,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Приведите моего коня.
+wanda_cap_uk_ed_04.txt,ED_S3_CUT8_CAPTION,wanda_cap_ed_04_4:29BDC6CF,Be gone foul beast!,"Исчезни, злобный зверь!",4,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Исчезни, злобный зверь!"
+wanda_cap_uk_ed_04.txt,ED_S7_CUT5_CAPTION_1,wanda_cap_ed_04_5:28BDC53C,Poor ungodly soul...,Несчастная пропащая душа…,7,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Несчастная пропащая душа…
+wanda_cap_uk_ed_04.txt,ED_S7_CUT5_CAPTION_2,wanda_cap_ed_04_6:2BBDC9F5,"Now, no man shall ever
+trespass upon this place again.","Отныне никто больше
+не вступит в это место.",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Отныне никто больше
+не вступит в это место."
+wanda_cap_uk_ed_05.txt,ED_S7_CUT5_CAPTION_3,wanda_cap_ed_05_0:A04615D8,Should you be alive...,Если ты останешься жив…,3,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Если ты останешься жив…
+wanda_cap_uk_ed_05.txt,ED_S7_CUT5_CAPTION_4,wanda_cap_ed_05_1:A146176B,"If it's even possible to continue
+to exist in these sealed lands...","Если в этих запечатанных землях вообще
+возможно продолжить существовать…",3,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Если в этих запечатанных землях
+вообще возможно продолжить существовать…"
+wanda_cap_uk_ed_05.txt,ED_S7_CUT7_CAPTION,wanda_cap_ed_05_3:A3461A91,"One day, perhaps you will make
+atonement for what you've done.","Тогда, возможно, однажды ты сможешь
+искупить все, что совершил.",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Тогда, возможно, однажды ты сможешь
+искупить все, что совершил."
+wanda_cap_uk_item01.txt,SHAMAN_MASK_CAPTION_1,wanda_cap_item01_0:4BCB936D,"That is the
+Shaman's Mask...","Это
+шаманская маска...",6,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+шаманская маска..."
+wanda_cap_uk_item01.txt,SHAMAN_MASK_CAPTION_2,wanda_cap_item01_1:4ACB91DA,"By wearing it,","Надев ее,",0,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Надев ее,"
+wanda_cap_uk_item01.txt,SHAMAN_MASK_CAPTION_3,wanda_cap_item01_2:49CB9047,"thou shalt receive
+fewer injuries...","ты будешь получать
+меньше повреждений...",1,2,0,Перевод ремастера; возможен другой перенос строк,3,24.0,100.0,"ты будешь получать
+меньше повреждений..."
+wanda_cap_uk_item01.txt,SOUND_ARROW_CAPTION_1,wanda_cap_item01_3:48CB8EB4,"That is a
+Whistling Arrow...","Это
+свистящая стрела...",10,-1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+свистящая стрела..."
+wanda_cap_uk_item01.txt,SOUND_ARROW_CAPTION_2,wanda_cap_item01_4:47CB8D21,"By using it,
+thou shalt be able to","Пользуясь ею,
+ты сможешь",1,-6,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Пользуясь ею,
+ты сможешь"
+wanda_cap_uk_item01.txt,SOUND_ARROW_CAPTION_3,wanda_cap_item01_5:46CB8B8E,"avert the attention
+of a colossus","отвлечь внимание
+колосса",1,-4,0,Перевод ремастера; возможен другой перенос строк,3,24.0,100.0,"отвлечь внимание
+колосса"
+wanda_cap_uk_item01.txt,GUARD_A_MASK_CAPTION_1,wanda_cap_item01_6:45CB89FB,"That is the
+Mask of Strength...","Это
+маска Силы...",8,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+маска Силы..."
+wanda_cap_uk_item01.txt,GUARD_A_MASK_CAPTION_2,wanda_cap_item01_7:44CB8868,"By wearing it,
+thou shalt be able to","Надев ее,
+ты сможешь",3,-6,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Надев ее,
+ты сможешь"
+wanda_cap_uk_item02.txt,GUARD_A_MASK_CAPTION_3,wanda_cap_item02_0:CF66A5D8,"inflict deeper wounds
+upon a colossus...","наносить колоссу
+более глубокие раны...",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"наносить колоссу
+более глубокие раны..."
+wanda_cap_uk_item02.txt,HARPOON_CAPTION_1,wanda_cap_item02_1:D066A76B,"That is the
+Harpoon of Thunder...","Это
+гарпун Грома...",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+гарпун Грома..."
+wanda_cap_uk_item02.txt,HARPOON_CAPTION_2,wanda_cap_item02_2:D166A8FE,"With it, thou shalt be
+able to inflict","С его помощью ты сможешь
+нанести",1,-4,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"С его помощью ты сможешь
+нанести"
+wanda_cap_uk_item02.txt,HARPOON_CAPTION_3,wanda_cap_item02_3:D266AA91,"greater damage upon a
+colossus from afar...","колоссу больший урон
+издали...",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"колоссу больший урон
+издали..."
+wanda_cap_uk_item02.txt,GUARD_B_MASK_CAPTION_1,wanda_cap_item02_4:D366AC24,"That is the
+Mask of Power...","Это
+маска Могущества...",4,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+маска Могущества..."
+wanda_cap_uk_item02.txt,GUARD_B_MASK_CAPTION_2,wanda_cap_item02_5:D466ADB7,"By wearing it,
+thou shalt be able to","Надев ее,
+ты сможешь",3,-6,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Надев ее,
+ты сможешь"
+wanda_cap_uk_item02.txt,GUARD_B_MASK_CAPTION_3,wanda_cap_item02_6:D566AF4A,"inflict more grievous injuries
+upon a colossus...","наносить колоссу
+более болезненные раны...",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"наносить колоссу
+более болезненные раны..."
+wanda_cap_uk_item02.txt,BOSS_EYE_CAPTION_1,wanda_cap_item02_7:D666B0DD,"That is the
+Eye of the Colossus...","Это
+Глаз колосса...",5,0,1,Перевод отличающегося текста PS2,2,24.0,100.0,"Это
+проклятие колосса..."
+wanda_cap_uk_item03.txt,BOSS_EYE_CAPTION_2,wanda_cap_item03_0:54DE5083,"By using it
+near a colossus,","Используя его
+рядом с колоссом,",-2,-1,1,Перевод отличающегося текста PS2,2,24.0,100.0,"Используя его,
+ты будешь напоминать,"
+wanda_cap_uk_item03.txt,BOSS_EYE_CAPTION_3,wanda_cap_item03_1:53DE4EF0,"thou shalt be able to
+see what the colossus sees...","ты сможешь видеть то,
+что видит колосс...",6,-4,1,Перевод отличающегося текста PS2,3,24.0,100.0,"один на службе,
+Дормина..."
+wanda_cap_uk_item03.txt,GUARD_C_MASK_CAPTION_1,wanda_cap_item03_2:56DE53A9,"That is the
+Mask of the Titans...","Это
+Маска титанов...",4,-2,1,Перевод отличающегося текста PS2,2,24.0,100.0,"Это
+Шаманский скакун..."
+wanda_cap_uk_item03.txt,GUARD_C_MASK_CAPTION_2,wanda_cap_item03_3:55DE5216,"By wearing it, thou
+shalt gain the power to","Надев ее,
+ты обретешь силу",-1,0,1,Перевод отличающегося текста PS2,2,24.0,100.0,"Надев ее,"
+wanda_cap_uk_item03.txt,GUARD_C_MASK_CAPTION_3,wanda_cap_item03_4:58DE56CF,"inflict deeper wounds
+upon a colossus...","наносить колоссу
+более глубокие раны...",0,0,1,Перевод отличающегося текста PS2,2,24.0,100.0,"конь сменит
+свою породу..."
+wanda_cap_uk_item03.txt,FRUIT_RADAR_CAPTION_1,wanda_cap_item03_5:57DE553C,"That is the
+Fruit Tree Map...","Это
+карта плодовых деревьев...",3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+карта плодовых деревьев..."
+wanda_cap_uk_item03.txt,FRUIT_RADAR_CAPTION_2,wanda_cap_item03_6:5ADE59F5,"By using it,
+thou shalt be able to","С ее помощью
+ты сможешь",1,-5,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"С ее помощью
+ты сможешь"
+wanda_cap_uk_item03.txt,FRUIT_RADAR_CAPTION_3,wanda_cap_item03_7:59DE5862,"find the fruit trees
+throughout the world more easily.","значительно легче находить
+плодовые деревья.",2,0,0,Перевод ремастера; возможен другой перенос строк,3,24.0,100.0,"значительно легче находить
+плодовые деревья."
+wanda_cap_uk_item04.txt,SHAMAN_MANTLE_CAPTION_1,wanda_cap_item04_0:79B7934E,"That is the
+Shaman's Cloak...","Это
+шаманский плащ...",1,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+шаманский плащ..."
+wanda_cap_uk_item04.txt,SHAMAN_MANTLE_CAPTION_2,wanda_cap_item04_1:7AB794E1,"By wearing it,","Надев его,",0,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Надев его,"
+wanda_cap_uk_item04.txt,SHAMAN_MANTLE_CAPTION_3,wanda_cap_item04_2:77B79028,thou shalt receive less injuries...,ты будешь получать меньше ран...,6,12,1,Перевод ремастера; возможен другой перенос строк; Сокращено для размещения в исходной области PS2,4,24.0,100.0,ты будешь получать меньше повреждений...
+wanda_cap_uk_item04.txt,GEX_RADAR_CAPTION_1,wanda_cap_item04_3:78B791BB,"That is the
+Lizard Detection Stone...","Это
+камень обнаружения ящериц...",4,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+камень обнаружения ящериц..."
+wanda_cap_uk_item04.txt,GEX_RADAR_CAPTION_2,wanda_cap_item04_4:7DB7999A,"By using it,
+thou shalt be able to","С его помощью
+ты сможешь",2,-5,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"С его помощью
+ты сможешь"
+wanda_cap_uk_item04.txt,GEX_RADAR_CAPTION_3,wanda_cap_item04_5:7EB79B2D,"find the lizards
+throughout the world...","находить ящериц
+по всему миру...",2,0,0,Перевод ремастера; возможен другой перенос строк,3,24.0,100.0,"находить ящериц
+по всему миру..."
+wanda_cap_uk_item04.txt,GUARD_MANTLE_CAPTION_1,wanda_cap_item04_6:7BB79674,"That is the
+Cloak of Force...","Это
+плащ Мощи...",3,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+плащ Мощи..."
+wanda_cap_uk_item04.txt,GUARD_MANTLE_CAPTION_2,wanda_cap_item04_7:7CB79807,"By wearing it,
+thou shalt be able to","Надев его, ты сможешь",2,-5,0,Перевод ремастера; возможен другой перенос строк,-5,24.0,100.0,"Надев его, ты сможешь"
+wanda_cap_uk_item05.txt,GUARD_MANTLE_CAPTION_3,wanda_cap_item05_0:FFCD0EB9,"inflict more grievous injuries
+upon a colossus...","наносить колоссу
+более болезненные раны...",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"наносить колоссу
+более болезненные раны..."
+wanda_cap_uk_item05.txt,SUN_SWORD_CAPTION_1,wanda_cap_item05_1:FECD0D26,"That is the
+Sword of the Sun...","Это
+меч Солнца...",1,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+меч Солнца..."
+wanda_cap_uk_item05.txt,SUN_SWORD_CAPTION_2,wanda_cap_item05_2:FDCD0B93,"It is able to gather light even in
+places sunlight cannot reach...","Он способен собирать свет даже там,
+куда не достигает солнечный свет...",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Он способен собирать свет даже там,
+куда не достигает солнечный свет..."
+wanda_cap_uk_item05.txt,PARACHUTE_CAPTION_1,wanda_cap_item05_3:FCCD0A00,"That is the
+Cloth of Desperation...","Это
+накидка Отчаяния...",6,1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+накидка Отчаяния..."
+wanda_cap_uk_item05.txt,PARACHUTE_CAPTION_2,wanda_cap_item05_4:3CD1505,"Use it when thou
+hast fallen off a colossus","Используй ее, когда
+ты упал с колосса",-1,-1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Используй ее, когда
+ты упал с колосса"
+wanda_cap_uk_item05.txt,PARACHUTE_CAPTION_3,wanda_cap_item05_5:2CD1372,and thou art in peril...,и жизнь твоя в опасности...,4,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,и жизнь твоя в опасности...
+wanda_cap_uk_item05.txt,INVISIBLE_MANTLE_CAPTION_1,wanda_cap_item05_6:1CD11DF,"That is the
+Cloak of Deception...","Это
+плащ Обмана...",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+плащ Обмана..."
+wanda_cap_uk_item05.txt,INVISIBLE_MANTLE_CAPTION_2,wanda_cap_item05_7:CD104C,"By using it,",С его помощью,2,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,С его помощью
+wanda_cap_uk_item06.txt,INVISIBLE_MANTLE_CAPTION_3,wanda_cap_item06_0:A544EBC4,"thou shalt become
+invisible to the colossus...","ты станешь невидимым
+для колосса...",3,-4,0,Перевод ремастера; возможен другой перенос строк,3,24.0,100.0,"ты станешь невидимым
+для колосса..."
+wanda_cap_uk_item06.txt,EXPLODE_ARROW_CAPTION_1,wanda_cap_item06_1:A644ED57,"That is a
+Flash Arrow...","Это
+вспыхивающая стрела...",7,-3,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это
+вспыхивающая стрела..."
+wanda_cap_uk_item06.txt,EXPLODE_ARROW_CAPTION_2,wanda_cap_item06_2:A744EEEA,That arrow explodes...,Эта стрела взрывается...,3,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Эта стрела взрывается...
+wanda_cap_uk_item06.txt,EXPLODE_ARROW_CAPTION_3,wanda_cap_item06_3:A844F07D,"Thou may be able to injure a colossus
+without aiming for the vitals...","Ты сможешь ранить колосса, даже
+не целясь в его уязвимое место...",5,1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты сможешь ранить колосса, даже
+не целясь в его уязвимое место..."
+wanda_cap_uk_item06.txt,QUEEN_SWORD_CAPTION_1,wanda_cap_item06_4:A144E578,"Ahh...
+That is the Queen's Sword...","О-о...
+А это - меч королевы.",7,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"О-о...
+А это - меч королевы."
+wanda_cap_uk_item06.txt,QUEEN_SWORD_CAPTION_2,wanda_cap_item06_5:A244E70B,"It can inflict a mortal blow
+with one strike to the vitals.","Он может нанести смертельную рану
+одним ударом в уязвимое место.",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Он может нанести смертельную рану
+одним ударом в уязвимое место."
+wanda_cap_uk_next_boss01.txt,atlas_0_0_512_64,wanda_cap_next_boss01_0:A7ECD2DD,A giant that walks along the valley...,"Гигант, бродящий по долине…",6,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Гигант, бродящий по долине…"
+wanda_cap_uk_next_boss01.txt,atlas_0_64_512_64,wanda_cap_next_boss01_1:A6ECD14A,"The servant shall rise from behind...
+and make the earth quiver.","Поднимется позади слуга...
+и задрожит земля.",2,0,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Поднимется позади слуга...
+и задрожит земля."
+wanda_cap_uk_next_boss01.txt,NEXT_MAMMOTH_C9_CAPTION_2,wanda_cap_next_boss01_2:A5ECCFB7,"In the seaside cave...
+It moves slowly...","В пещере у моря...
+медленно движется...",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"В пещере у моря...
+медленно движется..."
+wanda_cap_uk_next_boss01.txt,NEXT_MAMMOTH_C10_CAPTION,wanda_cap_next_boss01_3:A4ECCE24,Raise thy courage to defeat it...,Наберись смелости и победи его...,5,12,1,Перевод ремастера; возможен другой перенос строк; Сокращено для размещения в исходной области PS2,4,24.0,100.0,"Собери всю свою смелость, чтобы победить чудовище..."
+wanda_cap_uk_next_boss01.txt,NEXT_KIRIN_C4_CAPTION_2,wanda_cap_next_boss01_4:A3ECCC91,"In the land of the vast green fields...
+Rows of guiding graves...","В стране необъятных зеленых полей...
+Путь укажет ряд могил...",8,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"В стране необъятных зеленых полей...
+Путь укажет ряд могил..."
+wanda_cap_uk_next_boss01.txt,NEXT_KIRIN_C4_CAPTION_3,wanda_cap_next_boss01_5:A2ECCAFE,"It is giant indeed
+but fearful, it is not.","Колосс и вправду огромен,
+но страха не вселяет.",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Колосс и вправду огромен,
+но страха не вселяет."
+wanda_cap_uk_next_boss01.txt,NEXT_TORTOISE_C8_CAPTION_2,wanda_cap_next_boss01_6:A1ECC96B,"The land where trees nary grow...
+It sleeps in a dry lake bed...","Земля, где деревья не могут расти...
+Колосс спит на дне высохшего озера...",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Земля, где деревья не могут расти...
+Колосс спит на дне высохшего озера..."
+wanda_cap_uk_next_boss01.txt,NEXT_TORTOISE_C8_CAPTION_3,wanda_cap_next_boss01_7:A0ECC7D8,A rude awakening.,Грубое пробуждение.,1,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Грубое пробуждение.
+wanda_cap_uk_next_boss02.txt,NEXT_EEL_C4_CAPTION_2,wanda_cap_next_boss02_0:2D647D88,A ruin hidden in the lake...,Руины сокрыты в озере...,8,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Руины сокрыты в озере...
+wanda_cap_uk_next_boss02.txt,NEXT_EEL_C5_CAPTION,wanda_cap_next_boss02_1:2E647F1B,"A ripple of thunder
+lurks underwater...","Могучая рябь
+прокатывается под водой...",-3,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Могучая рябь
+прокатывается под водой..."
+wanda_cap_uk_next_boss02.txt,NEXT_KNIGHT_C4_CAPTION_2,wanda_cap_next_boss02_2:2F6480AE,"A giant canopy
+soars to the heavens...","Гигантский полог
+вздымается в небеса...",3,-3,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Гигантский полог
+вздымается в небеса..."
+wanda_cap_uk_next_boss02.txt,NEXT_KNIGHT_C4_CAPTION_3,wanda_cap_next_boss02_3:30648241,"The anger of the sleeping giant
+shatters the earth...","Гнев спящего гиганта
+сотрясает землю...",7,-3,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Гнев спящего гиганта
+сотрясает землю..."
+wanda_cap_uk_next_boss02.txt,NEXT_SNAKE_C8_CAPTION_2,wanda_cap_next_boss02_4:316483D4,"The vast desert lands...
+A giant trail drifts through the sky...","Бесконечные пустынные земли...
+След гиганта теряется в небе...",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Бесконечные пустынные земли...
+След гиганта теряется в небе..."
+wanda_cap_uk_next_boss02.txt,NEXT_SNAKE_C8_CAPTION_3,wanda_cap_next_boss02_5:32648567,Thou art not alone...,Ты не один...,4,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Ты не один...
+wanda_cap_uk_next_boss02.txt,NEXT_YAMORI_C4_CAPTION_2,wanda_cap_next_boss02_6:336486FA,"A tail trapped within a pail
+deep within the forest...","Хвост, попавший в ловушку в сосуде
+где-то в чаще леса...",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Хвост, попавший в ловушку в сосуде
+где-то в чаще леса..."
+wanda_cap_uk_next_boss02.txt,NEXT_YAMORI_C4_CAPTION_3,wanda_cap_next_boss02_7:3464888D,A shadow that crawls on the walls.,"Тень, крадущаяся по стенам.",3,8,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Тень, крадущаяся по стенам."
+wanda_cap_uk_next_boss03.txt,NEXT_BIRD_C5_CAPTION_2,wanda_cap_next_boss03_0:323D8DF3,"It casts a colossal shadow
+across a misty lake...","Гигантская тень колосса
+проносится через туманное озеро...",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Гигантская тень колосса
+проносится через туманное озеро..."
+wanda_cap_uk_next_boss03.txt,NEXT_BIRD_C5_CAPTION_3,wanda_cap_next_boss03_1:313D8C60,"as it soars through the sky...
+To reach it is no easy task...","когда он пролетает по небу...
+Достичь его будет нелегко...",8,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"когда он пролетает по небу...
+Достичь его будет нелегко..."
+wanda_cap_uk_next_boss03.txt,NEXT_LEO_C4_CAPTION_2,wanda_cap_next_boss03_2:343D9119,An altar overlooks the lake...,Алтарь расположен над озером...,8,9,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Алтарь расположен над озером...
+wanda_cap_uk_next_boss03.txt,NEXT_LEO_C4_CAPTION_3,wanda_cap_next_boss03_3:333D8F86,"A guardian set loose...
+It keeps the flames alive.","Воплотившийся страж...
+поддерживает огонь.",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Воплотившийся страж...
+поддерживает огонь."
+wanda_cap_uk_next_boss03.txt,NEXT_MINO_B_C4_CAPTION_2,wanda_cap_next_boss03_4:363D943F,A giant lurks underneath the temple...,Гигант таится под храмом...,5,11,1,Перевод ремастера; возможен другой перенос строк; Сокращено для размещения в исходной области PS2,4,24.0,100.0,Гигантское создание таится под основанием храма...
+wanda_cap_uk_next_boss03.txt,NEXT_MINO_B_C4_CAPTION_3,wanda_cap_next_boss03_5:353D92AC,"It lusts for destruction...
+but a fool, it is not.","Оно жаждет разрушения...
+но было бы ошибкой считать его тупым.",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Оно жаждет разрушения...
+но было бы ошибкой считать его тупым."
+wanda_cap_uk_next_boss03.txt,NEXT_NARGA_C4_CAPTION_2,wanda_cap_next_boss03_6:383D9765,"An isolated sand dune...
+Its tracks are well hidden...","Отдаленная песчаная дюна...
+Все следы тщательно скрыты...",7,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Отдаленная песчаная дюна...
+Все следы тщательно скрыты..."
+wanda_cap_uk_next_boss03.txt,NEXT_NARGA_C4_CAPTION_3,wanda_cap_next_boss03_7:373D95D2,"Shaking the earth,
+its gaze is upon thee...","Земля дрожит,
+взгляд колосса направлен на тебя...",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Земля дрожит,
+взгляд колосса направлен на тебя..."
+wanda_cap_uk_next_boss04.txt,NEXT_POSEIDON_C4_CAPTION_2,wanda_cap_next_boss04_0:57B4A17E,"Paradise floats upon the lake...
+A silent being wields thunder...","Над озером парит Парадиз... Молчаливое
+создание, вооруженное громом...",6,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Над озером парит Парадиз...
+Молчаливое создание, вооруженное громом..."
+wanda_cap_uk_next_boss04.txt,NEXT_POSEIDON_C4_CAPTION_3,wanda_cap_next_boss04_1:58B4A311,"A moving bridge to
+cross to higher ground.","Пройди по движущемуся мосту, чтобы
+перебраться на более высокое место.",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Пройди по движущемуся мосту,
+чтобы перебраться на более высокое место."
+wanda_cap_uk_next_boss04.txt,NEXT_CERBERUS_C4_CAPTION_2,wanda_cap_next_boss04_2:55B49E58,A guardian set loose...,Воплотившийся страж...,5,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Воплотившийся страж...
+wanda_cap_uk_next_boss04.txt,NEXT_CERBERUS_C5_CAPTION_1,wanda_cap_next_boss04_3:56B49FEB,"A closed off city
+beyond the channel...","Запечатанный город
+по ту сторону пролива...",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Запечатанный город
+по ту сторону пролива..."
+wanda_cap_uk_next_boss04.txt,NEXT_CERBERUS_C5_CAPTION_2,wanda_cap_next_boss04_4:5BB4A7CA,It lusts for destruction...,Он жаждет разрушения...,5,9,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Он жаждет разрушения...
+wanda_cap_uk_next_boss04.txt,NEXT_MINO_C_C4_CAPTION_2,wanda_cap_next_boss04_5:5CB4A95D,"A giant has fallen
+into the valley...","Гигант упал
+в долину...",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Гигант упал
+в долину..."
+wanda_cap_uk_next_boss04.txt,NEXT_MINO_C_C5_CAPTION,wanda_cap_next_boss04_6:59B4A4A4,"It acts as a sentry
+to a destroyed city...","Он как будто сторожит
+разрушенный город...",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Он как будто сторожит
+разрушенный город..."
+wanda_cap_uk_next_boss05.txt,NEXT_EVIS_C3_CAPTION_1,wanda_cap_next_boss05_0:5B507D69,"Finally, the last colossus...","И наконец, последний колосс...",7,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"И наконец, последний колосс..."
+wanda_cap_uk_next_boss05.txt,NEXT_EVIS_C3_CAPTION_2,wanda_cap_next_boss05_1:5A507BD6,"The ritual is nearly over...
+Thy wish is nearly granted...","Ритуал почти закончен...
+Твое желание почти исполнено...",6,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ритуал почти закончен...
+Твое желание почти исполнено..."
+wanda_cap_uk_next_boss05.txt,NEXT_EVIS_C3_CAPTION_3,wanda_cap_next_boss05_2:59507A43,"But someone now stands
+to get in thy way...","Но кто-то теперь стоит
+у тебя на пути...",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Но кто-то теперь стоит
+у тебя на пути..."
+wanda_cap_uk_next_boss05.txt,NEXT_EVIS_C3_CAPTION_4,wanda_cap_next_boss05_3:585078B0,"Make haste,
+for time is short...","Поспеши же,
+ведь времени мало...",6,-4,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Поспеши же,
+ведь времени мало..."
+wanda_cap_uk_next_boss05.txt,NEXT_BIRD_C5_CAPTION_1,wanda_cap_next_boss05_4:5F5083B5,Thy next foe is...,Твой следующий враг...,6,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Твой следующий враг...
+wanda_cap_uk_op2_01.txt,DEMO2_CUT31_CAPTION_1,wanda_cap_op2_01_3:E9456E97,"Hmm?
+Thou possess the Ancient Sword?","Хм-м...
+У тебя в руках Древний меч?",5,2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Хм-м...
+У тебя в руках Древний меч?"
+wanda_cap_uk_op2_01.txt,DEMO2_CUT31_CAPTION_2,wanda_cap_op2_01_4:E64569DE,So thou art mortal...,"Стало быть, ты смертный...",4,10,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Стало быть, ты смертный..."
+wanda_cap_uk_op2_01.txt,DEMO2_CUT32_CAPTION,wanda_cap_op2_01_5:E7456B71,Are you Dormin?,Твое имя - Дормин?,6,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Твое имя - Дормин?
+wanda_cap_uk_op2_01.txt,DEMO2_CUT33_CAPTION_1,wanda_cap_op2_01_6:E44566B8,"I was told that in this place
+at the ends of the world--","Мне сказали, что в этом месте,
+у конца света -",2,-4,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Мне сказали, что в этом месте,
+ у конца света -"
+wanda_cap_uk_op2_01.txt,DEMO2_CUT33_CAPTION_2,wanda_cap_op2_01_7:E545684B,"there exists a being who can
+control the souls of the dead.","обитает существо, способное
+повелевать душами умерших.",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"обитает существо, способное
+повелевать душами умерших."
+wanda_cap_uk_op2_02.txt,DEMO2_CUT34_CAPTION,wanda_cap_op2_02_0:1831700B,"Thou art correct...
+we are the one known as Dormin...","Ты прав…
+мы - тот, кто известен как Дормин…",11,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Ты прав…
+мы - тот, кто известен как Дормин…"
+wanda_cap_uk_op2_02.txt,DEMO2_CUT35_CAPTION_1,wanda_cap_op2_02_1:17316E78,"She was sacrificed for
+she had a cursed fate.","Она была принесена в жертву,
+потому что проклятье было ее судьбой.",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Она была принесена в жертву,
+потому что проклятье было ее судьбой."
+wanda_cap_uk_op2_02.txt,DEMO2_CUT35_CAPTION_2,wanda_cap_op2_02_2:1A317331,"Please...
+I need you to bring back her soul...","Прошу тебя…
+Мне нужно, чтобы ты вернул ее душу…",8,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Прошу тебя…
+Мне нужно, чтобы ты вернул ее душу…"
+wanda_cap_uk_op2_02.txt,DEMO2_CUT36_CAPTION_1,wanda_cap_op2_02_3:1931719E,That maiden's soul?,Душу этой девушки?,1,10,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Душу этой девушки?
+wanda_cap_uk_op2_02.txt,DEMO2_CUT36_CAPTION_2,wanda_cap_op2_02_4:1C317657,"Souls that are once lost cannot be reclaimed...
+Is that not the law of mortals?","Потерянные души вернуть нельзя...
+Разве не таков закон смертных?",5,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Потерянные души вернуть обратно нельзя…
+Разве не таков закон у смертных?"
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_1_CAPTION_1,wanda_cap_op2_03_0:F49561C0,"With that sword, however...
+it may not be impossible.","Однако с этим мечом…
+есть шанс, что это возможно.",4,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Однако с этим мечом…
+есть шанс, что это возможно."
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_1_CAPTION_2,wanda_cap_op2_03_1:F5956353,Really?!,Правда?!,4,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Правда?!
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_1_CAPTION_3,wanda_cap_op2_03_2:F69564E6,"That is, of course, if thou manage
+to accomplish what we asketh.","Разумеется, лишь в том случае, если
+ты сумеешь выполнить просьбу нашу.",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Разумеется, лишь в том случае, если ты сумеешь
+выполнить просьбу нашу."
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_1_CAPTION_4,wanda_cap_op2_03_3:F7956679,What do I have to do?,Что я должен сделать?,2,8,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Что я должен сделать?
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_3_CAPTION_1,wanda_cap_op2_03_4:F895680C,"Behold the idols that stand along the wall...
+Thou art to destroy all of them.","Видишь этих истуканов, что вдоль стены
+стоят?.. Все их ты должен разрушить.",7,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Видишь этих истуканов, что вдоль стены стоят?..
+Все их ты должен разрушить."
+wanda_cap_uk_op2_03.txt,DEMO2_CUT37_3_CAPTION_2,wanda_cap_op2_03_5:F995699F,"But those idols cannot be destroyed--
+by the mere hands of a mortal...","Но разрушить их невозможно - во всяком
+случае, руками простого смертного…",7,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Но разрушить их невозможно - 
+во всяком случае, руками простого смертного…"
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_3,wanda_cap_op2_04_0:42819401,Then what am I to do?,Тогда что же я могу сделать?,1,11,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Тогда что же я могу сделать?
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_4,wanda_cap_op2_04_1:4181926E,"In this land, there exist colossi
+that are the incarnations of those idols.","В этих землях существуют колоссы -
+воплощения этих истуканов.",2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"В этих землях существуют колоссы -
+воплощения этих истуканов."
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_5,wanda_cap_op2_04_4:46819A4D,"If thou defeat
+those colossi--","Если ты сумеешь
+колоссов этих сразить -",5,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Если ты сумеешь
+колоссов этих сразить -"
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_6,wanda_cap_op2_04_5:458198BA,the idols shall fall.,падут и истуканы.,0,8,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,падут и истуканы.
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_7,wanda_cap_op2_04_6:44819727,I understand.,Понимаю.,2,9,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Понимаю.
+wanda_cap_uk_op2_04.txt,DEMO2_CUT37_3_CAPTION_8,wanda_cap_op2_04_7:43819594,"But heed this, the price you pay
+may be heavy indeed.","Но имей в виду: цена, что ты заплатишь,
+может быть высока чрезвычайно.",0,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Но имей в виду: цена, что ты заплатишь,
+может быть высока чрезвычайно."
+wanda_cap_uk_op2_05.txt,DEMO2_CUT37_3_CAPTION_9,wanda_cap_op2_05_1:9EA91C49,It doesn't matter.,Это неважно.,3,9,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Это неважно.
+wanda_cap_uk_op2_05.txt,DEMO2_CUT41_CAPTION,wanda_cap_op2_05_2:9BA91790,Very well...,Что ж…,4,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Что ж…
+wanda_cap_uk_op2_05.txt,DEMO2_CUT44_CAPTION,wanda_cap_op2_05_3:9CA91923,Raise thy sword by the light...,Подними меч свой к свету…,7,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,Подними меч свой к свету…
+wanda_cap_uk_op2_05.txt,DEMO2_CUT45_CAPTION_1,wanda_cap_op2_05_4:A1A92102,"and head to the place where
+the sword's light gathers...","и отправляйся туда,
+куда укажет луч света от меча…",2,-1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"и отправляйся туда,
+куда укажет луч света от меча…"
+wanda_cap_uk_op2_05.txt,DEMO2_CUT45_CAPTION_2,wanda_cap_op2_05_5:A2A92295,"There, thou shalt find the
+colossi thou art to defeat.","Там найдешь ты колоссов,
+которых должно сразить.",1,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Там найдешь ты колоссов,
+которых должно сразить."
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_1,wanda_cap_op2_07_0:C7F93EAC,"That place...began from the
+resonance of intersecting points...","Это место… возникло из
+резонанса пересекающихся моментов…",6,1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Это место… возникло из
+резонанса пересекающихся моментов…"
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_2,wanda_cap_op2_07_1:C8F9403F,"They are memories replaced by ens and naught
+and etched into stone.","Это воспоминания, замененные
+бытием и небытием, высеченные в камне.",0,-3,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Это воспоминания, замененные существованием и его отсутствием,
+запечатленные в камне."
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_3,wanda_cap_op2_07_2:C9F941D2,"Blood, young sprouts, sky--","Кровь, молодые побеги, небо -",7,13,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,"Кровь, молодые побеги, небо -"
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_4,wanda_cap_op2_07_3:CAF94365,"and the one with the ability to
+control beings created from light...","и тот, кто способен контролировать
+существ, созданных из света…",8,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"и тот, кто способен
+контролировать существ, созданных из света…"
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_5,wanda_cap_op2_07_4:C3F93860,"In that world, it is said that if one should wish it
+one can bring back the souls of the dead...","Говорят, в этом мире по желанию
+можно вернуть души умерших...",5,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"В этом мире, говорят, если кто пожелает,
+он сможет вернуть обратно души умерших…"
+wanda_cap_uk_op2_07.txt,DEMO2_CUT18_CAPTION_6,wanda_cap_op2_07_5:C4F939F3,"...But to trespass upon that land
+is strictly forbidden.","…Но вступать на эти земли
+никому не позволено.",-4,-1,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"…Но вступать на эти земли
+никому не позволено."
+wanda_cap_uk_tutorial_dormin_01.txt,SAVE_TUTORIAL1_CAPTION_1,wanda_cap_tutorial_dormin_01_0:AD84C24F,"If thou should findst
+an altar similar to that one,","Если тебе удастся найти
+алтарь, подобный этому,",-2,0,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"Если тебе удастся найти
+алтарь, подобный этому,"
+wanda_cap_uk_tutorial_dormin_01.txt,SAVE_TUTORIAL1_CAPTION_2,wanda_cap_tutorial_dormin_01_1:AC84C0BC,"offer a prayer before it
+and thy wounds shall be healed.","помолись перед ним,
+и твои раны исцелятся.",-2,-2,0,Перевод ремастера; возможен другой перенос строк,2,24.0,100.0,"помолись перед ним,
+и твои раны исцелятся."
+wanda_cap_uk_tutorial_dormin_01.txt,SWORD_TUTORIAL1_CAPTION,wanda_cap_tutorial_dormin_01_2:AF84C575,"Raise thy sword where the sun's rays reach thee.
+Doing so, the light shall serve as thy guide...","Подними меч на солнце.
+Его свет станет твоим проводником...",1,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Подними свой меч там, где лучи солнца коснутся тебя.
+И вслед за этим свет станет твоим проводником…"
+wanda_cap_uk_tutorial_dormin_01.txt,WEAK_ALERT_CAPTION,wanda_cap_tutorial_dormin_01_3:AE84C3E2,"Hold up thy sword to reflect the light onto
+the colossus. Its vitals shall be revealed...","Подними меч и направь отраженный свет
+на колосса, чтобы найти уязвимые места.",0,0,1,Сокращено для исходной области при font_size=24,2,24.0,100.0,"Удерживай меч высоко, чтобы отразить свет
+в направлении колосса. Ты узнаешь его уязвимые места…"
+wanda_cap_uk_tutorial_dormin_01.txt,DEMO2_GAME_CAPTION,wanda_cap_tutorial_dormin_01_4:A984BC03,"Now, be on thy way.",А теперь отправляйся в путь.,1,12,0,Перевод ремастера; возможен другой перенос строк,4,24.0,100.0,А теперь отправляйся в путь.

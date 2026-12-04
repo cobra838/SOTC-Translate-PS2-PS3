@@ -1,0 +1,152 @@
+texture = wanda_cap_uk_alert_temple1
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 256
+
+font = Franklin Gothic Medium
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+
+button_font = ../../fonts/button_icon_set/SOTCButtonsColor.ttf
+button_font_size = 21.333333333333332
+button_offset_y = 0
+embedded_color = true
+
+antialias = smooth
+#Значения:
+#- sharp — Резкий.
+#- crisp — Чёткий.
+#- smooth — Плавный.
+#- strong — Жирный/Насыщенный.
+#- none — без сглаживания.
+
+color = #FFFFFFFF
+align = center
+vertical_align = center
+
+margin_x = -1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[caption_background]
+rect = 80, 8, 350, 48
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_left]
+rect = 79, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_right]
+rect = 430, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[R1_HANG_ALERT_CAPTION_1]
+rect = 0, 0, 512, 64
+font = Franklin Gothic Medium
+margin_x = -1
+margin_y = 0
+text =
+Удерживайте {R1}, чтобы цепляться за уступы.
+
+[R1_HANG_ALERT_CAPTION_2]
+rect = 0, 64, 512, 64
+font = Franklin Gothic Medium
+line_spacing = 2
+margin_y = 0
+margin_x = -1
+text =
+Нажмите {Triangle}, чтобы подпрыгнуть,
+затем удерживайте {R1}, чтобы уцепиться.
+
+[R1_MOVE_ALERT_CAPTION]
+rect = 0, 128, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 144
+line_spacing = 2
+margin_y = -2
+text =
+Удерживая {R1}, карабкайтесь
+с помощью {Analog} [левый джойстик].
+
+[WEAPON_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 120
+line_spacing = 2
+margin_y = 0
+text =
+Для смены оружия используйте
+{DpadLeft} [кнопка влево] и {DpadRight} [кнопка вправо].
+
+[L1_ALERT_CAPTION]
+rect = 0, 256, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 104
+line_spacing = 2
+margin_y = -3
+text =
+Нажмите {L1}, чтобы посмотреть на колосса.
+Удерживайте {L1}, чтобы следить за ним.
+
+[SEARCH_ALERT_CAPTION]
+rect = 0, 320, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 124
+line_spacing = 2
+margin_y = -1
+text =
+На солнце поднимите меч кнопкой {Circle}.
+Посмотрите, куда указывает луч света.
+
+[R1_ATTACK_ALERT_CAPTION_1]
+rect = 0, 384, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 106
+line_spacing = 2
+margin_y = 0
+text =
+Держась ({R1}), поднимите меч кнопкой {Square}.
+Снова нажмите {Square}, чтобы нанести укол.
+
+[R1_ATTACK_ALERT_CAPTION_2]
+rect = 0, 448, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 110
+line_spacing = 2
+margin_y = 0
+text =
+Атакуйте место, за которое держитесь.
+Чем дольше копите силу, тем больше урон.
+

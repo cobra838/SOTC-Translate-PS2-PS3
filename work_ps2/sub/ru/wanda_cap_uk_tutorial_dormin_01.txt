@@ -1,0 +1,80 @@
+texture = wanda_cap_uk_tutorial_dormin_01
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[SAVE_TUTORIAL1_CAPTION_1]
+rect = 0, 0, 512, 64
+margin_x = -2
+margin_y = 0
+line_spacing = 2
+text =
+Если тебе удастся найти
+алтарь, подобный этому,
+
+[SAVE_TUTORIAL1_CAPTION_2]
+rect = 0, 64, 512, 64
+margin_x = -2
+margin_y = -2
+line_spacing = 2
+text =
+помолись перед ним,
+и твои раны исцелятся.
+
+[SWORD_TUTORIAL1_CAPTION]
+rect = 0, 128, 512, 64
+margin_x = 1
+margin_y = 0
+line_spacing = 2
+text =
+Подними меч на солнце.
+Его свет станет твоим проводником...
+
+[WEAK_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+margin_x = 0
+margin_y = 0
+line_spacing = 2
+text =
+Подними меч и направь отраженный свет
+на колосса, чтобы найти уязвимые места.
+
+[DEMO2_GAME_CAPTION]
+rect = 0, 256, 512, 64
+margin_x = 1
+margin_y = 12
+text =
+А теперь отправляйся в путь.
+

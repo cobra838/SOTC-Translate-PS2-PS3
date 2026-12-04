@@ -1,0 +1,103 @@
+texture = wanda_cap_uk_next_boss02
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = true
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[NEXT_EEL_C4_CAPTION_2]
+rect = 0, 0, 512, 64
+margin_x = 8
+margin_y = 11
+text =
+Руины сокрыты в озере...
+
+[NEXT_EEL_C5_CAPTION]
+rect = 0, 64, 512, 64
+margin_x = -3
+margin_y = 0
+line_spacing = 2
+text =
+Могучая рябь
+прокатывается под водой...
+
+[NEXT_KNIGHT_C4_CAPTION_2]
+rect = 0, 128, 512, 64
+margin_x = 3
+margin_y = -3
+line_spacing = 2
+text =
+Гигантский полог
+вздымается в небеса...
+
+[NEXT_KNIGHT_C4_CAPTION_3]
+rect = 0, 192, 512, 64
+margin_x = 7
+margin_y = -3
+line_spacing = 2
+text =
+Гнев спящего гиганта
+сотрясает землю...
+
+[NEXT_SNAKE_C8_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = 4
+margin_y = 0
+line_spacing = 2
+text =
+Бесконечные пустынные земли...
+След гиганта теряется в небе...
+
+[NEXT_SNAKE_C8_CAPTION_3]
+rect = 0, 320, 512, 64
+margin_x = 4
+margin_y = 11
+text =
+Ты не один...
+
+[NEXT_YAMORI_C4_CAPTION_2]
+rect = 0, 384, 512, 64
+margin_x = 2
+margin_y = 0
+line_spacing = 2
+text =
+Хвост, попавший в ловушку в сосуде
+где-то в чаще леса...
+
+[NEXT_YAMORI_C4_CAPTION_3]
+rect = 0, 448, 512, 64
+margin_x = 3
+margin_y = 8
+text =
+Тень, крадущаяся по стенам.
+

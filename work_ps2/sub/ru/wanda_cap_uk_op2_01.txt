@@ -1,0 +1,78 @@
+texture = wanda_cap_uk_op2_01
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/Papyrus.ttf
+font_size = 24
+font_scale_x = 100
+bold = false
+italic = false
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 5.5
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[DEMO2_CUT31_CAPTION_1]в ремастере: Хм-м...\nУ тебя в руках Древний меч?
+rect = 0, 192, 512, 64
+margin_x = 5
+margin_y = 2
+line_spacing = 2
+text =
+Хм-м...
+У тебя в руках Древний меч?
+
+[DEMO2_CUT31_CAPTION_2]
+rect = 0, 256, 512, 64
+margin_x = 4
+margin_y = 10
+text =
+Стало быть, ты смертный...
+
+[DEMO2_CUT32_CAPTION]
+rect = 0, 320, 512, 64
+margin_x = 6
+margin_y = 13
+text =
+Твое имя - Дормин?
+
+[DEMO2_CUT33_CAPTION_1]
+rect = 0, 384, 512, 64
+margin_x = 2
+margin_y = -4
+line_spacing = 2
+text =
+Мне сказали, что в этом месте,
+у конца света -
+
+[DEMO2_CUT33_CAPTION_2]
+rect = 0, 448, 512, 64
+margin_x = 1
+margin_y = 0
+line_spacing = 2
+text =
+обитает существо, способное
+повелевать душами умерших.
+

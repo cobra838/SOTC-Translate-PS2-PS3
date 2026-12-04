@@ -1,0 +1,148 @@
+texture = wanda_cap_uk_alert_common1
+canvas_width = 512
+canvas_height = 512
+alpha = 128
+color_mode = indexed
+colors = 256
+
+font = Franklin Gothic Medium
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+
+button_font = ../../fonts/button_icon_set/SOTCButtonsColor.ttf
+button_font_size = 21.333333333333332
+button_offset_y = 0
+embedded_color = true
+
+antialias = strong
+#Значения:
+#- sharp — Резкий.
+#- crisp — Чёткий.
+#- smooth — Плавный.
+#- strong — Жирный/Насыщенный.
+#- none — без сглаживания.
+
+color = #FFFFFFFF
+align = center
+vertical_align = center
+
+margin_x = -1
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_radius = 0
+glow_spread = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[caption_background]
+rect = 80, 8, 350, 48
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_left]
+rect = 79, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[caption_background_right]
+rect = 430, 9, 1, 46
+shape = rectangle
+color = #00000080
+repeat = 8
+repeat_step = 0, 64
+
+[JUMP_ALERT_CAPTION]
+rect = 0, 0, 512, 64
+font = Franklin Gothic Medium
+margin_x = 0
+margin_y = 0
+text =
+Нажмите {Triangle}, чтобы прыгнуть.
+
+[RIDE_ALERT_CAPTION]
+rect = 0, 64, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 126
+line_spacing = 2
+margin_y = 1
+text =
+Находясь рядом с конем, нажмите {Triangle},
+чтобы подняться в седло.
+
+[ACCEL_ALERT_CAPTION]
+rect = 0, 128, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 90
+line_spacing = 2
+margin_y = -2
+text =
+Пришпорьте коня кнопкой {Cross}. С каждым ударом
+по бокам конь будет бежать быстрее.
+
+[BRAKE_ALERT_CAPTION]
+rect = 0, 192, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 112
+line_spacing = 2
+margin_y = -2
+text =
+Управляйте конем левым джойстиком {Analog}.
+Для остановки отклоните {Analog} к себе.
+
+[BACKJUMP_ALERT_CAPTION_1]
+rect = 0, 256, 512, 64
+font = Franklin Gothic Medium
+align = left
+margin_x = 116
+line_spacing = 2
+margin_y = -2
+text =
+Держась, удерживайте {Triangle}.
+Нацельте прыжок левым джойстиком {Analog}.
+
+[BACKJUMP_ALERT_CAPTION_2]
+rect = 0, 320, 512, 64
+font = Franklin Gothic Medium
+line_spacing = 2
+margin_y = -1
+margin_x = 0
+text =
+Отпустите {Triangle}, чтобы прыгнуть
+в выбранном направлении.
+
+[MAP_ALERT_CAPTION]
+rect = 0, 384, 512, 64
+font = Franklin Gothic Medium
+line_spacing = 2
+margin_y = -6
+margin_x = 0
+text =
+Нажмите {Start} [кнопка START], чтобы открыть карту
+и увидеть свое местоположение.
+
+[R_STICK_ALERT_CAPTION]
+rect = 0, 448, 512, 64
+font = Franklin Gothic Medium
+margin_x = 0
+margin_y = 0
+text =
+Правым джойстиком {Analog} управляйте камерой.
+
