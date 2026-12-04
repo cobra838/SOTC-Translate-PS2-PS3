@@ -1,0 +1,247 @@
+texture = save_point_font3_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[SAVEPOINT_NAME23]
+rect = 0, 0, 161, 14
+margin_x = 1
+margin_y = 1
+text =
+Святилище Поклонения
+
+[SAVEPOINT_NAME21]
+rect = 163, 0, 90, 13
+margin_x = 1
+margin_y = 1
+text =
+Зеленый мыс
+
+[SAVEPOINT_NAME0]
+rect = 0, 15, 84, 15
+margin_x = 1
+margin_y = 1
+text =
+Новый файл
+
+[SAVEPOINT_NAME13]
+rect = 86, 15, 170, 15
+margin_x = 1
+margin_y = 1
+text =
+Равнина Арочного моста
+
+[SAVEPOINT_NAME2]
+rect = 0, 31, 121, 13
+margin_x = 1
+margin_y = 0
+text =
+Высохшее болото
+
+[SAVEPOINT_NAME8]
+rect = 123, 31, 122, 14
+margin_x = 1
+margin_y = 1
+text =
+Логово на западе
+
+[SAVEPOINT_NAME3]
+rect = 0, 46, 134, 15
+margin_x = 1
+margin_y = 1
+text =
+Крепость в пустыне
+
+[SAVEPOINT_NAME1]
+rect = 136, 46, 109, 13
+margin_x = 1
+margin_y = 1
+text =
+Теневая низина
+
+[SAVEPOINT_NAME4]
+rect = 0, 62, 167, 15
+margin_x = 1
+margin_y = 1
+text =
+Теснина Каменных арок
+
+[SAVEPOINT_NAME15]
+rect = 169, 62, 87, 13
+margin_x = 1
+margin_y = 1
+text =
+Осенний лес
+
+[SAVEPOINT_NAME5]
+rect = 0, 78, 121, 15
+margin_x = 1
+margin_y = 0
+text =
+Северная область
+
+[SAVEPOINT_NAME20]
+rect = 123, 78, 108, 15
+margin_x = 1
+margin_y = 1
+text =
+Южная равнина
+
+[SAVEPOINT_NAME9]
+rect = 0, 94, 125, 15
+margin_x = 1
+margin_y = 1
+text =
+Западная равнина
+
+[SAVEPOINT_NAME16]
+rect = 127, 94, 129, 15
+margin_x = 1
+margin_y = 1
+text =
+Долинная равнина
+
+[SAVEPOINT_NAME10]
+rect = 0, 110, 153, 13
+margin_x = 1
+margin_y = 1
+text =
+Утес Каменного моста
+
+[SAVEPOINT_NAME12]
+rect = 155, 110, 99, 14
+margin_x = 1
+margin_y = 1
+text =
+Западный мыс
+
+[SAVEPOINT_NAME7]
+rect = 0, 125, 136, 15
+margin_x = 1
+margin_y = 1
+text =
+Полулунный каньон
+
+[SAVEPOINT_NAME26]
+rect = 138, 125, 114, 13
+margin_x = 1
+margin_y = 1
+text =
+Логово на плато
+
+[SAVEPOINT_NAME14]
+rect = 0, 141, 125, 13
+margin_x = 1
+margin_y = 1
+text =
+Выжженные земли
+
+[SAVEPOINT_NAME22]
+rect = 127, 141, 124, 13
+margin_x = 1
+margin_y = 1
+text =
+Сломанная печать
+
+[SAVEPOINT_NAME18]
+rect = 0, 155, 112, 13
+margin_x = 1
+margin_y = 1
+text =
+Восточная скала
+
+[SAVEPOINT_NAME17]
+rect = 114, 155, 141, 15
+margin_x = 1
+margin_y = 1
+text =
+Туманные водопады
+
+[SAVEPOINT_NAME19]
+rect = 0, 171, 134, 14
+margin_x = 1
+margin_y = 1
+text =
+Юго-западный мыс
+
+[SAVEPOINT_NAME11]
+rect = 136, 171, 109, 15
+margin_x = 1
+margin_y = 0
+text =
+Тропа у обрыва
+
+[SAVEPOINT_NAME6]
+rect = 0, 187, 94, 15
+margin_x = 1
+margin_y = 1
+text =
+Горло ущелья
+
+[SAVEPOINT_NAME24]
+rect = 96, 187, 147, 15
+margin_x = 1
+margin_y = 1
+text =
+Холм Круглого камня
+
+[SAVEPOINT_NAME99]
+rect = 0, 203, 167, 15
+margin_x = 1
+margin_y = 1
+text =
+Отладочное сохранение
+
+[SP_FILE_NAME_child2]
+rect = 130, 232, 79, 14
+margin_x = 1
+margin_y = 0
+text =
+Побеждено
+
+[/16]
+rect = 212, 232, 28, 14
+margin_x = 0
+margin_y = 0
+text =
+/ 16
+
+[SP_FILE_NAME_child5]
+rect = 243, 232, 9, 13
+margin_x = 1
+margin_y = 4
+text =
+ч
+

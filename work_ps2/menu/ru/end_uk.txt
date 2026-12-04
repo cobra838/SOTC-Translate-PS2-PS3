@@ -1,0 +1,33 @@
+texture = end_uk
+canvas_width = 64
+canvas_height = 32
+alpha = 128
+color_mode = indexed
+colors = 16
+font = ../../fonts/Papyrus.ttf
+font_size = 25.75
+font_scale_x = 75
+bold = false
+italic = false
+antialias = smooth
+color = #FFFFFFFF
+align = center
+vertical_align = top
+margin_x = 0
+margin_y = 4
+line_spacing = 0
+letter_spacing = -2
+outline_width = 0
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_END_TELOP_END_TELOP_1]
+rect = 0, 0, 64, 32
+text =
+Конец

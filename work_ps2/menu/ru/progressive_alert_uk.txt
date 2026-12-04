@@ -1,0 +1,319 @@
+texture = progressive_alert_uk
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_49]
+rect = 0, 0, 81, 14
+margin_x = 1
+margin_y = 1
+text =
+ВНИМАНИЕ!
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_47]
+rect = 82, 0, 32, 14
+margin_x = 1
+margin_y = 1
+text =
+Если
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_45]
+rect = 115, 0, 72, 15
+margin_x = 1
+margin_y = 4
+text =
+телевизор
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_42]
+rect = 188, 0, 18, 14
+margin_x = 1
+margin_y = 4
+text =
+не
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_41]
+rect = 0, 16, 101, 15
+margin_x = 1
+margin_y = 4
+text =
+поддерживает
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_13]
+rect = 102, 16, 106, 15
+margin_x = 1
+margin_y = 4
+text =
+прогрессивную
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_12]
+rect = 0, 32, 72, 15
+margin_x = 1
+margin_y = 4
+text =
+развертку,
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_16]
+rect = 73, 32, 40, 15
+margin_x = 1
+margin_y = 4
+text =
+экран
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_32]
+rect = 114, 32, 66, 14
+margin_x = 1
+margin_y = 4
+text =
+погаснет.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_31]
+rect = 181, 32, 41, 15
+margin_x = 1
+margin_y = 1
+text =
+Через
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_29]
+rect = 0, 48, 71, 14
+margin_x = 1
+margin_y = 4
+text =
+несколько
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_11]
+rect = 72, 48, 49, 15
+margin_x = 1
+margin_y = 4
+text =
+секунд
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_25]
+rect = 122, 48, 98, 14
+margin_x = 1
+margin_y = 4
+text =
+восстановится
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_34]
+rect = 0, 64, 61, 15
+margin_x = 1
+margin_y = 1
+text =
+прежний
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_48]
+rect = 62, 64, 50, 15
+margin_x = 1
+margin_y = 4
+text =
+режим.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_20]
+rect = 113, 64, 48, 15
+margin_x = 1
+margin_y = 1
+text =
+Играть
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_18]
+rect = 162, 64, 9, 14
+margin_x = 1
+margin_y = 4
+text =
+с
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_40]
+rect = 0, 80, 104, 15
+margin_x = 1
+margin_y = 1
+text =
+прогрессивной
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_17]
+rect = 105, 80, 84, 15
+margin_x = 1
+margin_y = 1
+text =
+разверткой?
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_24]
+rect = 190, 80, 20, 15
+margin_x = 1
+margin_y = 1
+text =
+Да
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_43]
+rect = 211, 80, 27, 14
+margin_x = 1
+margin_y = 1
+text =
+Нет
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_46]
+rect = 0, 96, 41, 15
+margin_x = 1
+margin_y = 1
+text =
+Экран
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_44]
+rect = 42, 96, 83, 15
+margin_x = 1
+margin_y = 4
+text =
+переключен
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_47]
+rect = 126, 96, 9, 14
+margin_x = 1
+margin_y = 4
+text =
+в
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_32]
+rect = 136, 96, 46, 15
+margin_x = 1
+margin_y = 4
+text =
+режим
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_45]
+rect = 0, 112, 74, 15
+margin_x = 1
+margin_y = 4
+text =
+развертки.
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_43]
+rect = 75, 112, 74, 15
+margin_x = 1
+margin_y = 1
+text =
+Сохранить
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_41]
+rect = 150, 112, 31, 14
+margin_x = 1
+margin_y = 4
+text =
+этот
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_30]
+rect = 182, 112, 52, 15
+margin_x = 1
+margin_y = 1
+text =
+режим?
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_18]
+rect = 235, 112, 7, 15
+margin_x = 1
+margin_y = 1
+text =
+(
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_25]
+rect = 0, 128, 89, 15
+margin_x = 1
+margin_y = 4
+text =
+подтвердить
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_29]
+rect = 90, 128, 47, 15
+margin_x = 1
+margin_y = 0
+text =
+выбор,
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_12]
+rect = 138, 128, 39, 15
+margin_x = 1
+margin_y = 4
+text =
+через
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_TEST_17]
+rect = 178, 128, 10, 15
+margin_x = 1
+margin_y = 1
+text =
+.)
+
+[UK_BOOT_PROGRESSIVE_ALERT_PROGRESSIVE_ALERT_36]
+rect = 189, 128, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000080
+pixels =
+..........
+..........
+..........
+..........
+....11....
+...1111...
+..111111..
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+.22.......
+
+[atlas_127_30_3_14]
+rect = 200, 128, 3, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFF0; #FFFFFFD8; #FFFFFFFF; #FFFFFF30; #FFFFFF9A; #FFFFFF80
+pixels =
+...
+...
+...
+...
+...
+...
+...
+...
+12.
+334
+56.
+...
+...
+...
+
+[atlas_231_120_25_8]
+rect = 204, 128, 9, 6
+shape = rectangle
+color = #00000080
