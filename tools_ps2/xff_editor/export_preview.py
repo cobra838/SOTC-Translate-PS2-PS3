@@ -1,14 +1,15 @@
-"""Export one menu XFF table to PNG without opening the editor."""
+"""Export menu XFF tables to PNG without opening the editor."""
 import argparse
 from pathlib import Path
 import sys
 from PIL import Image, ImageDraw
 from model import Project
 from menu_preview import compose
+from dynamic_preview import expand_sprite_sets
 
 
-def export_preview(xff_folder, png_folder, table, output, size=(512, 448), background='dark', ps2_alpha=True, records=None):
-    project = Project(Path(xff_folder))
+def export_preview(xff_folder, png_folder, table, output, size=(512, 448), background='dark', ps2_alpha=True, records=None, *, project=None):
+    project = project if project is not None else Project(Path(xff_folder))
     selected = [record for record in project.records if record.table == table]
     if not selected:
         raise ValueError(f'Table not found: {table}')
@@ -19,8 +20,9 @@ def export_preview(xff_folder, png_folder, table, output, size=(512, 448), backg
     for path in folder.iterdir():
         if path.is_file() and path.suffix.casefold() == '.png':
             paths.setdefault(path.stem.casefold(), []).append(path)
+    rendered, linked_missing = expand_sprite_sets(selected, project.tables)
     textures = {}
-    for name in {record.texture for record in selected}:
+    for name in {record.texture for record in rendered}:
         matches = paths.get(Path(name).stem.casefold(), [])
         if len(matches) > 1:
             raise ValueError(f'Ambiguous PNG name: {name}')
@@ -33,7 +35,7 @@ def export_preview(xff_folder, png_folder, table, output, size=(512, 448), backg
     valid = {record.index for record in selected}
     if not enabled <= valid:
         raise ValueError(f'Unknown record numbers: {sorted(enabled - valid)}')
-    screen, missing, rotated = compose(selected, textures, enabled, size, ps2_alpha)
+    screen, missing, rotated = compose(rendered, textures, enabled, size, ps2_alpha)
     if background != 'transparent':
         color = '#ffffff' if background == 'light' else '#181d25'
         canvas = Image.new('RGBA', size, color)
@@ -49,29 +51,44 @@ def export_preview(xff_folder, png_folder, table, output, size=(512, 448), backg
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     screen.save(output, format='PNG')
-    return missing, rotated
+    return missing + linked_missing, rotated
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('xff_folder', type=Path)
     parser.add_argument('png_folder', type=Path)
-    parser.add_argument('table', help='Exact XFF table name, without .xff')
-    parser.add_argument('output', type=Path)
+    parser.add_argument('table', help='Table name, or output folder with --all')
+    parser.add_argument('output', type=Path, nargs='?')
+    parser.add_argument('--all', action='store_true', help='Export every table into the output folder')
     parser.add_argument('--size', type=int, nargs=2, default=(512, 448), metavar=('WIDTH', 'HEIGHT'))
     parser.add_argument('--background', choices=('dark', 'light', 'checker', 'transparent'), default='dark')
     parser.add_argument('--raw-alpha', action='store_true', help='Disable PS2 alpha expansion')
     parser.add_argument('--records', type=int, nargs='+', help='Render only these record numbers')
     args = parser.parse_args()
+    if args.all and (args.output is not None or args.records is not None):
+        parser.error('--all expects XFF_FOLDER PNG_FOLDER OUTPUT_FOLDER; --records is only for one table')
+    if not args.all and args.output is None:
+        parser.error('output PNG filename is required')
     try:
-        missing, rotated = export_preview(args.xff_folder, args.png_folder, args.table, args.output, tuple(args.size), args.background, not args.raw_alpha, args.records)
+        project = Project(args.xff_folder)
+        if args.all:
+            folder = Path(args.table)
+            if folder.resolve() == args.png_folder.resolve():
+                raise ValueError('Output folder must differ from the source PNG folder')
+            tables = sorted({record.table for record in project.records}, key=str.casefold)
+            jobs = [(name, folder / (name + '.png')) for name in tables]
+        else:
+            jobs = [(args.table, args.output)]
+        for index, (table, output) in enumerate(jobs, 1):
+            missing, rotated = export_preview(args.xff_folder, args.png_folder, table, output, tuple(args.size), args.background, not args.raw_alpha, args.records, project=project)
+            print(f'{index}/{len(jobs)} {output}', flush=True)
+            if missing:
+                print(f'{table}: Missing PNG/table: ' + ', '.join(missing), file=sys.stderr)
+            if rotated:
+                print(f'{table}: Unsupported rotation in records: ' + ', '.join(map(str, rotated)), file=sys.stderr)
     except (OSError, ValueError) as error:
         parser.exit(1, f'Error: {error}\n')
-    print(args.output)
-    if missing:
-        print('Missing PNG: ' + ', '.join(missing), file=sys.stderr)
-    if rotated:
-        print('Unsupported rotation in records: ' + ', '.join(map(str, rotated)), file=sys.stderr)
 
 
 if __name__ == '__main__':

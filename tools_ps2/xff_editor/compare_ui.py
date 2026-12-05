@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from PIL import Image, ImageDraw, ImageTk
 from compare_model import compare_project, compare_sources, texture_names, load_menu, compare_data, display_value
-from menu_preview import compose
+from menu_preview import compose, record_center
 
 
 class CompareTab(ttk.Frame):
@@ -380,7 +380,7 @@ class CompareTab(ttk.Frame):
                 if self.selected_record:
                     for record in records:
                         if record.index == self.selected_record:
-                            cx, cy = size[0] / 2 + record.value('position_x'), size[1] / 2 + record.value('position_y')
+                            cx, cy = record_center(record, size)
                             w, h = abs(record.value('width') * record.value('scale_x')), abs(record.value('height') * record.value('scale_y'))
                             ImageDraw.Draw(screen).rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), outline='#ffd34d')
                 self.screens[side] = screen

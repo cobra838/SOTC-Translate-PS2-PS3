@@ -13,11 +13,59 @@ from dynamic_preview import expand_sprite_sets, sprite_set_key, sprite_variants
 from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu, word
 
 
+def record_center(record, size):
+    """XFF +0x70 selects a 3x3 origin; -1 is the center (cell 4).
+
+    MANAGER func_00026C80: lower factors 0, -.5, -1; upper 1, .5, 0.
+    """
+    cell = struct.unpack_from('<i', record.document.original, record.offset + 0x70)[0]
+    if cell == -1:
+        cell = 4
+    if not 0 <= cell <= 8:
+        raise ValueError(f'Unsupported sprite origin: {cell}')
+    dx = record.value('width') * record.value('scale_x') * (0.5 - (cell % 3) * 0.5)
+    dy = record.value('height') * record.value('scale_y') * (0.5 - (cell // 3) * 0.5)
+    return size[0] / 2 + record.value('position_x') + dx, size[1] / 2 + record.value('position_y') + dy
+
+
+def shared_quad_bounds(records, textures, enabled, size):
+    """Reconcile touching edges within the precision of source float32s.
+
+    Only opposing edges with overlapping spans are shared. Isolated crop boundaries keep their original coverage, regardless of texture name.
+    """
+    quads = {}
+    for r in records:
+        sx, sy = r.value('scale_x'), r.value('scale_y')
+        w, h = r.value('width'), r.value('height')
+        rotation = struct.unpack_from('<f', r.document.original, r.offset + 0x4C)[0]
+        if r.index not in enabled or r.texture not in textures or not sx or not sy or w <= 0 or h <= 0 or abs(rotation) > 0.00001:
+            continue
+        cx, cy = record_center(r, size)
+        x0, x1 = sorted((cx - w * sx / 2, cx + w * sx / 2))
+        y0, y1 = sorted((cy - h * sy / 2, cy + h * sy / 2))
+        quads[id(r)] = [x0, y0, x1, y1]
+    corrected = {key: list(quad) for key, quad in quads.items()}
+    items = list(quads.items())
+    for i, (key_a, a) in enumerate(items):
+        for key_b, b in items[i + 1:]:
+            magnitude = max(1.0, *(abs(v) for v in a + b))
+            tolerance = math.ldexp(1.0, math.frexp(magnitude)[1] - 23)
+            for axis, other in ((0, 1), (1, 0)):
+                if min(a[other + 2], b[other + 2]) - max(a[other], b[other]) <= tolerance:
+                    continue
+                for end_a, end_b in ((axis + 2, axis), (axis, axis + 2)):
+                    if abs(a[end_a] - b[end_b]) <= tolerance:
+                        common = min(corrected[key_a][end_a], corrected[key_b][end_b])
+                        corrected[key_a][end_a] = corrected[key_b][end_b] = common
+    return corrected
+
+
 def compose(records, textures, enabled, size, ps2_alpha=True):
     """Render records in file order; return a transparent screen and diagnostics."""
     screen = Image.new('RGBA', size)
     missing = set()
     rotated = []
+    quad_bounds = shared_quad_bounds(records, textures, enabled, size)
     for record in records:
         if record.index not in enabled:
             continue
@@ -34,10 +82,8 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
         if abs(rotation) > 0.00001:
             rotated.append(record.index)
             continue
-        cx = size[0] / 2 + record.value('position_x')
-        cy = size[1] / 2 + record.value('position_y')
-        x0, x1 = sorted((cx - w * sx / 2, cx + w * sx / 2))
-        y0, y1 = sorted((cy - h * sy / 2, cy + h * sy / 2))
+        cx, cy = record_center(record, size)
+        x0, y0, x1, y1 = quad_bounds[id(record)]
         left, top = max(0, math.floor(x0)), max(0, math.floor(y0))
         right, bottom = min(size[0], math.ceil(x1)), min(size[1], math.ceil(y1))
         if right <= left or bottom <= top:
@@ -75,6 +121,8 @@ def compose_record_preview(record, source, ps2_alpha=True, limit=(260, 110)):
     preview.document = copy(record.document)
     preview.document.edits = record.document.snapshot()
     preview.update({'position_x': 0, 'position_y': 0, 'scale_x': record.value('scale_x') * ratio, 'scale_y': record.value('scale_y') * ratio})
+    cx, cy = record_center(preview, (0, 0))
+    preview.update({'position_x': -cx, 'position_y': -cy})
     size = (math.ceil(width * ratio) + 8, math.ceil(height * ratio) + 8)
     screen, missing, rotated = compose([preview], {record.texture: source}, {record.index}, size, ps2_alpha)
     if rotated:
