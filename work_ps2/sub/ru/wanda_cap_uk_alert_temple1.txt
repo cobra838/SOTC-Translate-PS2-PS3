@@ -17,6 +17,7 @@ button_offset_y = 0
 embedded_color = true
 
 antialias = smooth
+text_blur = 0.35
 #Значения:
 #- sharp — Резкий.
 #- crisp — Чёткий.
@@ -28,7 +29,7 @@ color = #FFFFFFFF
 align = center
 vertical_align = center
 
-margin_x = -1
+margin_x = 0
 margin_y = 0
 line_spacing = 0
 letter_spacing = 0
@@ -69,8 +70,6 @@ repeat_step = 0, 64
 [R1_HANG_ALERT_CAPTION_1]
 rect = 0, 0, 512, 64
 font = Franklin Gothic Medium
-margin_x = -1
-margin_y = 0
 text =
 Удерживайте {R1}, чтобы цепляться за уступы.
 
@@ -78,8 +77,6 @@ text =
 rect = 0, 64, 512, 64
 font = Franklin Gothic Medium
 line_spacing = 2
-margin_y = 0
-margin_x = -1
 text =
 Нажмите {Triangle}, чтобы подпрыгнуть,
 затем удерживайте {R1}, чтобы уцепиться.
@@ -87,10 +84,7 @@ text =
 [R1_MOVE_ALERT_CAPTION]
 rect = 0, 128, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 144
 line_spacing = 2
-margin_y = -2
 text =
 Удерживая {R1}, карабкайтесь
 с помощью {Analog} [левый джойстик].
@@ -98,10 +92,7 @@ text =
 [WEAPON_ALERT_CAPTION]
 rect = 0, 192, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 120
 line_spacing = 2
-margin_y = 0
 text =
 Для смены оружия используйте
 {DpadLeft} [кнопка влево] и {DpadRight} [кнопка вправо].
@@ -109,10 +100,7 @@ text =
 [L1_ALERT_CAPTION]
 rect = 0, 256, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 104
 line_spacing = 2
-margin_y = -3
 text =
 Нажмите {L1}, чтобы посмотреть на колосса.
 Удерживайте {L1}, чтобы следить за ним.
@@ -120,10 +108,7 @@ text =
 [SEARCH_ALERT_CAPTION]
 rect = 0, 320, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 124
 line_spacing = 2
-margin_y = -1
 text =
 На солнце поднимите меч кнопкой {Circle}.
 Посмотрите, куда указывает луч света.
@@ -131,10 +116,7 @@ text =
 [R1_ATTACK_ALERT_CAPTION_1]
 rect = 0, 384, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 106
 line_spacing = 2
-margin_y = 0
 text =
 Держась ({R1}), поднимите меч кнопкой {Square}.
 Снова нажмите {Square}, чтобы нанести укол.
@@ -142,10 +124,7 @@ text =
 [R1_ATTACK_ALERT_CAPTION_2]
 rect = 0, 448, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 110
 line_spacing = 2
-margin_y = 0
 text =
 Атакуйте место, за которое держитесь.
 Чем дольше копите силу, тем больше урон.

@@ -16,7 +16,8 @@ button_font_size = 21.333333333333332
 button_offset_y = 0
 embedded_color = true
 
-antialias = strong
+antialias = smooth
+text_blur = 0.35
 #Значения:
 #- sharp — Резкий.
 #- crisp — Чёткий.
@@ -28,7 +29,7 @@ color = #FFFFFFFF
 align = center
 vertical_align = center
 
-margin_x = -1
+margin_x = 0
 margin_y = 0
 line_spacing = 0
 letter_spacing = 0
@@ -69,18 +70,13 @@ repeat_step = 0, 64
 [JUMP_ALERT_CAPTION]
 rect = 0, 0, 512, 64
 font = Franklin Gothic Medium
-margin_x = 0
-margin_y = 0
 text =
 Нажмите {Triangle}, чтобы прыгнуть.
 
 [RIDE_ALERT_CAPTION]
 rect = 0, 64, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 126
 line_spacing = 2
-margin_y = 1
 text =
 Находясь рядом с конем, нажмите {Triangle},
 чтобы подняться в седло.
@@ -88,10 +84,7 @@ text =
 [ACCEL_ALERT_CAPTION]
 rect = 0, 128, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 90
 line_spacing = 2
-margin_y = -2
 text =
 Пришпорьте коня кнопкой {Cross}. С каждым ударом
 по бокам конь будет бежать быстрее.
@@ -99,10 +92,7 @@ text =
 [BRAKE_ALERT_CAPTION]
 rect = 0, 192, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 112
 line_spacing = 2
-margin_y = -2
 text =
 Управляйте конем левым джойстиком {Analog}.
 Для остановки отклоните {Analog} к себе.
@@ -110,10 +100,7 @@ text =
 [BACKJUMP_ALERT_CAPTION_1]
 rect = 0, 256, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 116
 line_spacing = 2
-margin_y = -2
 text =
 Держась, удерживайте {Triangle}.
 Нацельте прыжок левым джойстиком {Analog}.
@@ -122,8 +109,6 @@ text =
 rect = 0, 320, 512, 64
 font = Franklin Gothic Medium
 line_spacing = 2
-margin_y = -1
-margin_x = 0
 text =
 Отпустите {Triangle}, чтобы прыгнуть
 в выбранном направлении.
@@ -132,8 +117,6 @@ text =
 rect = 0, 384, 512, 64
 font = Franklin Gothic Medium
 line_spacing = 2
-margin_y = -6
-margin_x = 0
 text =
 Нажмите {Start} [кнопка START], чтобы открыть карту
 и увидеть свое местоположение.
@@ -141,8 +124,6 @@ text =
 [R_STICK_ALERT_CAPTION]
 rect = 0, 448, 512, 64
 font = Franklin Gothic Medium
-margin_x = 0
-margin_y = 0
 text =
 Правым джойстиком {Analog} управляйте камерой.
 

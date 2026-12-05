@@ -17,6 +17,7 @@ button_offset_y = 0
 embedded_color = true
 
 antialias = smooth
+text_blur = 0.35
 #Значения:
 #- sharp — Резкий.
 #- crisp — Чёткий.
@@ -28,7 +29,7 @@ color = #FFFFFFFF
 align = center
 vertical_align = center
 
-margin_x = -1
+margin_x = 0
 margin_y = 0
 line_spacing = 0
 letter_spacing = 0
@@ -105,8 +106,6 @@ repeat_step = 0, 64
 rect = 0, 0, 512, 64
 font = Franklin Gothic Medium
 line_spacing = 2
-margin_y = -1
-margin_x = 0
 text =
 Помолитесь ({Circle}) перед статуей колосса
 в святилище, чтобы начать бой на время.
@@ -114,10 +113,7 @@ text =
 [ENDDEMO_ALERT_CAPTION2]
 rect = 0, 64, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 146
 line_spacing = 2
-margin_y = 0
 text =
 Теперь при начале новой игры
 можно выбрать сложный режим.
@@ -125,10 +121,7 @@ text =
 [AVOID_ALERT_CAPTION]
 rect = 0, 128, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 116
 line_spacing = 2
-margin_y = -1
 text =
 Нажмите {R1} и {Triangle} одновременно, чтобы
 выполнить кувырок.
@@ -136,10 +129,7 @@ text =
 [BROWN_HORSE_ALERT_CAPTION_1]
 rect = 0, 192, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 100
 line_spacing = 2
-margin_y = 0
 text =
 Чтобы выбрать гнедого коня, удерживайте {Square}
 при выборе пункта на титульном экране.
@@ -147,10 +137,7 @@ text =
 [BROWN_HORSE_ALERT_CAPTION_2]
 rect = 0, 256, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 96
 line_spacing = 2
-margin_y = -2
 text =
 Чтобы вернуть вороного коня, удерживайте {Square}
 при выборе пункта на титульном экране.
@@ -158,10 +145,7 @@ text =
 [WHITE_HORSE_ALERT_CAPTION_1]
 rect = 0, 320, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 103
 line_spacing = 2
-margin_y = -2
 text =
 Чтобы выбрать белого коня, удерживайте {Circle}
 при выборе пункта на титульном экране.
@@ -169,10 +153,7 @@ text =
 [WHITE_HORSE_ALERT_CAPTION_2]
 rect = 0, 384, 512, 64
 font = Franklin Gothic Medium
-align = left
-margin_x = 96
 line_spacing = 2
-margin_y = -2
 text =
 Чтобы вернуть вороного коня, удерживайте {Circle}
 при выборе пункта на титульном экране.
