@@ -1,0 +1,16 @@
+﻿EU_RU_TXT,US_texture,RU_width,RU_height,US_width,US_height,RU_colors,US_bpp,same_dimensions,original_EU_width,original_EU_height,same_original_EU_US_dimensions,RU_resized_from_original_EU,action
+work_ps2\menu\ru\bonus_font.txt,,256,256,,,16,,,256,256,,False,NO_DIRECT_US_COUNTERPART
+work_ps2\menu\ru\controller_alert_uk.txt,controller_alert,128,128,128,128,16,4,True,128,128,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\end_uk.txt,end_e,64,32,64,32,16,4,True,64,32,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\game_over_layout_uk.txt,game_over_layout_e,128,128,128,128,16,4,True,128,128,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\load_title_font2_uk.txt,load_title_font2_us,512,256,256,256,16,4,False,256,256,True,True,RELAYOUT_TO_US_SIZE
+work_ps2\menu\ru\ntsc_pal_alert_uk.txt,,256,256,,,16,,,256,256,,False,NO_DIRECT_US_COUNTERPART
+work_ps2\menu\ru\ntsc_pal_select_en2.txt,,128,128,,,16,,,128,128,,False,NO_DIRECT_US_COUNTERPART
+work_ps2\menu\ru\option_font2_uk.txt,option_font2_e,256,256,256,256,16,4,True,256,256,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\pause_font3_uk.txt,pause_font3_e,256,256,256,256,16,4,True,256,256,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\progressive_alert_uk.txt,progressive_alert_e,256,256,256,128,16,4,False,256,128,True,True,RELAYOUT_TO_US_SIZE
+work_ps2\menu\ru\progressive_alert_uk.txt,progressive_alert_us,256,256,256,128,16,4,False,256,128,True,True,RELAYOUT_TO_US_SIZE
+work_ps2\menu\ru\progressive_alert_uk.txt,progressive_alert_j,256,256,256,128,16,4,False,256,128,True,True,RELAYOUT_TO_US_SIZE
+work_ps2\menu\ru\save_font2_uk.txt,save_font2_us,256,256,256,256,16,4,True,256,256,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\save_point_font3_uk.txt,save_point_font3_us,256,256,256,256,16,4,True,256,256,True,False,VERIFY_REGIONS_AND_XFF
+work_ps2\menu\ru\time_attack_font_uk.txt,time_attack_font_us,256,128,128,128,16,4,False,128,128,True,True,RELAYOUT_TO_US_SIZE

@@ -1,0 +1,160 @@
+texture = progressive_alert_e
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_10]
+rect = 0, 0, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+ВНИМАНИЕ!
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_17]
+rect = 0, 16, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Если телевизор не поддерживает
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_15]
+rect = 0, 32, 256, 16
+margin_x = 1
+margin_y = 5
+text =
+прогрессивную развертку,
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_11]
+rect = 0, 48, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+экран погаснет. Через несколько
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_7]
+rect = 0, 64, 256, 16
+margin_x = 1
+margin_y = 5
+text =
+восстановится
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_8]
+rect = 0, 80, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Играть с прогрессивной
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_6]
+rect = 0, 96, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+разверткой?
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_TEST_2]
+rect = 0, 112, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Экран переключен в режим
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_TEST_9]
+rect = 0, 128, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+прогрессивной развертки.
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_TEST_7]
+rect = 0, 144, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Сохранить этот режим?
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_14]
+rect = 0, 160, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Да
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_13]
+rect = 0, 176, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+Нет
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_16]
+rect = 0, 192, 256, 16
+margin_x = 1
+margin_y = 2
+text =
+прежний режим.
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_9]
+rect = 32, 208, 64, 16
+margin_x = 1
+margin_y = 5
+text =
+секунд
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_12]
+rect = 0, 208, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000080
+pixels =
+..........
+..........
+..........
+..........
+....11....
+...1111...
+..111111..
+.11111111.
+.11111111.
+.11111111.
+..........
+..........
+..........
+.22.......
+
+
+[US_OPTIONS_LAYOUT_PROGRESSIVE_ALERT_1]
+rect = 16, 208, 8, 6
+shape = rectangle
+color = #00000080

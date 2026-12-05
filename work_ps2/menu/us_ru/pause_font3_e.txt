@@ -1,0 +1,348 @@
+texture = pause_font3_e
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_15]
+rect = 0, 0, 70, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Предметы
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_17]
+rect = 72, 0, 99, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Выйти из игры
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_16]
+rect = 173, 0, 73, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Настройки
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_10]
+rect = 0, 15, 113, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Хотите выйти из
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_14]
+rect = 115, 15, 42, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+игры?
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_1]
+rect = 0, 30, 120, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Шаманская маска
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_2]
+rect = 122, 30, 123, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Свистящая стрела
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_3]
+rect = 0, 45, 82, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Маска Силы
+
+[UK_REPLAY_MODE_PAUSE_ITEM_CHECKBOX_SP1_4]
+rect = 84, 45, 94, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Гарпун Грома
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_5]
+rect = 0, 60, 129, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Маска Могущества
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_6]
+rect = 131, 60, 89, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Глаз колосса
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_7]
+rect = 0, 75, 100, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Маска титанов
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_8]
+rect = 0, 90, 177, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Карта плодовых деревьев
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_9]
+rect = 0, 105, 119, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Шаманский плащ
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_10]
+rect = 0, 120, 200, 15
+margin_x = 1
+margin_y = 0
+outline_width = 0
+text =
+Камень обнаружения ящериц
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_11]
+rect = 0, 135, 83, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Плащ Мощи
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_12]
+rect = 85, 135, 83, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Меч Солнца
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_13]
+rect = 0, 150, 125, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Накидка Отчаяния
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_14]
+rect = 127, 150, 96, 14
+margin_x = 1
+margin_y = 0
+outline_width = 0
+text =
+Плащ Обмана
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_15]
+rect = 0, 165, 153, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Вспыхивающая стрела
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_16]
+rect = 155, 165, 97, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Меч королевы
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_13]
+rect = 0, 180, 20, 15
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Да
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_12]
+rect = 22, 180, 27, 14
+margin_x = 1
+margin_y = 1
+outline_width = 0
+text =
+Нет
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_22]
+rect = 0, 195, 144, 17
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+Карта: перемещение
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_6]
+rect = 146, 195, 92, 17
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+Подтвердить
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_56]
+rect = 13, 212, 45, 16
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+Назад
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_23]
+rect = 60, 212, 152, 17
+margin_x = 1
+margin_y = 0
+outline_width = 1
+text =
+Приблизить/отдалить
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_26]
+rect = 0, 230, 88, 17
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+Правый стик
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_25]
+rect = 126, 230, 47, 15
+margin_x = 1
+margin_y = 1
+outline_width = 1
+text =
+Левый
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_11]
+rect = 177, 15, 11, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+...........
+...........
+...........
+..111......
+..1111.....
+..11111....
+..111111...
+..1111111..
+..111111...
+..11111....
+..1111.....
+..111......
+...........
+...........
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_18]
+rect = 189, 15, 14, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+..............
+..............
+..1111111111..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1........1..
+..1111111111..
+..............
+..............
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP0_2]
+rect = 205, 15, 14, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFE
+pixels =
+..............
+..............
+..1111111111..
+..11......11..
+..1.1....1.1..
+..1..1111..1..
+..1..1111..1..
+..1..1111..1..
+..1..1111..1..
+..1.1....1.1..
+..11......11..
+..1111111111..
+..............
+..............
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_3]
+rect = 225, 15, 10, 14
+shape = bitmap
+pixel_palette = #00000000; #00000088; #020202FC; #828282FC; #FFFFFFFE; #3D3D3DFE; #00000042
+pixels =
+..........
+..........
+..........
+..........
+1222222221
+1344444431
+1533333351
+1222222221
+1344444431
+1533333351
+6111111116
+..........
+..........
+..........

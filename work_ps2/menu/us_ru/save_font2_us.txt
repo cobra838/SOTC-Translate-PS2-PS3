@@ -1,0 +1,336 @@
+texture = save_font2_us
+canvas_width = 256
+canvas_height = 256
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = Lucida Sans Unicode
+font_size = 13.5
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 0
+margin_y = 0
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_mode = distance
+glow_radius = 0
+glow_spread = 0
+glow_strength = 1
+glow_noise = 0
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 13.5
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_10]
+rect = 0, 0, 73, 15
+margin_x = 1
+margin_y = 1
+text =
+Повторить
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_13]
+rect = 74, 0, 148, 15
+margin_x = 1
+margin_y = 1
+text =
+не отформатирована.
+
+[UK_SAVE_SEQUENCE_LAYOUT_CONTINUE_GAME_14]
+rect = 223, 0, 33, 15
+margin_x = 1
+margin_y = 4
+text =
+игру
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_6]
+rect = 0, 16, 160, 14
+margin_x = 1
+margin_y = 1
+text =
+Недостаточно места на
+
+[UK_SAVE_SEQUENCE_LAYOUT_SAVEFILE_OVERWRITE_ALERT_13]
+rect = 161, 16, 94, 15
+margin_x = 1
+margin_y = 1
+text =
+Перезаписать
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_8]
+rect = 0, 32, 128, 15
+margin_x = 1
+margin_y = 1
+text =
+карте памяти (PS2)
+
+[UK_SAVE_SEQUENCE_LAYOUT_MEMOCA_ACCESS_FAIL_18]
+rect = 129, 32, 117, 15
+margin_x = 1
+margin_y = 0
+text =
+Ошибка доступа!
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_3]
+rect = 0, 48, 148, 15
+margin_x = 1
+margin_y = 1
+text =
+Для сохранения игры
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_19]
+rect = 149, 48, 20, 15
+margin_x = 1
+margin_y = 1
+text =
+Да
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVING_ALERT_16]
+rect = 170, 48, 76, 15
+margin_x = 1
+margin_y = 4
+text =
+из разъема
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_2]
+rect = 0, 64, 68, 15
+margin_x = 1
+margin_y = 0
+text =
+требуется
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_14]
+rect = 69, 64, 128, 15
+margin_x = 1
+margin_y = 1
+text =
+Карта памяти (PS2)
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_5]
+rect = 0, 80, 22, 14
+margin_x = 1
+margin_y = 1
+text =
+КБ.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_12]
+rect = 23, 80, 149, 15
+margin_x = 1
+margin_y = 4
+text =
+и повторите попытку.
+
+[UK_SAVE_SEQUENCE_LAYOUT_SAVE_START_ALERT_10]
+rect = 173, 80, 80, 15
+margin_x = 1
+margin_y = 1
+text =
+Сохранить?
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH1AND2_15]
+rect = 0, 96, 14, 14
+margin_x = 1
+margin_y = 1
+text =
+2.
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATED_10]
+rect = 15, 96, 197, 15
+margin_x = 1
+margin_y = 1
+text =
+Форматирование завершено.
+
+[atlas_178_0_38_15]
+rect = 213, 96, 38, 15
+shape = bitmap
+pixel_palette = #00000000; #FFFFFF28; #FFFFFF90; #FFFFFFC0; #FFFFFFA0; #FFFFFF5A; #FFFFFF40; #FFFFFF80; #FFFFFFFF; #FFFFFFB0; #FFFFFFF0; #FFFFFFD0; #FFFFFF70; #FFFFFF10; #FFFFFFE0
+pixels =
+......................................
+...12345.......236....................
+...734881......889....................
+......A87......882....................
+.....4886......B8C....................
+....6884.......986....................
+....38BD.......78D....................
+....985........6E.....................
+....1982.......D2.....................
+.....11........16.......16.......15...
+....6881.......E87.....DA8C.....1A81..
+....6881.......A82.....DA8C.....58A...
+.....66........15.......15......485...
+................................E4....
+....................D661.......1ED....
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_11]
+rect = 0, 112, 158, 15
+margin_x = 1
+margin_y = 1
+text =
+Нет карты памяти (PS2)
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_10]
+rect = 159, 112, 80, 15
+margin_x = 1
+margin_y = 4
+text =
+не удалось.
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOT_ENOUGH_SP0_1]
+rect = 240, 112, 13, 14
+margin_x = 1
+margin_y = 1
+text =
+1.
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_NOTHING_1]
+rect = 0, 128, 26, 14
+margin_x = 1
+margin_y = 4
+text =
+или
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_16]
+rect = 27, 128, 228, 15
+margin_x = 1
+margin_y = 1
+text =
+и не выключайте/перезапускайте
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_11]
+rect = 0, 144, 124, 15
+margin_x = 1
+margin_y = 1
+text =
+Отформатировать
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_18]
+rect = 125, 144, 131, 15
+margin_x = 1
+margin_y = 1
+text =
+карту памяти (PS2),
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_ALERT_12]
+rect = 0, 160, 9, 14
+margin_x = 1
+margin_y = 1
+text =
+?
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_10]
+rect = 10, 160, 197, 15
+margin_x = 1
+margin_y = 1
+text =
+контроллер (DUALSHOCK®2),
+
+[UK_SAVE_SEQUENCE_LAYOUT_SLOT_SELECT_11]
+rect = 208, 160, 48, 14
+margin_x = 1
+margin_y = 1
+text =
+Разъем
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_19]
+rect = 0, 176, 98, 14
+margin_x = 1
+margin_y = 1
+text =
+Не извлекайте
+
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVING_ALERT_19]
+rect = 99, 176, 152, 15
+margin_x = 1
+margin_y = 1
+text =
+Сохранение данных...
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_12]
+rect = 0, 192, 81, 14
+margin_x = 1
+margin_y = 1
+text =
+аналоговый
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_14]
+rect = 82, 192, 172, 15
+margin_x = 1
+margin_y = 1
+text =
+в разъеме MEMORY CARD
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMATING_11]
+rect = 0, 208, 60, 14
+margin_x = 1
+margin_y = 4
+text =
+консоль.
+
+[UK_SAVE_SEQUENCE_LAYOUT_BACKHOME_NO_MEMOCA_11]
+rect = 61, 208, 195, 15
+margin_x = 1
+margin_y = 0
+text =
+Продолжить без сохранения
+
+[UK_LOAD_SEQUENCE_LAYOUT_MEMOCA_FORMAT_FAIL_13]
+rect = 0, 224, 73, 15
+margin_x = 1
+margin_y = 1
+text =
+Проверьте
+
+[UK_SAVE_SEQUENCE_LAYOUT_SAVEFILE_OVERWRITE_ALERT_12]
+rect = 74, 224, 146, 15
+margin_x = 1
+margin_y = 4
+text =
+сохраненные данные
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_13]
+rect = 221, 224, 12, 14
+margin_x = 1
+margin_y = 1
+text =
+#
+
+[UK_BOOT_ALERT_LAYOUT_MEMOCA_ERROR_12]
+rect = 234, 224, 13, 14
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+.............
+.............
+...111.......
+...1111......
+...11111.....
+...111111....
+...1111111...
+...111111....
+...11111.....
+...1111......
+...111.......
+.............
+.............
+.............
+
+[UK_SAVE_SEQUENCE_LAYOUT_MEMOCA_CHECK_18]
+rect = 0, 240, 67, 15
+margin_x = 1
+margin_y = 1
+text =
+Проверка
+
