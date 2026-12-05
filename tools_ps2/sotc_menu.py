@@ -3,6 +3,7 @@
 Global settings before the first [block]:
 texture (required): Output name, with no extension or ending in .nto or .png. Output is always PNG; no source image or NTO is opened.
 canvas_width (512), canvas_height (256): Logical canvas dimensions in pixels.
+palette_cycle (empty): explicit indexed palette, transparent entry first; maps text horizontally through its visible entries for NTO palette animation.
 strip_width (0): 0 keeps the canvas layout. A positive width cuts the finished canvas into vertical strips and stacks them top to bottom, as in ICO subtitles.
 For scei_C_l use canvas_width = 512, canvas_height = 16, strip_width = 128: output is 128x64.
 Rectangles and text placement refer to the logical canvas, before packing.
@@ -764,7 +765,7 @@ def rewrite_txt(source: Path, target: Path, updates: list[dict], *, menu: bool=F
         stream.write((b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + ''.join(result).encode('utf-8'))
     print(f'Created {target} (scaled settings)')
 STYLE_KEYS = {field.name for field in fields(Settings)} - {'canvas_width', 'canvas_height', 'background', 'alpha', 'color_mode'}
-SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode', 'strip_width'}
+SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode', 'strip_width', 'palette_cycle'}
 
 @dataclass
 class Block:
@@ -789,6 +790,7 @@ class Menu:
     alpha: int = 128
     color_mode: str = 'indexed'
     strip_width: int = 0
+    palette_cycle: tuple = ()
 
 def value_for(key: str, value: str, settings: Settings):
     if len(value) >= 2 and value[0] in '"\'' and (value[-1] == value[0]):
@@ -824,7 +826,7 @@ def validate_style(s: Settings) -> None:
 
 def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_keys: str | None=None, updates: list | None=None) -> Menu:
     defaults = Settings(font_size=15.0, margin_x=0, margin_y=0)
-    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed', 'strip_width': 0}
+    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed', 'strip_width': 0, 'palette_cycle': ''}
     assigned = set()
     names = set()
     raw_blocks = []
@@ -900,7 +902,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
                 settings = defaults if current is None else current['settings']
                 setattr(settings, key, value_for(key, value, settings))
             elif key in SHEET_KEYS and current is None:
-                if key in ('texture', 'color_mode', 'colors'):
+                if key in ('texture', 'color_mode', 'colors', 'palette_cycle'):
                     sheet[key] = value.strip('"\'')
                 else:
                     sheet[key] = int(value)
@@ -1013,7 +1015,10 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
         while lines and (not lines[-1].strip()):
             lines.pop()
         blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step'], raw['pixel_palette']))
-    return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'], strip_width)
+    cycle = tuple(rgba(value.strip()) for value in sheet['palette_cycle'].split(';') if value.strip())
+    if cycle and (sheet['color_mode'] != 'indexed' or len(cycle) != sheet['colors'] or cycle[0][3] != 0 or any(color[3] == 0 for color in cycle[1:])):
+        raise ValueError('palette_cycle requires indexed mode, colors entries, transparent entry 0 and visible remaining entries')
+    return Menu(Path(sheet['texture']).with_suffix('.png').name, width, height, sheet['colors'], blocks, sheet['alpha'], sheet['color_mode'], strip_width, cycle)
 
 def render_block(block: Block, font_spec, force: bool, button_font_spec=None) -> tuple[Image.Image, float]:
     s = block.settings
@@ -1323,7 +1328,16 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
         else:
             canvas.alpha_composite(tile, block.rect[:2])
             print(f'[{block.name}]: rect={block.rect}, font_size={size:g}')
-    if menu.color_mode == 'rgba':
+    if menu.palette_cycle:
+        # Preserve palette indices, including duplicate endpoint colors: the NTO
+        # runtime rotates these entries, so ordinary quantization loses the effect.
+        palette = menu.palette_cycle
+        coverage = canvas.getchannel('A').tobytes()
+        indices = bytes(1 + min(len(palette) - 2, (i % menu.width) * (len(palette) - 1) // menu.width) if a >= 128 else 0 for i, a in enumerate(coverage))
+        image = Image.frombytes('P', canvas.size, indices)
+        image.putpalette([c for entry in palette for c in entry[:3]])
+        image.info['transparency'] = bytes(round(entry[3] * menu.alpha / 255) for entry in palette)
+    elif menu.color_mode == 'rgba':
         image = rgba_png(canvas, menu.alpha)
     else:
         image = indexed_png(canvas, menu.colors, fixed_colors, menu.alpha)

@@ -1,0 +1,122 @@
+texture = choose_language
+canvas_width = 128
+canvas_height = 128
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../fonts/LibertinusSans-Bold.ttf
+font_size = 15
+font_scale_x = 100
+bold = false
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 1
+margin_y = 1
+
+line_spacing = 0
+letter_spacing = 0
+
+outline_width = 0
+glow_radius = 0
+
+wrap = false
+overflow = error
+min_font_size = 15
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_CH_2]
+rect = 0, 0, 64, 17
+text =
+Japanese
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_EU_3]
+rect = 65, 0, 63, 17
+text =
+Русский
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_EU_5]
+rect = 0, 18, 64, 17
+text =
+Français
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_EU_2]
+rect = 65, 18, 63, 17
+text =
+Deutsch
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_EU_4]
+rect = 0, 36, 64, 17
+text =
+Italiano
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_EU_1]
+rect = 65, 36, 63, 17
+text =
+Español
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_CH_1]
+rect = 0, 54, 64, 17
+font = Microsoft JhengHei
+text =
+繁體中文
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_CH_3]
+rect = 0, 90, 101, 17
+text =
+Please choose
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_CH_5]
+rect = 0, 108, 68, 17
+text =
+language.
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_CH_10]
+rect = 119, 108, 9, 17
+shape = bitmap
+pixel_palette = #070C05EC; #0B2D05B0; #124F0C78; #16700C3A; #44533FD6; #18910DFF; #1A910D00; #567C51A6; #4DA7443A; #84977FCE; #02FC0100; #80C07A72; #A9C1A5C8; #C9D9C6D4; #EBEDE9F2; #FFFFFFFF
+pixels =
+666666666
+666666666
+666666666
+6fff66666
+6ffff6666
+6fffff666
+6ffffff66
+6ffffff06
+6fffff006
+6ffff0066
+6fff00666
+660006666
+666666666
+666666666
+666666666
+666666666
+666666666
+
+[COMMON_CHOOSE_LANGUAGE_LAYOUT_BG_1]
+rect = 102, 109, 14, 15
+shape = bitmap
+pixel_palette = #070C05EC; #0B2D05B0; #124F0C78; #16700C3A; #44533FD6; #18910DFF; #1A910D00; #567C51A6; #4DA7443A; #84977FCE; #02FC0100; #80C07A72; #A9C1A5C8; #C9D9C6D4; #EBEDE9F2; #FFFFFFFF
+pixels =
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+55555555555555
+

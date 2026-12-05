@@ -1,0 +1,60 @@
+texture = loading
+canvas_width = 95
+canvas_height = 16
+strip_width = 64
+alpha = 128
+color_mode = indexed
+colors = 16
+palette_cycle = #01002A00; #303030FF; #4D4D4DFF; #6A6A6AFF; #888888FF; #A5A5A5FF; #C3C3C3FF; #E0E0E0FF; #FFFFFFFF; #C1C1C1FF; #838383FF; #444444FF; #404040FF; #3B3B3BFF; #363636FF; #303030FF
+
+font = Lucida Sans Unicode
+font_size = 13
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+# smooth, sharp, crisp, strong, none
+color = #FFFFFFFF
+align = left
+
+vertical_align = top
+margin_x = 1
+margin_y = 1
+
+line_spacing = 0
+letter_spacing = 1
+
+outline_width = 0
+glow_radius = 0
+
+wrap = false
+overflow = error
+min_font_size = 1
+
+[UK_LOADING_LOADING_2]
+rect = 0, 0, 76, 16
+text =
+ЗАГРУЗКА
+
+[UK_LOADING_LOADING_1]
+rect = 68, 0, 19, 16
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF
+pixels =
+...................
+...................
+...................
+...................
+.....1.....1.....1.
+....111...111...111
+.....1.....1.....1.
+...................
+...................
+...................
+...................
+...................
+...................
+...................
+...................
+...................
