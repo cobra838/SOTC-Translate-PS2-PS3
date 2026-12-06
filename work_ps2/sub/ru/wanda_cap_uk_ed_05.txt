@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,7 +33,7 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [ED_S7_CUT5_CAPTION_3]
 rect = 0, 0, 512, 64
@@ -46,7 +46,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = 3
 margin_y = -2
-line_spacing = 2
 text =
 Если в этих запечатанных землях вообще
 возможно продолжить существовать…
@@ -55,7 +54,6 @@ text =
 rect = 0, 192, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Тогда, возможно, однажды ты сможешь
 искупить все, что совершил.

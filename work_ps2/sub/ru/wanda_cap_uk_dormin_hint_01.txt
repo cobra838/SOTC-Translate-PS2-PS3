@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = -4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,12 +33,11 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [MINO_A_HINT1_CAPTION]
 rect = 0, 0, 512, 64
 margin_y = 0
-line_spacing = 2
 margin_x = -2
 text =
 Чтобы достичь уязвимых мест колосса,
@@ -48,7 +47,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Ударь его по ноге, чтобы
 прорезать себе путь…
@@ -57,7 +55,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = -1
 margin_y = 0
-line_spacing = 2
 text =
 Область, излучающая свет, -
 его уязвимое место…
@@ -73,7 +70,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Кажется, у него
 хрупкие доспехи...
@@ -82,7 +78,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = -4
 margin_y = 2
-line_spacing = 2
 text =
 Меч колосса
 станет твоим путем…
@@ -91,7 +86,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Используй лук и стрелы,
 чтобы привлечь внимание колосса…
@@ -100,7 +94,6 @@ text =
 rect = 0, 448, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = -2
 text =
 Встань на платформу на поверхности
 озера, чтобы колосс направил туда атаку…

@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,7 +33,7 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [NEXT_EEL_C4_CAPTION_2]
 rect = 0, 0, 512, 64
@@ -46,7 +46,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = -3
 margin_y = 0
-line_spacing = 2
 text =
 Могучая рябь
 прокатывается под водой...
@@ -55,7 +54,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 3
 margin_y = -3
-line_spacing = 2
 text =
 Гигантский полог
 вздымается в небеса...
@@ -64,7 +62,6 @@ text =
 rect = 0, 192, 512, 64
 margin_x = 7
 margin_y = -3
-line_spacing = 2
 text =
 Гнев спящего гиганта
 сотрясает землю...
@@ -73,7 +70,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = 2
 text =
 Бесконечные пустынные земли...
 След гиганта теряется в небе...
@@ -89,7 +85,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 2
 margin_y = 0
-line_spacing = 2
 text =
 Хвост, попавший в ловушку в сосуде
 где-то в чаще леса...

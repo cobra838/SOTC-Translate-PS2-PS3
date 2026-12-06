@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,13 +33,12 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [NEXT_POSEIDON_C4_CAPTION_2]
 rect = 0, 0, 512, 64
 margin_x = 6
 margin_y = 0
-line_spacing = 2
 text =
 Над озером парит Парадиз... Молчаливое
 создание, вооруженное громом...
@@ -48,7 +47,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Пройди по движущемуся мосту, чтобы
 перебраться на более высокое место.
@@ -64,7 +62,6 @@ text =
 rect = 0, 192, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Запечатанный город
 по ту сторону пролива...
@@ -80,7 +77,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Гигант упал
 в долину...
@@ -89,7 +85,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 5
 margin_y = 0
-line_spacing = 2
 text =
 Он как будто сторожит
 разрушенный город...

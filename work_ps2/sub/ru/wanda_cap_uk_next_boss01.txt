@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,7 +33,7 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [atlas_0_0_512_64]
 rect = 0, 0, 512, 64
@@ -54,7 +54,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = 2
 text =
 В пещере у моря...
 медленно движется...
@@ -70,7 +69,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 8
 margin_y = 0
-line_spacing = 2
 text =
 В стране необъятных зеленых полей...
 Путь укажет ряд могил...
@@ -79,7 +77,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Колосс и вправду огромен,
 но страха не вселяет.
@@ -88,7 +85,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 5
 margin_y = 0
-line_spacing = 2
 text =
 Земля, где деревья не могут расти...
 Колосс спит на дне высохшего озера...

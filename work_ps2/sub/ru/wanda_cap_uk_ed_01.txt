@@ -32,7 +32,7 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [HOME_CHASE_C3_CAPTION]
 rect = 0, 0, 512, 64
@@ -59,7 +59,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = -3
 margin_y = 0
-line_spacing = 2
 text =
 Не могу поверить...
 Так, значит, это был ты.
@@ -67,7 +66,6 @@ text =
 [ED_S1_CUT18_CAPTION_2]
 rect = 0, 448, 512, 64
 margin_x = 0
-line_spacing = 2
 margin_y = 0
 text =
 Ты хоть представляешь,

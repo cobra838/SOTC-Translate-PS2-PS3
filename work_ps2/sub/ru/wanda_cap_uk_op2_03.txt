@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,13 +33,12 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [DEMO2_CUT37_1_CAPTION_1]
 rect = 0, 0, 512, 64
 margin_x = 4
 margin_y = 0
-line_spacing = 2
 text =
 Однако с этим мечом…
 есть шанс, что это возможно.
@@ -55,7 +54,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 2
 margin_y = 0
-line_spacing = 2
 text =
 Разумеется, лишь в том случае, если
 ты сумеешь выполнить просьбу нашу.
@@ -71,7 +69,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 7
 margin_y = 0
-line_spacing = 2
 text =
 Видишь этих истуканов, что вдоль стены
 стоят?.. Все их ты должен разрушить.
@@ -80,7 +77,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = 7
 margin_y = 0
-line_spacing = 2
 text =
 Но разрушить их невозможно - во всяком
 случае, руками простого смертного…

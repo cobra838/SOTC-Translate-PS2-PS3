@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,7 +33,7 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [ED_S2_CUT21_CAPTION_3]
 rect = 0, 0, 512, 64
@@ -53,7 +53,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 2
 margin_y = -2
-line_spacing = 2
 text =
 Запечатайте все
 святилище, пока не стало слишком поздно!
@@ -83,7 +82,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Отныне никто больше
 не вступит в это место.

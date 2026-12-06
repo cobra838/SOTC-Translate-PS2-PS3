@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = 4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,13 +33,12 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [BOSS_EYE_CAPTION_2]в ремастере: Используя его,\nты будешь напоминать,
 rect = 0, 0, 512, 64
 margin_x = -2
 margin_y = -1
-line_spacing = 2
 text =
 Используя его
 рядом с колоссом,
@@ -48,7 +47,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = 6
 margin_y = -4
-line_spacing = 3
 text =
 ты сможешь видеть то,
 что видит колосс...
@@ -57,7 +55,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 4
 margin_y = -2
-line_spacing = 2
 text =
 Это
 Маска титанов...
@@ -66,7 +63,6 @@ text =
 rect = 0, 192, 512, 64
 margin_x = -1
 margin_y = 0
-line_spacing = 2
 text =
 Надев ее,
 ты обретешь силу
@@ -75,7 +71,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 наносить колоссу
 более глубокие раны...
@@ -84,7 +79,6 @@ text =
 rect = 0, 320, 512, 64
 margin_x = 3
 margin_y = 0
-line_spacing = 2
 text =
 Это
 карта плодовых деревьев...
@@ -93,7 +87,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 1
 margin_y = -5
-line_spacing = 2
 text =
 С ее помощью
 ты сможешь
@@ -102,7 +95,6 @@ text =
 rect = 0, 448, 512, 64
 margin_x = 2
 margin_y = 0
-line_spacing = 3
 text =
 значительно легче находить
 плодовые деревья.

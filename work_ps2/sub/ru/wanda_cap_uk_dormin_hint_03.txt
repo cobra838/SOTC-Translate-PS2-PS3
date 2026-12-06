@@ -17,7 +17,7 @@ vertical_align = center
 
 margin_x = 0
 margin_y = 0
-line_spacing = -4
+line_spacing = 2
 letter_spacing = 0
 
 outline_width = 0
@@ -33,13 +33,12 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = false
+debug_bounds = true
 
 [YAMO_HINT1_CAPTION]
 rect = 0, 0, 512, 64
 margin_x = 2
 margin_y = -2
-line_spacing = 2
 text =
 Вымани его
 на более высокую поверхность…
@@ -48,7 +47,6 @@ text =
 rect = 0, 64, 512, 64
 margin_x = 0
 margin_y = 0
-line_spacing = 2
 text =
 Найди способ воспрепятствовать
 быстроте его движений…
@@ -57,7 +55,6 @@ text =
 rect = 0, 128, 512, 64
 margin_x = 3
 margin_y = 0
-line_spacing = 2
 text =
 Мощь земли может потрясти
 даже колосса…
@@ -66,7 +63,6 @@ text =
 rect = 0, 192, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Целься в ноги, поддерживающие
 тело плавающего колосса…
@@ -75,7 +71,6 @@ text =
 rect = 0, 256, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Твои ноги, скорее всего, не успеют
 унести тебя от опасности…
@@ -91,7 +86,6 @@ text =
 rect = 0, 384, 512, 64
 margin_x = 1
 margin_y = 0
-line_spacing = 2
 text =
 Возможно, у тебя получится использовать
 огненный постамент…

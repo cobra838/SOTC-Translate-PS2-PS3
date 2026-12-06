@@ -46,7 +46,7 @@ color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
 vertical_align (center): top/center/bottom within rect.
 margin_x, margin_y (0): Signed placement; with center, positive shifts right/down; with left/right/top/bottom, an inset from that edge.
-line_spacing (2): Signed gap between outlined line boxes; negative values overlap lines.
+line_spacing (2): Added to the font line height for a constant baseline-to-baseline step; negative values bring baselines closer.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
 glow_mode (gaussian): contour fades outward from the nearest glyph boundary without accumulating neighboring shadows; gaussian expands and blurs the combined antialiased glyph coverage taken before text_blur; distance uses radial falloff with accumulated opacity where separate contours overlap.
@@ -275,9 +275,10 @@ def _draw_glyph_mask(text, font, settings, stroke, synthetic_italic, return_offs
     return (image, offset) if return_offset else image
 
 
-def _glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
+def _glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool, return_offset=False):
     if not text:
-        return Image.new('RGBA' if settings.embedded_color else 'L', (1, max(1, math.ceil(font.size))))
+        image = Image.new('RGBA' if settings.embedded_color else 'L', (1, max(1, math.ceil(font.size))))
+        return (image, (0, -font.getmetrics()[0])) if return_offset else image
     if synthetic_bold:
         # Render the fractional contour expansion before reducing to canvas pixels.
         # Cap the oversampling factor for large text to avoid multiplying its memory use.
@@ -285,18 +286,21 @@ def _glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, syn
         large_font = font.font_variant(size=font.size * scale)
         large_settings = replace(settings, font_scale_x=100, letter_spacing=settings.letter_spacing * scale)
         stroke = round(faux_bold_radius(font.size) * scale)
-        image = _draw_glyph_mask(text, large_font, large_settings, stroke, synthetic_italic, pixel_grid=scale)
+        image, offset = _draw_glyph_mask(text, large_font, large_settings, stroke, synthetic_italic, return_offset=True, pixel_grid=scale)
         width = max(1, round(image.width * settings.font_scale_x / (100 * scale)))
         height = max(1, round(image.height / scale))
-        return image.resize((width, height), Image.Resampling.BOX)
-    image = _draw_glyph_mask(text, font, settings, 0, synthetic_italic)
+        image = image.resize((width, height), Image.Resampling.BOX)
+        offset = (round(offset[0] * settings.font_scale_x / (100 * scale)), round(offset[1] / scale))
+        return (image, offset) if return_offset else image
+    image, offset = _draw_glyph_mask(text, font, settings, 0, synthetic_italic, return_offset=True)
     if settings.font_scale_x != 100:
         scaled_width = max(1, round(image.width * settings.font_scale_x / 100))
         large_font = font.font_variant(size=font.size * 4)
         large_settings = replace(settings, font_scale_x=100, letter_spacing=settings.letter_spacing * 4)
         large_mask = _glyph_mask(text, large_font, large_settings, synthetic_bold, synthetic_italic)
         image = large_mask.resize((scaled_width, image.height), Image.Resampling.BOX)
-    return image
+        offset = (round(offset[0] * settings.font_scale_x / 100), offset[1])
+    return (image, offset) if return_offset else image
 
 
 def antialias_glyph(image: Image.Image, mode: str) -> Image.Image:
@@ -317,9 +321,10 @@ def antialias_glyph(image: Image.Image, mode: str) -> Image.Image:
     return image.point(table)
 
 
-def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool) -> Image.Image:
-    image = _glyph_mask(text, font, settings, synthetic_bold, synthetic_italic)
-    return antialias_glyph(image, settings.antialias)
+def glyph_mask(text: str, font: ImageFont.FreeTypeFont, settings: Settings, synthetic_bold: bool, synthetic_italic: bool, return_offset=False):
+    image, offset = _glyph_mask(text, font, settings, synthetic_bold, synthetic_italic, return_offset=True)
+    image = antialias_glyph(image, settings.antialias)
+    return (image, offset) if return_offset else image
 
 
 BUTTON_NAMES = ('L1', 'L2', 'R1', 'R2', 'Triangle', 'Circle', 'Cross', 'Square', 'Analog', 'Start', 'Select', 'Dpad', 'DpadUp', 'DpadLeft', 'DpadDown', 'DpadRight', 'L3', 'R3')
@@ -328,7 +333,7 @@ BUTTON_CODES.update({name: BUTTON_CODES['dpad' + name] for name in ('up', 'left'
 BUTTON_TOKEN = re.compile(r'\{([A-Za-z0-9_]+)\}')
 
 
-def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False):
+def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False, return_offset=False):
     runs = []
     start = 0
     for match in BUTTON_TOKEN.finditer(text):
@@ -379,7 +384,8 @@ def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False)
         count += len(part)
     if not placed:
         empty = Image.new('RGBA', (1, max(1, math.ceil(font.size))))
-        return (empty, empty.copy(), empty.copy()) if separate else empty
+        result = (empty, empty.copy(), empty.copy()) if separate else empty
+        return (result, (0, -font.getmetrics()[0])) if return_offset else result
     left = min(x for _, x, _ in placed)
     right = max(x + image.width for image, x, _ in placed)
     top = min(y for _, _, y in placed)
@@ -393,6 +399,7 @@ def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False)
         if separate:
             (button_image if is_button else text_image).alpha_composite(image, position)
     box = result.getbbox()
+    offset = (left + box[0], top + box[1]) if box else (0, -font.getmetrics()[0])
     result = result.crop(box) if box else Image.new('RGBA', (1, max(1, math.ceil(font.size))))
     if separate:
         text_image = text_image.crop(box) if box else Image.new('RGBA', result.size)
@@ -402,13 +409,14 @@ def mixed_glyph(text, font, settings, bold, italic, button_font, separate=False)
         if separate:
             text_image = text_image.resize(result.size, Image.Resampling.BOX)
             button_image = button_image.resize(result.size, Image.Resampling.BOX)
-    return (result, text_image, button_image) if separate else result
+    result = (result, text_image, button_image) if separate else result
+    return (result, offset) if return_offset else result
 
 
-def line_glyph(text, font, settings, bold, italic, button_font):
+def line_glyph(text, font, settings, bold, italic, button_font, return_offset=False):
     if button_font is not None:
-        return mixed_glyph(text, font, settings, bold, italic, button_font)
-    return glyph_mask(text, font, settings, bold, italic)
+        return mixed_glyph(text, font, settings, bold, italic, button_font, return_offset=return_offset)
+    return glyph_mask(text, font, settings, bold, italic, return_offset=return_offset)
 
 def wrapped_lines(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold: bool, italic: bool, width: int, button_font=None) -> list[str]:
     lines = []
@@ -569,15 +577,18 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     colored_text = settings.embedded_color or button_font is not None
     radius = settings.outline_width
     masks = []
+    baseline_offsets = []
     color_lines = []
     split_lines = []
     separate_buttons = settings.text_blur > 0 and button_font is not None
     for line in lines:
         if separate_buttons:
-            glyph, text_image, button_image = mixed_glyph(line, font, settings, bold, italic, button_font, separate=True)
+            images, offset = mixed_glyph(line, font, settings, bold, italic, button_font, separate=True, return_offset=True)
+            glyph, text_image, button_image = images
             split_lines.append((text_image, button_image))
         else:
-            glyph = line_glyph(line, font, settings, bold, italic, button_font)
+            glyph, offset = line_glyph(line, font, settings, bold, italic, button_font, return_offset=True)
+        baseline_offsets.append(offset[1] - radius)
         color_lines.append(glyph if colored_text else None)
         if colored_text:
             glyph = glyph.getchannel('A')
@@ -589,11 +600,9 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     glow_reach = settings.glow_radius * (4 if settings.glow_mode == 'gaussian' else 1)
     pad = math.ceil(glow_reach) + glow_pad + math.ceil(settings.text_blur * 4) + 2
     body_width = max((m.width for m, _ in masks))
-    positions = []
-    cursor = 0
-    for fill, _ in masks:
-        positions.append(cursor)
-        cursor += fill.height + settings.line_spacing
+    # Keep one typographic line advance, independent of each phrase's ascenders and descenders. Tight glyph crops retain their original baseline offsets.
+    line_advance = font.font.height + 2 * radius + settings.line_spacing
+    positions = [i * line_advance + offset for i, offset in enumerate(baseline_offsets)]
     top = min(positions)
     bottom = max(y + fill.height for y, (fill, _) in zip(positions, masks))
     body_height = bottom - top
