@@ -18,6 +18,7 @@ vertical_align = center
 margin_x = 0
 margin_y = 0
 line_spacing = 2
+line_spacing_mode = baseline
 letter_spacing = 0
 
 outline_width = 0

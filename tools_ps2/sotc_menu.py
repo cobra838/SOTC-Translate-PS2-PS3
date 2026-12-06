@@ -46,7 +46,8 @@ color (#FFFFFFFF): Text or rectangle fill RGBA, in #RRGGBBAA format.
 align (center): left/center/right within rect.
 vertical_align (center): top/center/bottom within rect.
 margin_x, margin_y (0): Signed placement; with center, positive shifts right/down; with left/right/top/bottom, an inset from that edge.
-line_spacing (2): Added to the font line height for a constant baseline-to-baseline step; negative values bring baselines closer.
+line_spacing (2): Signed gap between outlined line boxes in bounds mode; added to the font line height in baseline mode.
+line_spacing_mode (bounds): bounds measures line_spacing between outlined line boxes; baseline uses a constant baseline-to-baseline step independent of the text.
 letter_spacing (0): Extra spacing before horizontal scaling; may be negative.
 outline_width (1), outline_color (#000000FF): Outline radius/color.
 glow_mode (gaussian): contour fades outward from the nearest glyph boundary without accumulating neighboring shadows; gaussian expands and blurs the combined antialiased glyph coverage taken before text_blur; distance uses radial falloff with accumulated opacity where separate contours overlap.
@@ -107,6 +108,7 @@ class Settings:
     margin_x: int = 8
     margin_y: int = 2
     line_spacing: int = 2
+    line_spacing_mode: str = 'bounds'
     letter_spacing: float = 0.0
     outline_width: int = 1
     outline_color: str = '#000000FF'
@@ -600,9 +602,16 @@ def text_layer(text: str, font: ImageFont.FreeTypeFont, settings: Settings, bold
     glow_reach = settings.glow_radius * (4 if settings.glow_mode == 'gaussian' else 1)
     pad = math.ceil(glow_reach) + glow_pad + math.ceil(settings.text_blur * 4) + 2
     body_width = max((m.width for m, _ in masks))
-    # Keep one typographic line advance, independent of each phrase's ascenders and descenders. Tight glyph crops retain their original baseline offsets.
-    line_advance = font.font.height + 2 * radius + settings.line_spacing
-    positions = [i * line_advance + offset for i, offset in enumerate(baseline_offsets)]
+    if settings.line_spacing_mode == 'baseline':
+        # Tight glyph crops retain their original baseline offsets.
+        line_advance = font.font.height + 2 * radius + settings.line_spacing
+        positions = [i * line_advance + offset for i, offset in enumerate(baseline_offsets)]
+    else:
+        positions = []
+        cursor = 0
+        for fill, _ in masks:
+            positions.append(cursor)
+            cursor += fill.height + settings.line_spacing
     top = min(positions)
     bottom = max(y + fill.height for y, (fill, _) in zip(positions, masks))
     body_height = bottom - top
@@ -825,7 +834,7 @@ def validate_style(s: Settings) -> None:
         raise ValueError('font_scale_x must be positive')
     if s.text_blur < 0 or s.outline_width < 0 or s.glow_radius < 0 or s.glow_spread < 0 or s.glow_strength < 0:
         raise ValueError('text_blur, outline_width, glow_radius, glow_spread and glow_strength must be nonnegative')
-    for key, allowed in (('glow_mode', ('gaussian', 'distance', 'contour')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
+    for key, allowed in (('line_spacing_mode', ('bounds', 'baseline')), ('glow_mode', ('gaussian', 'distance', 'contour')), ('antialias', ('smooth', 'sharp', 'crisp', 'strong', 'none')), ('align', ('left', 'center', 'right')), ('vertical_align', ('top', 'center', 'bottom')), ('overflow', ('error', 'shrink'))):
         if getattr(s, key) not in allowed:
             raise ValueError(f"{key} must be one of {', '.join(allowed)}")
     for key in ('color', 'outline_color', 'glow_color'):
