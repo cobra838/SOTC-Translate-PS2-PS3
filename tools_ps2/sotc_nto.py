@@ -162,6 +162,13 @@ def image_path(base, level):
     return base if level == 0 else base.with_name(f'{base.stem}_mip{level}.png')
 
 
+def palette_position(index: int, bpp: int) -> int:
+    if bpp == 4:
+        return index
+    # PS2 CSM1 swaps the second and third groups of eight colors in each 32.
+    return (index & 0xE7) | ((index & 8) << 1) | ((index & 16) >> 1)
+
+
 def palette_bytes(image, colors):
     # Adapted from ICO tools/ico_tm2.py: png_palette, preserving palette indexes.
     values = image.getpalette()
@@ -245,6 +252,8 @@ def decode_levels(data, document):
     if bpp != 32:
         start = document['palette_offset']
         palette = np.frombuffer(data[start:start + document['palette_size']], dtype=np.uint8).reshape(-1, 4)
+        # Same palette_position mapping as ICO ico_tm2.py; NTO CLUTs use CSM1.
+        palette = palette[[palette_position(i, bpp) for i in range(1 << bpp)]]
         palette = convert_alpha(palette, document['alpha'])
     images = []
     for i, level in enumerate(document['levels']):
@@ -322,6 +331,9 @@ def encode_images(images, bpp, swizzle=0, alpha='raw', alpha_overflow=None):
                 raise ValueError('Indexed PNG required for all levels')
             current = palette_bytes(image, 1 << bpp)
             rgba = convert_alpha(np.frombuffer(current, dtype=np.uint8).reshape(-1, 4), alpha, inverse=True)
+            # The mapping is its own inverse. Overflow positions refer to the
+            # stored CLUT, so restore those alpha bytes after the permutation.
+            rgba = rgba[[palette_position(i, bpp) for i in range(1 << bpp)]]
             restore_alpha_overflow(rgba, alpha_overflow.get('palette', []))
             current = rgba.tobytes()
             if palette is not None and palette != current:
