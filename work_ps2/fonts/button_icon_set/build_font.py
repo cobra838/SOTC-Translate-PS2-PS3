@@ -5,7 +5,8 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.fontBuilder import FontBuilder
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 
@@ -122,6 +123,12 @@ def main():
         fb.setupNameTable(dict(familyName='SOTC Buttons Color', styleName='Regular', uniqueFontIdentifier='SOTC Buttons Color 1.000', fullName='SOTC Buttons Color', psName='SOTCButtonsColor-Regular', version='Version 1.000', description='Color button icons from the original SOTC PS2 atlas. L3 and R3 each include the adjacent analog circle.'))
         fb.setupOS2(sTypoAscender=1856, sTypoDescender=-192, sTypoLineGap=0, usWinAscent=1856, usWinDescent=192, sxHeight=1728, sCapHeight=1728, fsType=0)
         fb.setupPost()
+        # Pixel outlines must stay on their original grid. Without native TrueType programs FreeType auto-hints each COLR layer separately.
+        for tag, code in (('fpgm', 'b00021'), ('prep', 'b101018e')):
+            table = newTable(tag)
+            table.program = Program()
+            table.program.fromBytecode(bytes.fromhex(code))
+            fb.font[tag] = table
         fb.font['COLR'] = buildCOLR(colors, version=0, glyphMap=fb.font.getReverseGlyphMap())
         fb.font['CPAL'] = buildCPAL([[tuple(c / 255 for c in rgba) for rgba in palette]])
         target = OUTPUT / 'SOTCButtonsColor.ttf'
