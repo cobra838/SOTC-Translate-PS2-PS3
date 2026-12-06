@@ -334,3 +334,10 @@ margin_y = 1
 text =
 Проверка
 
+[UK_SAVE_SEQUENCE_LAYOUT_FILE_SAVING_ALERT_18]
+rect = 68, 240, 8, 15
+margin_x = 1
+margin_y = 1
+vertical_align = bottom
+text =
+,
