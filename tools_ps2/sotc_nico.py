@@ -690,18 +690,30 @@ def build(folder, destination_factory):
         if any(not 0 < size <= 0xFFFFFFFF for size in sizes):
             raise ValueError('Invalid extracted file size')
         # Allocation and the write loop below are adapted directly from ICO's tools/ico_archive_df.py. SOTC stores sectors rather than byte offsets.
-        fits = all(sizes[index] <= (rows[index + 1].offset if index + 1 < len(rows) else old_size) - row.offset for index, row in enumerate(rows))
-        if fits:
-            positions = [row.offset for row in rows]
-            result_size = old_size
-        else:
-            positions = []
-            cursor = len(prefix)
-            for size in sizes:
-                cursor = (cursor + SECTOR - 1) // SECTOR * SECTOR
-                positions.append(cursor)
-                cursor += size
-            result_size = (cursor + SECTOR - 1) // SECTOR * SECTOR
+        # A special map entry can start several consecutive stream blocks.
+        # Its table size covers only the first block; the following blocks are retained in the extracted gap/tail. Never discard those bytes.
+        positions = []
+        gap_layout = []
+        cursor = len(prefix)
+        for row, size, gap in zip(rows, sizes, gaps):
+            positions.append(cursor)
+            gap_size = 0 if gap is None else gap.stat().st_size
+            old_padding = -(row.offset + row.size) % SECTOR
+            if gap_size < old_padding:
+                # The physical file may end before a full padding sector.
+                old_padding = gap_size
+                new_padding = max(0, row.size + gap_size - size)
+            else:
+                allocation = max((row.size + SECTOR - 1) // SECTOR * SECTOR, (size + SECTOR - 1) // SECTOR * SECTOR)
+                new_padding = allocation - size
+            if gap is not None and old_padding:
+                with gap.open('rb') as original_gap:
+                    if any(original_gap.read(old_padding)):
+                        raise ValueError('Nonzero bytes in sector-alignment padding')
+            gap_layout.append((old_padding, new_padding))
+            cursor += size + new_padding + gap_size - old_padding
+        result_size = cursor
+        fits = positions == [row.offset for row in rows] and result_size == old_size
         if any(position // SECTOR > 0xFFFFFFFF for position in positions):
             raise ValueError('NICO.DAT exceeds 32-bit sector limit')
         header = bytearray(prefix)
@@ -716,12 +728,15 @@ def build(folder, destination_factory):
                     shutil.copyfileobj(payload, destination, BLOCK)
                 if destination.tell() != positions[index] + sizes[index]:
                     raise ValueError(f'File changed during packing: {paths[index]}')
-                next_offset = positions[index + 1] if index + 1 < len(rows) else result_size
-                if fits and sizes[index] == row.size and gaps[index] is not None:
+                old_padding, new_padding = gap_layout[index]
+                pad_to(destination, destination.tell() + new_padding)
+                if gaps[index] is not None:
                     with gaps[index].open('rb') as gap:
+                        gap.seek(old_padding)
                         shutil.copyfileobj(gap, destination, BLOCK)
-                else:
-                    pad_to(destination, next_offset)
+                next_offset = positions[index + 1] if index + 1 < len(rows) else result_size
+                if destination.tell() != next_offset:
+                    raise ValueError('Preserved stream layout size mismatch')
             pad_to(destination, result_size)
         return old_size, result_size, fits, len(rows)
 
