@@ -5,7 +5,7 @@ alpha = 128
 color_mode = indexed
 colors = 16
 
-font = ../../fonts/Papyrus.ttf
+font = ../../fonts/Papyrus-d-redrawn/Papyrus-d-redraw-02.ttf
 font_size = 24
 font_scale_x = 100
 bold = false
@@ -33,67 +33,51 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = true
+debug_bounds = false
 
 [MINO_A_HINT1_CAPTION]
 rect = 0, 0, 512, 64
-margin_y = 0
-margin_x = -2
 text =
 Чтобы достичь уязвимых мест колосса,
 тебе придется забраться на него...
 
 [MINO_A_HINT2_CAPTION]
 rect = 0, 64, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Ударь его по ноге, чтобы
 прорезать себе путь…
 
 [MAM_HINT1_CAPTION]
 rect = 0, 128, 512, 64
-margin_x = -1
-margin_y = 0
 text =
 Область, излучающая свет, -
 его уязвимое место…
 
 [MAM_HINT2_CAPTION]
 rect = 0, 192, 512, 64
-margin_y = 12
-margin_x = 6
 text =
 Уязвимых мест может быть несколько…
 
 [KNIGHT_HINT1_CAPTION]в ремастере: Кажется, у него хрупкие доспехи...\nСбейте его наземь, чтобы они разбились...
 rect = 0, 256, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Кажется, у него
 хрупкие доспехи...
 
 [KNIGHT_HINT2_CAPTION]
 rect = 0, 320, 512, 64
-margin_x = -4
-margin_y = 2
 text =
 Меч колосса
 станет твоим путем…
 
 [BIRD_HINT1_CAPTION]
 rect = 0, 384, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Используй лук и стрелы,
 чтобы привлечь внимание колосса…
 
 [BIRD_HINT2_CAPTION]
 rect = 0, 448, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Встань на платформу на поверхности
 озера, чтобы колосс направил туда атаку…

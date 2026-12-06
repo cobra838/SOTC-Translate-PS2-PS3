@@ -5,7 +5,7 @@ alpha = 128
 color_mode = indexed
 colors = 16
 
-font = ../../fonts/Papyrus.ttf
+font = ../../fonts/Papyrus-d-redrawn/Papyrus-d-redraw-02.ttf
 font_size = 24
 font_scale_x = 100
 bold = false
@@ -33,50 +33,38 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = true
+debug_bounds = false
 
 [ED_S1_CUT19_CAPTION_1]
 rect = 0, 0, 512, 64
-margin_x = 1
-margin_y = 0
 text =
 Ты не только похитил меч
 и вступил на эту проклятую землю,
 
 [ED_S1_CUT19_CAPTION_2]
 rect = 0, 64, 512, 64
-margin_x = 4
-margin_y = 0
 text =
 ты еще и произнес
 запретное заклинание…
 
 [ED_S1_CUT20_CAPTION]
 rect = 0, 128, 512, 64
-margin_x = -1
-margin_y = -2
 text =
 И стал таким,
 каким стал…
 
 [ED_S1_CUT21_CAPTION]
 rect = 0, 192, 512, 64
-margin_x = 3
-margin_y = 10
 text =
 Тебя просто использовали.
 
 [ED_S1_CUT22_CAPTION]
 rect = 0, 320, 512, 64
-margin_x = 2
-margin_y = 10
 text =
 Искорени источник зла.
 
 [ED_S1_CUT23_CAPTION]
 rect = 0, 448, 512, 64
-margin_x = 3
-margin_y = 0
 text =
 Послушай…
 Он одержим умершими.

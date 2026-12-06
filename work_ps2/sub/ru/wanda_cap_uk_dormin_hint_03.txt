@@ -5,7 +5,7 @@ alpha = 128
 color_mode = indexed
 colors = 16
 
-font = ../../fonts/Papyrus.ttf
+font = ../../fonts/Papyrus-d-redrawn/Papyrus-d-redraw-02.ttf
 font_size = 24
 font_scale_x = 100
 bold = false
@@ -33,67 +33,51 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = true
+debug_bounds = false
 
 [YAMO_HINT1_CAPTION]
 rect = 0, 0, 512, 64
-margin_x = 2
-margin_y = -2
 text =
 Вымани его
 на более высокую поверхность…
 
 [YAMO_HINT2_CAPTION]
 rect = 0, 64, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Найди способ воспрепятствовать
 быстроте его движений…
 
 [KAME_HINT1_CAPTION]
 rect = 0, 128, 512, 64
-margin_x = 3
-margin_y = 0
 text =
 Мощь земли может потрясти
 даже колосса…
 
 [KAME_HINT2_CAPTION]
 rect = 0, 192, 512, 64
-margin_x = 1
-margin_y = 0
 text =
 Целься в ноги, поддерживающие
 тело плавающего колосса…
 
 [NARGA_HINT1_CAPTION]
 rect = 0, 256, 512, 64
-margin_x = 1
-margin_y = 0
 text =
 Твои ноги, скорее всего, не успеют
 унести тебя от опасности…
 
 [NARGA_HINT2_CAPTION]
 rect = 0, 320, 512, 64
-margin_x = 5
-margin_y = 13
 text =
 Целься в глаза…
 
 [LEO_HINT1_CAPTION]
 rect = 0, 384, 512, 64
-margin_x = 1
-margin_y = 0
 text =
 Возможно, у тебя получится использовать
 огненный постамент…
 
 [LEO_HINT2_CAPTION]
 rect = 0, 448, 512, 64
-margin_x = 4
-margin_y = 9
 text =
 Колосс боится огня…
 

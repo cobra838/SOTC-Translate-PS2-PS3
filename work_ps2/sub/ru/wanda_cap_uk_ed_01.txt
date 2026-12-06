@@ -5,7 +5,7 @@ alpha = 128
 color_mode = indexed
 colors = 16
 
-font = ../../fonts/Papyrus.ttf
+font = ../../fonts/Papyrus-d-redrawn/Papyrus-d-redraw-02.ttf
 font_size = 24
 font_scale_x = 100
 bold = false
@@ -32,41 +32,31 @@ glow_color = #000000FF
 wrap = false
 overflow = error
 min_font_size = 1
-debug_bounds = true
+debug_bounds = false
 
 [HOME_CHASE_C3_CAPTION]
 rect = 0, 0, 512, 64
-margin_x = 2
-margin_y = 12
 text =
 Осталось совсем немного.
 
 [ED_S1_CUT5_CAPTION]
 rect = 0, 128, 512, 64
-margin_y = 10
-margin_x = 2
 text =
 Лорд Эмон!
 
 [ED_S1_CUT6_CAPTION]
 rect = 0, 192, 512, 64
-margin_y = 12
-margin_x = 2
 text =
 Нет…
 
 [ED_S1_CUT18_CAPTION_1]
 rect = 0, 320, 512, 64
-margin_x = -3
-margin_y = 0
 text =
 Не могу поверить...
 Так, значит, это был ты.
 
 [ED_S1_CUT18_CAPTION_2]
 rect = 0, 448, 512, 64
-margin_x = 0
-margin_y = 0
 text =
 Ты хоть представляешь,
 что натворил?!
