@@ -1,5 +1,11 @@
 {
   "ru": {
+    "file_menu": "Файл",
+    "edit_menu": "Правка",
+    "view_menu": "Вид",
+    "help_menu": "Справка",
+    "controls_help": "Управление и горячие клавиши",
+    "exit_menu": "Выход",
     "compare_editor_changes": "Изменения в редакторе",
     "compare_editor_before": "До правок (загрузка / последнее сохранение)",
     "compare_editor_current": "Текущее состояние в памяти",
@@ -182,6 +188,12 @@
     "select_record_table": "Выберите таблицу для новой записи."
   },
   "en": {
+    "file_menu": "File",
+    "edit_menu": "Edit",
+    "view_menu": "View",
+    "help_menu": "Help",
+    "controls_help": "Controls and keyboard shortcuts",
+    "exit_menu": "Exit",
     "compare_editor_changes": "Editor changes",
     "compare_editor_before": "Before edits (load / last save)",
     "compare_editor_current": "Current state in memory",

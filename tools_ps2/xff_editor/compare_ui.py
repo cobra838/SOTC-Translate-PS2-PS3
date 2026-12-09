@@ -88,7 +88,6 @@ class CompareTab(ttk.Frame):
         for text, command in [('-', lambda: self.change_zoom(.8)), ('+', lambda: self.change_zoom(1.25)), ('1:1', self.actual_size)]:
             ttk.Button(options, text=text, command=command, width=5).pack(side='left', padx=1)
         self.button(options, 'fit_button', self.fit).pack(side='left', padx=2)
-        self.label(options, 'compare_controls').pack(side='left', padx=8)
         panes = ttk.Panedwindow(self, orient='horizontal')
         panes.pack(fill='both', expand=True, padx=4)
         files_frame = ttk.Frame(panes)
