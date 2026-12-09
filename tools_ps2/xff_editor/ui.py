@@ -20,6 +20,16 @@ with Path(__file__).with_name('localization.json').open(encoding='utf-8') as str
     TRANSLATIONS = json.load(stream)
 
 FIELD_LABELS = {name: 'field_' + name for name in EDIT_FIELDS}
+TREE_COLUMN_LABELS = {
+    'u': 'crop_x_heading',
+    'v': 'crop_y_heading',
+    'width': 'crop_w_heading',
+    'height': 'crop_h_heading',
+    'position_x': 'screen_x_heading',
+    'position_y': 'screen_y_heading',
+    'scale_x': 'scale_x_heading',
+    'scale_y': 'scale_y_heading',
+}
 LANGUAGE_NAMES = {code: strings['language_name'] for code, strings in TRANSLATIONS.items()}
 
 
@@ -190,6 +200,8 @@ class Editor(DropTk):
         self.link_count = tk.StringVar()
         self.texture_var = tk.StringVar()
         self.filter_var = tk.StringVar()
+        self.show_record_name = tk.BooleanVar(value=False)
+        self.tree_columns = {name: tk.BooleanVar(value=name in ('u', 'v', 'width', 'height')) for name in TREE_COLUMN_LABELS}
         self.status = tk.StringVar(value=self.t('status_start'))
         self.details = tk.StringVar()
         self.bounds = tk.StringVar()
@@ -247,7 +259,7 @@ class Editor(DropTk):
         self.language_var.set(LANGUAGE_NAMES[language])
         for key, variable in self._localized:
             variable.set(self.t(key))
-        for column, key in (('#0', 'table_heading'), ('record', 'record_heading'), ('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading')):
+        for column, key in (('#0', 'table_heading'), ('record', 'record_heading')) + tuple(TREE_COLUMN_LABELS.items()):
             self.tree.heading(column, text=self.t(key))
         self.preview_notebook.tab(self.atlas_page, text=self.t('atlas_tab'))
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
@@ -256,7 +268,7 @@ class Editor(DropTk):
         self.paths.configure(text=f'XFF: {self.project.root}' if self.project else self.t('no_folder'))
         for index, record in enumerate(self.records):
             if self.tree.exists(str(index)):
-                self.tree.item(str(index), text=self.t('record_text', mark='*' if record.dirty else '', index=record.index))
+                self.tree.item(str(index), text=self.record_label(record))
         # Keep unapplied field input and the complete undo/redo history.
         pending = {name: entry.get() for name, entry in self.entries.items()}
         self.sync_fields()
@@ -325,12 +337,12 @@ class Editor(DropTk):
         panes.add(left, minsize=0, width=380, stretch='never')
         panes.add(center, minsize=0, stretch='always')
         panes.add(self.right_panel, minsize=0, width=340, stretch='never')
-        self.tree = ttk.Treeview(left, columns=('record', 'u', 'v', 'width', 'height'), displaycolumns=('u', 'v', 'width', 'height'), selectmode='browse', height=25, style='Menu.Treeview')
+        self.tree = ttk.Treeview(left, columns=('record', 'u', 'v', 'width', 'height', 'position_x', 'position_y', 'scale_x', 'scale_y', 'name'), displaycolumns=('u', 'v', 'width', 'height'), selectmode='browse', height=25, style='Menu.Treeview')
         self.tree.heading('#0', text=self.t('table_heading'), anchor='w')
         self.tree.column('#0', width=200, minwidth=1, stretch=False)
         self.tree.heading('record', text=self.t('record_heading'))
         self.tree.column('record', width=0, minwidth=0, stretch=False)
-        for column, key in (('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading')):
+        for column, key in TREE_COLUMN_LABELS.items():
             self.tree.heading(column, text=self.t(key), anchor='center')
             self.tree.column(column, width=40, minwidth=1, stretch=False, anchor='e')
         self.tree.grid(row=0, column=0, sticky='nsew')
@@ -657,6 +669,20 @@ class Editor(DropTk):
             self.draw()
             self.set_status('status_need_png')
 
+    def update_tree_view(self):
+        columns = [column for column, variable in self.tree_columns.items() if variable.get()]
+        self.tree.configure(displaycolumns=columns)
+        for index, record in enumerate(self.records):
+            if self.tree.exists(str(index)):
+                self.tree.item(str(index), text=self.record_label(record))
+        self.table_tooltip.hide()
+        self._tree_metrics = None
+        self.schedule_tree_layout()
+
+    def record_label(self, record):
+        label = self.t('record_text', mark='*' if record.dirty else '', index=record.index)
+        return label + (' · ' + record.name if self.show_record_name.get() and record.name else '')
+
     def populate(self):
         self.drag = None
         context = id(self.project), self.texture_var.get(), self.filter_var.get()
@@ -675,8 +701,8 @@ class Editor(DropTk):
             if not self.tree.exists(group):
                 self.tree.insert('', 'end', iid=group, text=record.table, open=group not in closed)
             coordinates = tuple(f'{value:g}' for value in record.rect)
-            mark = '*' if record.dirty else ''
-            self.tree.insert(group, 'end', iid=str(index), text=self.t('record_text', mark=mark, index=record.index), values=(record.index,) + coordinates)
+            coordinates += tuple(format_field(record.value(name)) for name in ('position_x', 'position_y', 'scale_x', 'scale_y'))
+            self.tree.insert(group, 'end', iid=str(index), text=self.record_label(record), values=(record.index,) + coordinates + (record.name,))
         if self.project:
             populated = {record.document.path for record in self.project.records}
             for document in self.project.documents:
@@ -722,7 +748,7 @@ class Editor(DropTk):
         if getattr(self, '_tree_rowheight', None) != rowheight:
             self.style.configure('Menu.Treeview', rowheight=rowheight)
             self._tree_rowheight = rowheight
-        columns = ('u', 'v', 'width', 'height')
+        columns = tuple(self.tree.cget('displaycolumns'))
         headings = tuple(str(self.tree.heading(column, 'text')) for column in columns)
         cached = getattr(self, '_tree_metrics', None)
         if cached is not None and cached[:2] == (metrics_key, headings):
@@ -737,7 +763,7 @@ class Editor(DropTk):
             self._tree_metrics = metrics_key, headings, preferred
         # Keep all numeric columns on screen even when the pane is narrow.
         # Long table names use the existing full-name tooltip.
-        budget = max(4, min(sum(preferred), int(available * 0.66)))
+        budget = max(len(columns), min(sum(preferred), int(available * 0.66)))
         ratio = min(1.0, budget / max(1, sum(preferred)))
         widths = [max(1, int(width * ratio)) for width in preferred]
         name_width = max(1, available - sum(widths))
@@ -1694,6 +1720,12 @@ class ApplicationMenu:
         for key, command, shortcut in [('undo_button', e.undo, 'Ctrl+Z'), ('redo_button', e.redo, 'Ctrl+Y'), ('create_record_button', e.create_record, 'Insert'), ('duplicate_record_button', lambda: e.create_record(duplicate=True), ''), ('delete_record_button', e.delete_record, 'Delete')]:
             edit.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut)
         view = menu('view_menu')
+        shown = tk.Menu(view, tearoff=False)
+        view.add_cascade(label=e.t('show_menu'), menu=shown)
+        shown.add_checkbutton(label=e.t('show_record_name'), variable=e.show_record_name, command=self.action(e.update_tree_view))
+        shown.add_separator()
+        for column, key in TREE_COLUMN_LABELS.items():
+            shown.add_checkbutton(label=e.t(key), variable=e.tree_columns[column], command=self.action(e.update_tree_view))
         themes = tk.Menu(view, tearoff=False)
         view.add_cascade(label=e.t('theme_label'), menu=themes)
         for mode in ('light', 'dark'):
