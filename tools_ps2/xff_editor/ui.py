@@ -371,6 +371,7 @@ class Editor(DropTk):
         self.canvas.bind('<Configure>', self.schedule_draw)
         self.canvas.bind('<MouseWheel>', self.wheel)
         self.canvas.bind('<ButtonPress-1>', self.pointer_down)
+        self.canvas.bind('<Delete>', lambda event: self.delete_record())
         self.canvas.bind('<B1-Motion>', self.pointer_move)
         self.canvas.bind('<ButtonRelease-1>', self.pointer_up)
         self.canvas.bind('<Button-3>', self.overlap_menu)
