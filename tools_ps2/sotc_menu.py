@@ -751,14 +751,13 @@ def rewrite_txt(source: Path, target: Path, updates: list[dict], *, menu: bool=F
     inserts = {}
     for section, (keys, insert_at) in enumerate(txt_sections(contents, menu)):
         values = dict(updates[section]) if section < len(updates) else {}
-        if 'font' in keys and source.parent.resolve() != target.parent.resolve():
-            font = Path(lines[keys['font']].partition('=')[2].strip().strip('"\'')).expanduser()
-            if font.suffix.lower() in ('.ttf', '.otf', '.ttc') and (not font.is_absolute()):
+        for font_key in ('font', 'button_font'):
+            if font_key not in keys or source.parent.resolve() == target.parent.resolve():
+                continue
+            font = Path(lines[keys[font_key]].partition('=')[2].strip().strip('"\'')).expanduser()
+            if font.suffix.lower() in ('.ttf', '.otf', '.ttc') and not font.is_absolute():
                 absolute = (source.parent / font).resolve()
-                try:
-                    values['font'] = Path(os.path.relpath(absolute, target.parent.resolve())).as_posix()
-                except ValueError:
-                    values['font'] = str(absolute)
+                values[font_key] = Path(os.path.relpath(absolute, target.parent.resolve())).as_posix()
         for key, value in values.items():
             if isinstance(value, tuple):
                 value = '; '.join((f'{x!r}, {y!r}' for x, y in value)) if key == 'points' else ', '.join(map(str, value))
@@ -986,8 +985,8 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             bw, bh = raw['rect'][2:]
             if not raw['has_text'] or not raw['pixel_palette']:
                 raise ValueError(f'[{name}]: bitmap requires pixel_palette and pixels')
-            if len(rows) != bh or any(len(row) != bw for row in rows):
-                raise ValueError(f'[{name}]: bitmap rows must match rect dimensions')
+            if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
+                raise ValueError(f'[{name}]: bitmap rows must form a nonempty rectangle')
             for row in rows:
                 if any(c not in '.0123456789abcdefABCDEF' or (0 if c == '.' else int(c, 16)) >= len(raw['pixel_palette']) for c in row):
                     raise ValueError(f'[{name}]: invalid bitmap palette index')

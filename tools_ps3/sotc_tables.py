@@ -42,14 +42,17 @@ class Context:
         self.tables = []
         self.headers = {}
         self.names = {}
+        self.texture_paths = {}
         if path:
             from sotc_self import Elf, entries, source_elf
             data, _ = source_elf(path, loader=loader)
             self.elf = Elf(data)
             self.tables = list(entries(self.elf))
-            for row, _ in self.tables:
+            for row, payload in self.tables:
                 self.headers[int(row['header_address'], 16)] = row
                 self.names[int(row['hash'], 16)] = row['name']
+                if row['type'] == 'texlist_def' and len(payload) >= 4:
+                    self.texture_paths[int(row['hash'], 16)] = self.elf.string(struct.unpack_from('>I', payload)[0]) or ''
 
     def reference(self, pointer):
         if not pointer:
@@ -289,9 +292,23 @@ def transfer(source, target, args):
     if set(factors) - fields:
         raise ValueError('Scaled fields must also be selected by --fields')
     source_ids, target_ids = source.identities(), target.identities()
-    lookup = {identity: i for i, identity in enumerate(source_ids)}
-    missing = set(target_ids) - set(source_ids)
-    extra = set(source_ids) - set(target_ids)
+    def included(table, i):
+        wanted = getattr(args, 'texture', None)
+        if wanted is None:
+            return True
+        key = table.textures[i]
+        if not table.context.names and not table.context.texture_paths:
+            raise ValueError('--texture needs reference names from ELF or --definitions')
+        name = table.context.names.get(key, '')
+        path = table.context.texture_paths.get(key, '')
+        return wanted in (name, path, Path(path).stem)
+    source_selected = {identity: i for i, identity in enumerate(source_ids) if included(source, i)}
+    target_selected = {identity for i, identity in enumerate(target_ids) if included(target, i)}
+    if not source_selected or not target_selected:
+        raise ValueError('No matching records for the selected texture')
+    lookup = source_selected
+    missing = target_selected - source_selected.keys()
+    extra = source_selected.keys() - target_selected
     if (missing or extra) and not args.allow_unmatched:
         raise ValueError(f'Unmatched record identities: source-only {len(extra)}, target-only {len(missing)}. Review or use --allow-unmatched.')
     if records and max(records) > target.count:
@@ -299,7 +316,7 @@ def transfer(source, target, args):
     output = bytearray(target.data)
     matched = 0
     for i, identity in enumerate(target_ids):
-        if identity not in lookup:
+        if identity not in lookup or identity not in target_selected:
             continue
         j = lookup[identity]
         matched += 1
@@ -352,6 +369,7 @@ def main():
     convert.add_argument('--target-elf', type=Path)
     convert.add_argument('--fields', default=','.join(FIELDS))
     convert.add_argument('--allow-unmatched', action='store_true')
+    convert.add_argument('--texture', help='transfer only records referencing this texture table, NTO path or texture basename')
     check = commands.add_parser('verify', help='export and rebuild in memory and compare every original byte')
     check.add_argument('source', type=Path)
     info = commands.add_parser('info', help='display the table as TXT without writing files')
