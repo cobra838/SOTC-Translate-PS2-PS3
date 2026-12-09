@@ -5,14 +5,16 @@ import struct
 from pathlib import Path
 from decimal import Decimal
 import tkinter as tk
-from tkinter import colorchooser, filedialog, font as tkfont, messagebox, ttk
+from tkinter import colorchooser, filedialog, font as tkfont, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from model import EditGroup, FIELDS, EDIT_FIELDS, Project
 from number_field import DragNumber
 from linked_text import LinkedText
-from file_drop import DropTk, enable_file_drop
-from appearance import ScrollPanel, TableTooltip, apply_theme, set_initial_window_geometry
+from tkinterdnd2 import COPY, DND_FILES, TkinterDnD
+from searchable_combo import SearchableCombobox, edit_shortcut
+from record_names import hash_name
+from appearance import ScrollPanel, TableTooltip, apply_theme, set_initial_window_geometry, schedule_windows_title_bar
 
 with Path(__file__).with_name('localization.json').open(encoding='utf-8') as stream:
     TRANSLATIONS = json.load(stream)
@@ -41,6 +43,108 @@ def background(size, mode):
             if (x // 12 + y // 12) % 2:
                 draw.rectangle((x, y, x + 11, y + 11), fill='#e8e8e8')
     return image
+
+
+DropTk = TkinterDnD.Tk
+
+
+class FileDrop:
+    def __init__(self, widget, callback):
+        self.widget = widget
+        self.callback = callback
+        self.targets = [widget, widget.canvas]
+        self.closed = False
+        for target in self.targets:
+            target.drop_target_register(DND_FILES)
+            target.dnd_bind('<<Drop>>', self.drop)
+
+    def drop(self, event):
+        if not self.closed:
+            paths = self.widget.tk.splitlist(event.data)
+            self.widget.after_idle(self.callback, paths)
+        return COPY
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        for target in self.targets:
+            target.drop_target_unregister()
+
+
+def enable_file_drop(widget, callback):
+    return FileDrop(widget, callback)
+
+
+class RecordDialog(simpledialog.Dialog):
+    def __init__(self, owner, document, texture, duplicate=False, name=''):
+        self.owner = owner
+        self.document = document
+        self.texture = texture
+        self.duplicate = duplicate
+        self.initial_name = name
+        self.result = None
+        super().__init__(owner, owner.t('duplicate_record_title' if duplicate else 'create_record_title'))
+
+    def body(self, master):
+        self.palette = self.owner.palette
+        self.configure(background=self.palette['background'])
+        master.configure(background=self.palette['background'])
+        schedule_windows_title_bar(self, self.owner.theme_mode)
+        self.documents = {document.path.stem: document for document in self.owner.project.documents}
+        self.table_var = tk.StringVar(value=self.document.path.stem if self.document else '')
+        ttk.Label(master, text=self.owner.t('menu_preview_table')).grid(row=0, column=0, sticky='w', padx=(0, 8), pady=(0, 10))
+        self.table_box = SearchableCombobox(master, textvariable=self.table_var, values=sorted(self.documents), state='disabled' if self.duplicate else 'readonly', width=48, search_label=self.owner.t('menu_preview_search'))
+        self.table_box.grid(row=0, column=1, sticky='ew', pady=(0, 10))
+        ttk.Label(master, text=self.owner.t('new_fragment_name')).grid(row=1, column=0, sticky='w', padx=(0, 8))
+        self.name_var = tk.StringVar(value=self.initial_name)
+        self.name_entry = ttk.Entry(master, textvariable=self.name_var, exportselection=False, width=48)
+        self.name_entry.grid(row=1, column=1, sticky='ew')
+        self.name_entry.bind('<Control-KeyPress>', lambda event: edit_shortcut(self.name_entry, event))
+        self.name_entry.selection_range(0, 'end')
+        self.symbol_var = tk.StringVar()
+        self.hash_var = tk.StringVar()
+        ttk.Label(master, textvariable=self.hash_var).grid(row=2, column=1, sticky='w', pady=4)
+        ttk.Label(master, textvariable=self.symbol_var, wraplength=480).grid(row=3, column=0, columnspan=2, sticky='w', pady=(0, 10))
+        ttk.Label(master, text=self.owner.t('texture_label')).grid(row=4, column=0, sticky='w', padx=(0, 8))
+        self.texture_var = tk.StringVar(value=self.texture or self.owner.project.textures[0])
+        textures = sorted(self.owner.project.texture_names.values(), key=str.casefold)
+        ttk.Combobox(master, textvariable=self.texture_var, values=textures, state='readonly', width=48).grid(row=4, column=1, sticky='ew')
+        self.name_var.trace_add('write', self.update_name)
+        self.table_var.trace_add('write', self.update_name)
+        self.update_name()
+        master.columnconfigure(1, weight=1)
+        return self.name_entry
+
+    def update_name(self, *_):
+        name = self.name_var.get()
+        self.document = self.documents.get(self.table_var.get())
+        self.symbol_var.set('SpriteMenuPartsDef_' + self.document.path.stem + '_' + name if name and self.document else '')
+        try:
+            self.hash_var.set(f'0x{hash_name(name):08X}' if name else '')
+        except UnicodeEncodeError:
+            self.hash_var.set('')
+
+    def buttonbox(self):
+        bar = ttk.Frame(self)
+        key = 'duplicate_record_confirm' if self.duplicate else 'create_record_confirm'
+        ttk.Button(bar, text=self.owner.t(key), command=self.ok).pack(side='left', padx=5)
+        ttk.Button(bar, text=self.owner.t('cancel_record'), command=self.cancel).pack(side='left', padx=5)
+        bar.pack(pady=(0, 10))
+        self.bind('<Return>', self.ok)
+        self.bind('<Escape>', self.cancel)
+
+    def validate(self):
+        try:
+            if self.document is None:
+                messagebox.showerror(self.owner.t('error_title'), self.owner.t('select_record_table'), parent=self)
+                return False
+            self.owner.project.validate_record_name(self.document, self.name_var.get())
+        except ValueError as error:
+            messagebox.showerror(self.owner.t('error_title'), self.owner.error_text(error), parent=self)
+            return False
+        self.result = self.document, self.texture_var.get(), self.name_var.get()
+        return True
 
 
 CURRENT_SELECTION = object()
@@ -148,7 +252,6 @@ class Editor(DropTk):
         self.preview_notebook.tab(self.atlas_page, text=self.t('atlas_tab'))
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
         self.background_var.set(self.t('background_' + self.background_mode))
-        self.theme_box.configure(values=[self.t('theme_' + mode) for mode in ('light', 'dark')])
         self.theme_var.set(self.t('theme_' + self.theme_mode))
         self.paths.configure(text=f'XFF: {self.project.root}' if self.project else self.t('no_folder'))
         for index, record in enumerate(self.records):
@@ -166,6 +269,7 @@ class Editor(DropTk):
         self.schedule_tree_layout()
         self.draw()
         self._compare_tab.relabel()
+        self.application_menu.relabel()
 
     def background_changed(self, event=None):
         self.background_mode = next(mode for mode in ('dark', 'light', 'checker') if self.t('background_' + mode) == self.background_var.get())
@@ -185,22 +289,13 @@ class Editor(DropTk):
         self._compare_tab.apply_theme()
         self.schedule_tree_layout()
         self.draw()
+        self.application_menu.relabel()
 
     def _build(self):
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
-        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('copies_button', self.save_copies), ('undo_button', self.undo), ('redo_button', self.redo)]:
+        for label, action in [('folder_button', self.choose_folder), ('image_button', self.choose_image), ('save_button', self.save), ('undo_button', self.undo), ('redo_button', self.redo)]:
             ttk.Button(bar, textvariable=self.localized(label), command=action).pack(side='left', padx=3)
-        options = ttk.Frame(self, padding=(8, 0, 8, 4))
-        options.pack(fill='x')
-        ttk.Label(options, textvariable=self.localized('theme_label')).pack(side='left')
-        self.theme_box = ttk.Combobox(options, values=[self.t('theme_' + mode) for mode in ('light', 'dark')], textvariable=self.theme_var, state='readonly', width=12)
-        self.theme_box.pack(side='left', padx=6)
-        self.theme_box.bind('<<ComboboxSelected>>', self.theme_changed)
-        language_box = ttk.Combobox(options, values=list(LANGUAGE_NAMES.values()), textvariable=self.language_var, state='readonly', width=10)
-        language_box.pack(side='right', padx=4)
-        language_box.bind('<<ComboboxSelected>>', self.language_changed)
-        ttk.Label(options, textvariable=self.localized('language_label')).pack(side='right')
         paths = ttk.Frame(self, padding=(8, 0, 8, 6))
         paths.pack(fill='x')
         self.paths = ttk.Label(paths, text=self.t('no_folder'), anchor='w')
@@ -298,12 +393,15 @@ class Editor(DropTk):
         self._details_trace = self.details.trace_add('write', self.update_record_details)
         form = ttk.Frame(right)
         form.pack(fill='x', pady=6)
-        form.columnconfigure(1, weight=1)
+        form.columnconfigure(0, weight=1, uniform='properties')
+        form.columnconfigure(1, weight=1, uniform='properties')
         for row, (name, label) in enumerate(FIELD_LABELS.items()):
-            ttk.Label(form, textvariable=self.localized(label)).grid(row=row, column=0, sticky='w', pady=3)
+            cell = ttk.Frame(form)
+            cell.grid(row=row // 2, column=row % 2, sticky='ew', padx=3, pady=3)
+            ttk.Label(cell, textvariable=self.localized(label), width=1).pack(fill='x')
             step = 0.01 if name.startswith('scale_') else 1.0
-            entry = DragNumber(form, width=14, step=step, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag, undo=self.undo, redo=self.redo)
-            entry.grid(row=row, column=1, padx=5, sticky='ew')
+            entry = DragNumber(cell, width=8, step=step, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag, undo=self.undo, redo=self.redo)
+            entry.pack(fill='x')
             entry.bind('<Return>', lambda event: self.apply_fields())
             self.entries[name] = entry
         color_bar = ttk.Frame(right)
@@ -327,7 +425,6 @@ class Editor(DropTk):
         ttk.Checkbutton(right, textvariable=self.localized('snap'), variable=self.snap_var).pack(anchor='w', pady=4)
         self.preview = tk.Label(right, background=self.palette['field'])
         self.preview.pack(fill='x', pady=8)
-        ttk.Label(right, textvariable=self.localized('help'), wraplength=265).pack(anchor='w', pady=8)
         self.right_panel.bind_wheel()
         from menu_preview import MenuPreview
         MenuPreview(self, docked=True)
@@ -335,6 +432,7 @@ class Editor(DropTk):
         from compare_ui import CompareTab
         self._compare_tab = CompareTab(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
+        self.application_menu = ApplicationMenu(self)
 
     def report_error(self, error):
         messagebox.showerror(self.t('error_title'), self.error_text(error), parent=self)
@@ -686,7 +784,6 @@ class Editor(DropTk):
         if self.project is None or (duplicate and self.selected is None):
             return
         document = self.selected.document if duplicate else self.record_document()
-        from record_dialog import RecordDialog
         template = self.selected if duplicate else None
         texture = template.texture if template else self.texture_var.get()
         dialog = RecordDialog(self, document, texture, duplicate, template.name if template else '')
@@ -1355,3 +1452,257 @@ class Editor(DropTk):
     def close(self):
         if self.confirm_discard():
             self.destroy()
+
+
+class MenuPopup(tk.Toplevel):
+    def __init__(self, controller, model, x, y, parent_popup=None):
+        super().__init__(controller.editor, borderwidth=0, highlightthickness=1)
+        self.withdraw()
+        self.overrideredirect(True)
+        self.transient(controller.editor)
+        self.controller = controller
+        self.model = model
+        self.parent_popup = parent_popup
+        self.child_popup = None
+        self.selected = None
+        self.rows = {}
+        self.colors = controller.editor.palette
+        self.configure(background=self.colors['surface'], highlightbackground=self.colors['border'])
+        last = model.index('end')
+        for index in range(0 if last is None else last + 1):
+            kind = model.type(index)
+            if kind == 'separator':
+                tk.Frame(self, height=1, background=self.colors['border']).pack(fill='x', padx=4, pady=4)
+                continue
+            row = tk.Frame(self, background=self.colors['surface'])
+            row.pack(fill='x', padx=2, pady=1)
+            label = str(model.entrycget(index, 'label'))
+            mark = ''
+            if kind in ('radiobutton', 'checkbutton'):
+                variable = str(model.entrycget(index, 'variable'))
+                value = str(model.entrycget(index, 'value' if kind == 'radiobutton' else 'onvalue'))
+                try:
+                    if str(self.getvar(variable)) == value:
+                        mark = '●' if kind == 'radiobutton' else '✓'
+                except tk.TclError:
+                    pass
+            enabled = str(model.entrycget(index, 'state')) != 'disabled'
+            foreground = self.colors['text'] if enabled else self.colors['muted']
+            columns = (mark, label, '›' if kind == 'cascade' else str(model.entrycget(index, 'accelerator')))
+            for column, text in enumerate(columns):
+                item = tk.Label(row, text=text, anchor='w' if column == 1 else 'center', background=self.colors['surface'], foreground=foreground, padx=6, pady=4)
+                item.grid(row=0, column=column, sticky='ew')
+                item.bind('<Enter>', lambda event, index=index: self.hover(index))
+                item.bind('<ButtonRelease-1>', lambda event, index=index: self.choose(index))
+            row.columnconfigure(1, weight=1)
+            row.bind('<Enter>', lambda event, index=index: self.hover(index))
+            self.rows[index] = row
+        self.bind('<Escape>', lambda event: self.controller.close() or 'break')
+        self.bind('<Up>', lambda event: self.step(-1))
+        self.bind('<Down>', lambda event: self.step(1))
+        self.bind('<Return>', lambda event: self.choose(self.selected))
+        self.bind('<Right>', self.right)
+        self.bind('<Left>', self.left)
+        self.bind('<FocusOut>', controller.lost_focus)
+        self.update_idletasks()
+        x = max(0, min(x, self.winfo_screenwidth() - self.winfo_reqwidth()))
+        y = max(0, min(y, self.winfo_screenheight() - self.winfo_reqheight()))
+        self.geometry(f'+{x}+{y}')
+        self.deiconify()
+        self.focus_force()
+
+    def enabled(self, index):
+        return index in self.rows and str(self.model.entrycget(index, 'state')) != 'disabled'
+
+    def hover(self, index):
+        if not self.enabled(index) or self.selected == index:
+            return
+        if self.child_popup is not None:
+            self.child_popup.destroy()
+            self.child_popup = None
+        self.selected = index
+        for key, row in self.rows.items():
+            color = self.colors['accent'] if key == index else self.colors['surface']
+            row.configure(background=color)
+            for label in row.winfo_children():
+                label.configure(background=color)
+        if self.model.type(index) == 'cascade':
+            model = self.nametowidget(self.model.entrycget(index, 'menu'))
+            row = self.rows[index]
+            self.child_popup = MenuPopup(self.controller, model, self.winfo_rootx() + self.winfo_width() - 2, row.winfo_rooty(), self)
+
+    def choose(self, index):
+        if not self.enabled(index):
+            return 'break'
+        self.hover(index)
+        if self.model.type(index) == 'cascade':
+            if self.child_popup:
+                self.child_popup.focus_force()
+                self.child_popup.step(1)
+        else:
+            self.model.invoke(index)
+            self.controller.close()
+        return 'break'
+
+    def step(self, direction):
+        choices = [index for index in self.rows if self.enabled(index)]
+        if choices:
+            current = choices.index(self.selected) if self.selected in choices else (-1 if direction > 0 else 0)
+            self.hover(choices[(current + direction) % len(choices)])
+        return 'break'
+
+    def right(self, event=None):
+        if self.selected is not None and self.model.type(self.selected) == 'cascade':
+            return self.choose(self.selected)
+        self.controller.open((self.controller.active + 1) % len(self.controller.buttons))
+        return 'break'
+
+    def left(self, event=None):
+        if self.parent_popup is not None:
+            parent = self.parent_popup
+            parent.child_popup = None
+            self.destroy()
+            parent.focus_force()
+        else:
+            self.controller.open((self.controller.active - 1) % len(self.controller.buttons))
+        return 'break'
+
+    def destroy(self):
+        if self.child_popup is not None:
+            self.child_popup.destroy()
+            self.child_popup = None
+        super().destroy()
+
+
+class ApplicationMenu:
+    def __init__(self, editor):
+        self.editor = editor
+        self.help_window = None
+        self._active = None
+        self.popup = None
+        self.buttons = []
+        self.menus = []
+        self.relabel()
+        editor.bind('<ButtonPress-1>', self.outside, add='+')
+        editor.bind('<Escape>', lambda event: self.close(), add='+')
+        editor.bind('<FocusOut>', self.lost_focus, add='+')
+
+    def relabel(self):
+        e = self.editor
+        self.close(restore=False)
+        self.buttons = []
+        self.menus = []
+        old = getattr(self, 'bar', None)
+        self.bar = ttk.Frame(e, padding=(4, 0))
+        first = next(child for child in e.winfo_children() if child is not self.bar and child is not old and child.winfo_manager() == 'pack')
+        self.bar.pack(fill='x', before=first)
+        if old is not None:
+            old.destroy()
+        def menu(key):
+            index = len(self.buttons)
+            colors = e.palette
+            button = tk.Menubutton(self.bar, text=e.t(key), background=colors['background'], foreground=colors['text'], activebackground=colors['hover'], activeforeground=colors['text'], borderwidth=0, highlightthickness=0, relief='flat', indicatoron=False, padx=7, pady=3)
+            result = tk.Menu(button, tearoff=False)
+            button.configure(menu=result)
+            button.pack(side='left')
+            button.bind('<ButtonPress-1>', lambda event, index=index: self.toggle(index))
+            button.bind('<ButtonRelease-1>', lambda event: 'break')
+            button.bind('<Enter>', lambda event, index=index: self.hover(index))
+            self.buttons.append(button)
+            self.menus.append(result)
+            return result
+        file = menu('file_menu')
+        for key, command, shortcut in [('folder_button', e.choose_folder, 'Ctrl+O'), ('image_button', e.choose_image, ''), ('save_button', e.save, 'Ctrl+S'), ('copies_button', e.save_copies, '')]:
+            file.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut)
+        file.add_separator()
+        file.add_command(label=e.t('exit_menu'), command=self.action(e.close))
+        edit = menu('edit_menu')
+        for key, command, shortcut in [('undo_button', e.undo, 'Ctrl+Z'), ('redo_button', e.redo, 'Ctrl+Y'), ('create_record_button', e.create_record, 'Insert'), ('duplicate_record_button', lambda: e.create_record(duplicate=True), ''), ('delete_record_button', e.delete_record, 'Delete')]:
+            edit.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut)
+        view = menu('view_menu')
+        themes = tk.Menu(view, tearoff=False)
+        view.add_cascade(label=e.t('theme_label'), menu=themes)
+        for mode in ('light', 'dark'):
+            themes.add_radiobutton(label=e.t('theme_' + mode), variable=e.theme_var, value=e.t('theme_' + mode), command=self.action(e.theme_changed))
+        languages = tk.Menu(view, tearoff=False)
+        view.add_cascade(label=e.t('language_label'), menu=languages)
+        for code, name in (('ru', 'Русский'), ('en', 'English')):
+            languages.add_command(label=name, command=self.action(lambda code=code: e.set_language(code)))
+        menu('help_menu').add_command(label=e.t('controls_help'), command=self.action(self.show_help))
+
+    @property
+    def active(self):
+        return self._active
+
+    def action(self, command):
+        def invoke():
+            self.close()
+            command()
+        return invoke
+
+    def toggle(self, index):
+        if self.active == index:
+            self.close()
+        else:
+            self.open(index)
+        return 'break'
+
+    def open(self, index):
+        self.close(restore=False)
+        self._active = index
+        button = self.buttons[index]
+        button.configure(state='active')
+        self.popup = MenuPopup(self, self.menus[index], button.winfo_rootx(), button.winfo_rooty() + button.winfo_height())
+
+    def hover(self, index):
+        if self.active is not None and self.active != index:
+            self.open(index)
+
+    def close(self, restore=True):
+        self._active = None
+        popup, self.popup = self.popup, None
+        if popup is not None:
+            popup.destroy()
+            if restore:
+                self.editor.focus_force()
+        for button in self.buttons:
+            if button.winfo_exists():
+                button.configure(state='normal')
+
+    def lost_focus(self, event=None):
+        if self.active is not None:
+            self.editor.after_idle(self.check_focus)
+
+    def check_focus(self):
+        if self.active is None:
+            return
+        focus = self.editor.focus_get()
+        if focus is None:
+            self.close(restore=False)
+        elif not isinstance(focus.winfo_toplevel(), MenuPopup) and focus not in self.buttons:
+            self.close(restore=False)
+
+    def outside(self, event):
+        if event.widget not in self.buttons:
+            self.close()
+
+    def show_help(self):
+        if self.help_window is not None and self.help_window.winfo_exists():
+            self.help_window.lift()
+            return
+        e = self.editor
+        window = self.help_window = tk.Toplevel(e)
+        window.title(e.t('controls_help'))
+        window.palette = e.palette
+        window.configure(background=e.palette['background'])
+        schedule_windows_title_bar(window, e.theme_mode)
+        window.geometry('640x440')
+        window.transient(e)
+        text = tk.Text(window, wrap='word', borderwidth=0, padx=16, pady=12, background=e.palette['background'], foreground=e.palette['text'])
+        scroll = ttk.Scrollbar(window, command=text.yview)
+        scroll.pack(side='right', fill='y')
+        text.pack(fill='both', expand=True)
+        text.configure(yscrollcommand=scroll.set)
+        text.insert('1.0', e.t('help'))
+        text.configure(state='disabled')
+        window.bind('<Escape>', lambda event: window.destroy())
