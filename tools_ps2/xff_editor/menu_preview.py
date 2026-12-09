@@ -153,7 +153,7 @@ class MenuPreview(tk.Frame):
             self.window.minsize(480, 300)
             self.window.protocol('WM_DELETE_WINDOW', self.toggle_dock)
         self.selection_check = tk.BooleanVar(value=state.get('selection_check', True))
-        self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', False))
+        self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', True))
         self.highlighted_record = state.get('highlighted_record')
         self._rendered_records = []
         self._texture_paths = {}
@@ -517,7 +517,7 @@ class MenuPreview(tk.Frame):
             self.list.selection_set(item)
             self.list.focus(item)
             self.record_selected()
-            if self.list.identify_column(event.x) == '#1' or not self.highlight_region.get():
+            if self.list.identify_column(event.x) == '#1':
                 self.toggle(item)
             return 'break'
 
