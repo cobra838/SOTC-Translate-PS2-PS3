@@ -122,6 +122,7 @@ class ModelTests(unittest.TestCase):
             record = next(record for record in app.records if record.table == 'UK_TITLE_LAYOUT_BONUS_MV_50HZ_IN' and record.index == 13)
             app.select_record(record)
             app.update()
+            app.set_zoom(2)
             original = record.rect
             x0, y0, x1, y1 = app.canvas_rect(record)
             x, y = (x0 + x1) / 2, (y0 + y1) / 2

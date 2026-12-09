@@ -1,4 +1,4 @@
-"""Tkinter UI for editing existing menu records, without modifying PNGs."""
+"""Tkinter UI for editing menu records, without modifying PNGs."""
 import json
 import math
 import struct
@@ -41,6 +41,16 @@ def background(size, mode):
             if (x // 12 + y // 12) % 2:
                 draw.rectangle((x, y, x + 11, y + 11), fill='#e8e8e8')
     return image
+
+
+CURRENT_SELECTION = object()
+
+
+class HistoryChange(list):
+    def __init__(self, values, before_selection, after_selection):
+        super().__init__(values)
+        self.before_selection = before_selection
+        self.after_selection = after_selection
 
 
 class Editor(DropTk):
@@ -238,6 +248,8 @@ class Editor(DropTk):
         left.columnconfigure(0, weight=1)
         self.tree.bind('<<TreeviewSelect>>', self.tree_selection)
         self.tree.bind('<Button-3>', self.tree_preview)
+        self.tree.bind('<Insert>', lambda event: self.create_record())
+        self.tree.bind('<Delete>', lambda event: self.delete_record())
         self.table_tooltip = TableTooltip(self.tree)
         viewbar = ttk.Frame(center)
         viewbar.grid(row=0, column=0, columnspan=2, sticky='ew')
@@ -276,6 +288,10 @@ class Editor(DropTk):
         ttk.Checkbutton(right, textvariable=self.localized('linked_rects'), variable=self.link_rects_var, command=self.sync_fields, style='Link.Toolbutton').pack(fill='x', pady=(0, 3))
         ttk.Label(right, textvariable=self.link_count).pack(anchor='w', pady=(0, 6))
         self.refresh_overlap_choices()
+        record_actions = ttk.Frame(right)
+        record_actions.pack(fill='x', pady=(0, 6))
+        for label, action in [('create_record_button', self.create_record), ('duplicate_record_button', lambda: self.create_record(duplicate=True)), ('delete_record_button', self.delete_record)]:
+            ttk.Button(record_actions, textvariable=self.localized(label), command=action).pack(side='left', padx=(0, 3))
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
         self.details_view = LinkedText(right, self)
         self.details_view.pack(fill='x')
@@ -506,6 +522,11 @@ class Editor(DropTk):
             coordinates = tuple(f'{value:g}' for value in record.rect)
             mark = '*' if record.dirty else ''
             self.tree.insert(group, 'end', iid=str(index), text=self.t('record_text', mark=mark, index=record.index), values=(record.index,) + coordinates)
+        if self.project:
+            populated = {record.document.path for record in self.project.records}
+            for document in self.project.documents:
+                if document.path not in populated and query in document.path.stem.casefold():
+                    self.tree.insert('', 'end', iid='table:' + document.path.stem, text=document.path.stem, open=True)
         if self.selected in self.records:
             index = str(self.records.index(self.selected))
             if self.tree.exists(index):
@@ -574,6 +595,10 @@ class Editor(DropTk):
         items = self.tree.selection()
         if items and items[0].isdigit():
             self.selected = self.records[int(items[0])]
+            self.sync_fields()
+            self.draw()
+        elif items and items[0].startswith('table:'):
+            self.selected = None
             self.sync_fields()
             self.draw()
 
@@ -647,21 +672,118 @@ class Editor(DropTk):
             return []
         return [item for item in self.project.for_texture(record.texture) if item.rect == record.rect]
 
+    def record_document(self):
+        if not self.project:
+            return None
+        focus = self.tree.focus()
+        if focus.startswith('table:'):
+            return next((document for document in self.project.documents if document.path.stem == focus[len('table:'):]), None)
+        return self.selected.document if self.selected else None
+
+    def create_record(self, duplicate=False):
+        self.finish_field_drag()
+        self.pointer_up()
+        document = self.selected.document if duplicate and self.selected else self.record_document()
+        if document is None or (duplicate and self.selected is None):
+            return
+        from record_dialog import RecordDialog
+        template = self.selected if duplicate else None
+        texture = template.texture if template else self.texture_var.get()
+        dialog = RecordDialog(self, document, texture, duplicate)
+        if dialog.result is None:
+            return
+        before = document.state()
+        selection_before = self.record_selection()
+        try:
+            texture, fragment_hash = dialog.result
+            created = self.project.create_record(document, texture, fragment_hash, template)
+            self.selected = created
+            self.remember(document, before, selection_before)
+            self.texture_var.set(created.texture)
+            self.structure_changed([document])
+            self.select_record(created)
+        except Exception as error:
+            self.report_error(error)
+
+    def delete_record(self):
+        self.finish_field_drag()
+        self.pointer_up()
+        if self.selected is None:
+            return
+        record = self.selected
+        if not messagebox.askyesno(self.t('delete_record_title'), self.t('delete_record_prompt', table=record.table, index=record.index), parent=self):
+            return
+        document = record.document
+        before = document.state()
+        selection_before = self.record_selection()
+        try:
+            records = self.project.delete_record(record)
+            self.selected = records[min(record.index - 1, len(records) - 1)] if records else None
+            self.remember(document, before, selection_before)
+            self.structure_changed([document])
+            if not records:
+                item = 'table:' + document.path.stem
+                if self.tree.exists(item):
+                    self.tree.selection_set(item)
+                    self.tree.focus(item)
+        except Exception as error:
+            self.report_error(error)
+
+    def structure_changed(self, documents):
+        self.texture_box.configure(values=self.project.textures)
+        self.changed()
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is not None and preview.winfo_exists():
+            changed_tables = {document.path.stem for document in documents}
+            preview.enabled = {key: value for key, value in preview.enabled.items() if key[0] not in changed_tables}
+            preview.dynamic_values = {key: value for key, value in preview.dynamic_values.items() if key[0] not in changed_tables}
+            preview.refresh(preview.table.get())
+
+    def record_selection(self):
+        return (self.selected.document, self.selected.index) if self.selected else None
+
+    def restore_history(self, changes, after=False):
+        selected = changes.after_selection if after else changes.before_selection
+        structural = []
+        for document, before, current in changes:
+            previous_data = document.data
+            document.restore(current if after else before)
+            if previous_data != document.data:
+                self.project.reload_document(document)
+                structural.append(document)
+        if selected:
+            document, index = selected
+            records = [record for record in self.project.records if record.document is document]
+            self.selected = records[min(index - 1, len(records) - 1)] if records else None
+            if self.selected:
+                self.texture_var.set(self.selected.texture)
+        else:
+            self.selected = None
+        if structural:
+            self.structure_changed(structural)
+        else:
+            self.changed()
+
     def create_edit(self, record):
         records = self.matching_records(record) if self.link_rects_var.get() else [record]
         return EditGroup(record, records)
 
-    def remember(self, document, before):
-        self.remember_changes([(document, before)])
+    def remember(self, document, before, selection_before=CURRENT_SELECTION):
+        self.remember_changes([(document, before)], selection_before)
 
-    def remember_changes(self, snapshots):
+    def remember_changes(self, snapshots, selection_before=CURRENT_SELECTION):
         changes = []
         for document, before in snapshots:
-            after = document.snapshot()
+            if isinstance(before, dict):
+                before = document.working, before
+            after = document.state()
             if before != after:
                 changes.append((document, before, after))
         if changes:
-            self.history.append(changes)
+            selection_after = self.record_selection()
+            if selection_before is CURRENT_SELECTION:
+                selection_before = selection_after
+            self.history.append(HistoryChange(changes, selection_before, selection_after))
             self.history = self.history[-200:]
             self.future.clear()
 
@@ -760,10 +882,8 @@ class Editor(DropTk):
         self.cancel_drag()
         if self.history:
             changes = self.history.pop()
-            for document, before, after in changes:
-                document.edits = dict(before)
             self.future.append(changes)
-            self.changed()
+            self.restore_history(changes)
         return 'break'
 
     def redo(self, event=None):
@@ -771,10 +891,8 @@ class Editor(DropTk):
             return
         if self.future:
             changes = self.future.pop()
-            for document, before, after in changes:
-                document.edits = dict(after)
             self.history.append(changes)
-            self.changed()
+            self.restore_history(changes, after=True)
         return 'break'
 
     def save(self):

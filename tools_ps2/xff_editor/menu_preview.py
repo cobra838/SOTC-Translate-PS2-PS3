@@ -18,7 +18,7 @@ def record_center(record, size):
 
     MANAGER func_00026C80: lower factors 0, -.5, -1; upper 1, .5, 0.
     """
-    cell = struct.unpack_from('<i', record.document.original, record.offset + 0x70)[0]
+    cell = struct.unpack_from('<i', record.document.data, record.offset + 0x70)[0]
     if cell == -1:
         cell = 4
     if not 0 <= cell <= 8:
@@ -37,7 +37,7 @@ def shared_quad_bounds(records, textures, enabled, size):
     for r in records:
         sx, sy = r.value('scale_x'), r.value('scale_y')
         w, h = r.value('width'), r.value('height')
-        rotation = struct.unpack_from('<f', r.document.original, r.offset + 0x4C)[0]
+        rotation = struct.unpack_from('<f', r.document.data, r.offset + 0x4C)[0]
         if r.index not in enabled or r.texture not in textures or not sx or not sy or w <= 0 or h <= 0 or abs(rotation) > 0.00001:
             continue
         cx, cy = record_center(r, size)
@@ -78,7 +78,7 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
             missing.add(record.texture)
             continue
         red, green, blue, alpha = (int(record.value(name)) for name in ('red', 'green', 'blue', 'alpha'))
-        rotation = struct.unpack_from('<f', record.document.original, record.offset + 0x4C)[0]
+        rotation = struct.unpack_from('<f', record.document.data, record.offset + 0x4C)[0]
         if abs(rotation) > 0.00001:
             rotated.append(record.index)
             continue
@@ -635,7 +635,7 @@ class MenuPreview(tk.Frame):
             if r.index in enabled and r.texture in textures
             and r.value('scale_x') and r.value('scale_y')
             and r.value('width') > 0 and r.value('height') > 0
-            and abs(struct.unpack_from('<f', r.document.original, r.offset + 0x4C)[0]) <= 0.00001
+            and abs(struct.unpack_from('<f', r.document.data, r.offset + 0x4C)[0]) <= 0.00001
         }, key=str.casefold)
         self._png_links = {Path(name).with_suffix('.png').name: path for name, path in texture_paths.items() if Path(name).with_suffix('.png').name in used}
         messages.append(self.t('menu_preview_used', names=', '.join(used) or '—'))
