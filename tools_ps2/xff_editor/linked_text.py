@@ -28,6 +28,16 @@ class LinkedText(tk.Text):
             self.tag_configure(tag, foreground=color, underline=True)
 
     def set_content(self, text, links=()):
+        resolved = []
+        for label, callback in links:
+            start = text.find(label)
+            if start >= 0:
+                resolved.append((label, start, callback))
+        signature = text, tuple((label, start) for label, start, _ in resolved)
+        if signature == getattr(self, '_content_signature', None):
+            self._callbacks = {f'link{index}': callback for index, (_, _, callback) in enumerate(resolved)}
+            return
+        self._content_signature = signature
         for command in self._link_bindings:
             self.deletecommand(command)
         self._link_bindings.clear()
@@ -37,10 +47,7 @@ class LinkedText(tk.Text):
         self.configure(state='normal')
         self.delete('1.0', 'end')
         self.insert('1.0', text)
-        for label, callback in links:
-            start = text.find(label)
-            if start < 0:
-                continue
+        for label, start, callback in resolved:
             tag = f'link{len(self._callbacks)}'
             self._callbacks[tag] = callback
             self.tag_add(tag, f'1.0+{start}c', f'1.0+{start + len(label)}c')

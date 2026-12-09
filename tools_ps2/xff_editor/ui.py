@@ -1707,8 +1707,8 @@ class ApplicationMenu:
             self.close(restore=False)
 
     def outside(self, event):
-        if event.widget not in self.buttons:
-            self.close()
+        if self.active is not None and event.widget not in self.buttons:
+            self.close(restore=False)
 
     def show_help(self):
         if self.help_window is not None and self.help_window.winfo_exists():
