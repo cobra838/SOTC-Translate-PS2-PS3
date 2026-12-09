@@ -10,6 +10,7 @@ rpcs3.exe --headless --decrypt test_ps3/elf/Shadow.self
 
 - `loadCdNtoFile` → `0x2B0F10` → обработчик NTO `0x22B808`. Обработчик читает данные NTO и по его имени строит `nto/_ps3/%s.ctxr`. Для анимации палитры предусмотрены `%s_clutscroll%02d.ctxr`. NTO участвует в работе текстуры PS3.
 - В `0x22BBD0` выбирается шаблон пути CTXR. Вызов `0x22BBEC` передает полученный путь в поиск ресурса.
+- `texGetSize` в `0x22A270` читает размеры из заголовка NTO. `spriteSetTextureCoordinateSTFromUV` в `0x2279BC` читает тот же заголовок и делит U на ширину, V на высоту. Соответствующие функции есть в `sotc-decomp/src/xff/MANAGER/texGetSize.c` и `spriteSetTextureCoordinateSTFromUV.c`. Адреса относятся к `test_ps3/elf_01.00/Shadow.elf`.
 - Таблица `UK_TITLE_LAYOUT_TITLE_LAYOUT3` находится в ELF по адресу `0xF2A464`. Хеш `0x29DD76F0` и количество записей `7` совпадают с PS2. Массив записей начинается в `0xF2A074`, шаг — `0x90` байт. Указатели на семь записей находятся в `0xF2A48C`.
 - В PS2 соответствующая таблица лежит в `test/nico_full_EU/files/_definitions/type_106/UK_TITLE_LAYOUT_TITLE_LAYOUT3.xff`. В PS3 она встроена в исполняемый файл.
 

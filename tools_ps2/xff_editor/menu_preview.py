@@ -9,6 +9,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import TableTooltip, schedule_windows_title_bar
 from searchable_combo import SearchableCombobox
 from linked_text import LinkedText
+from model import load_texture, texture_index
 from dynamic_preview import expand_sprite_sets, sprite_set_key, sprite_variants
 from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu, word
 
@@ -18,7 +19,7 @@ def record_center(record, size):
 
     MANAGER func_00026C80: lower factors 0, -.5, -1; upper 1, .5, 0.
     """
-    cell = struct.unpack_from('<i', record.document.data, record.offset + 0x70)[0]
+    cell = record.word(0x70, True)
     if cell == -1:
         cell = 4
     if not 0 <= cell <= 8:
@@ -37,7 +38,7 @@ def shared_quad_bounds(records, textures, enabled, size):
     for r in records:
         sx, sy = r.value('scale_x'), r.value('scale_y')
         w, h = r.value('width'), r.value('height')
-        rotation = struct.unpack_from('<f', r.document.data, r.offset + 0x4C)[0]
+        rotation = r.scalar(0x4C)
         if r.index not in enabled or r.texture not in textures or not sx or not sy or w <= 0 or h <= 0 or abs(rotation) > 0.00001:
             continue
         cx, cy = record_center(r, size)
@@ -60,9 +61,21 @@ def shared_quad_bounds(records, textures, enabled, size):
     return corrected
 
 
-def compose(records, textures, enabled, size, ps2_alpha=True):
+def compose(records, textures, enabled, size, ps2_alpha=True, render_scale=None):
     """Render records in file order; return a transparent screen and diagnostics."""
-    screen = Image.new('RGBA', size)
+    coordinate_size = size
+    if render_scale is None:
+        render_scale = 1
+        for record in records:
+            source = textures.get(record.texture)
+            if record.index not in enabled or source is None or record.document.platform != 'ps3':
+                continue
+            logical = source.info.get('logical_size', source.size)
+            render_scale = max(render_scale, source.width / logical[0], source.height / logical[1])
+        render_scale = math.ceil(render_scale)
+    screen = Image.new('RGBA', tuple(math.ceil(n * render_scale) for n in size))
+    screen.info['coordinate_size'] = coordinate_size
+    screen.info['render_scale'] = render_scale
     missing = set()
     rotated = []
     quad_bounds = shared_quad_bounds(records, textures, enabled, size)
@@ -78,25 +91,29 @@ def compose(records, textures, enabled, size, ps2_alpha=True):
             missing.add(record.texture)
             continue
         red, green, blue, alpha = (int(record.value(name)) for name in ('red', 'green', 'blue', 'alpha'))
-        rotation = struct.unpack_from('<f', record.document.data, record.offset + 0x4C)[0]
+        rotation = record.scalar(0x4C)
         if abs(rotation) > 0.00001:
             rotated.append(record.index)
             continue
         cx, cy = record_center(record, size)
-        x0, y0, x1, y1 = quad_bounds[id(record)]
+        x0, y0, x1, y1 = (n * render_scale for n in quad_bounds[id(record)])
+        cx, cy = cx * render_scale, cy * render_scale
+        sx, sy = sx * render_scale, sy * render_scale
         left, top = max(0, math.floor(x0)), max(0, math.floor(y0))
-        right, bottom = min(size[0], math.ceil(x1)), min(size[1], math.ceil(y1))
+        right, bottom = min(screen.width, math.ceil(x1)), min(screen.height, math.ceil(y1))
         if right <= left or bottom <= top:
             continue
         # Apply the crop and signed scale in one transform; fractional UVs remain fractional.
-        affine = (1 / sx, 0, u + (left - cx) / sx + w / 2, 0, 1 / sy, v + (top - cy) / sy + h / 2)
+        logical = source.info.get('logical_size', source.size) if record.document.platform == 'ps3' else source.size
+        tx, ty = source.width / logical[0], source.height / logical[1]
+        affine = (tx / sx, 0, tx * (u + (left - cx) / sx + w / 2), 0, ty / sy, ty * (v + (top - cy) / sy + h / 2))
         tile = source.transform((right - left, bottom - top), Image.Transform.AFFINE, affine, resample=Image.Resampling.NEAREST)
         channels = list(tile.split())
         for i, value in enumerate((red, green, blue)):
             factor = max(0, value) / 128
             channels[i] = channels[i].point([min(255, round(n * factor)) for n in range(256)])
         factor = max(0, alpha) / 128
-        if ps2_alpha and source.getchannel('A').getextrema()[1] <= 128:
+        if ps2_alpha and (source.info.get('ps3_raw_alpha') or source.getchannel('A').getextrema()[1] <= 128):
             factor *= 255 / 128
         channels[3] = channels[3].point([min(255, round(n * factor)) for n in range(256)])
         # Do not let the source transform sample neighbouring atlas fragments.
@@ -127,6 +144,8 @@ def compose_record_preview(record, source, ps2_alpha=True, limit=(260, 110)):
     screen, missing, rotated = compose([preview], {record.texture: source}, {record.index}, size, ps2_alpha)
     if rotated:
         return None
+    if screen.width > limit[0] or screen.height > limit[1]:
+        screen.thumbnail(limit, Image.Resampling.LANCZOS)
     return screen
 
 
@@ -227,9 +246,9 @@ class MenuPreview(tk.Frame):
         filters = ttk.Frame(self, padding=(6, 0, 6, 6))
         filters.pack(fill='x')
         ttk.Label(filters, text=self.t('texture_label')).pack(side='left')
-        self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_var, values=owner.project.textures if owner.project else (), state='readonly', width=48)
+        self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_display_var, values=owner.texture_box.cget('values'), state='readonly', width=48)
         self.texture_box.pack(side='left', padx=6)
-        self.texture_box.bind('<<ComboboxSelected>>', owner.texture_changed)
+        self.texture_box.bind('<<ComboboxSelected>>', owner.choose_texture)
         ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
         selection_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
         selection_bar.pack(fill='x')
@@ -377,6 +396,9 @@ class MenuPreview(tk.Frame):
     def choose_folder(self):
         path = filedialog.askdirectory(parent=self, title=self.t('menu_preview_png_folder'))
         if path:
+            if self.owner.project and self.owner.project.platform == 'ps3':
+                self.owner.set_resource_folder(Path(path))
+                return
             self._follow_image_folder = False
             self.folder = Path(path)
             self.refresh()
@@ -385,12 +407,8 @@ class MenuPreview(tk.Frame):
         if not self.owner.project:
             self.message.set(self.t('no_folder'))
             return
-        self.texture_box.configure(values=self.owner.project.textures)
-        self.png_paths = {}
-        if self.folder:
-            for path in self.folder.iterdir():
-                if path.is_file() and path.suffix.casefold() == '.png':
-                    self.png_paths.setdefault(path.stem.casefold(), []).append(path)
+        self.owner.refresh_texture_labels()
+        self.png_paths = texture_index(self.folder, self.owner.project.platform) if self.folder else {}
         records = self.owner.project.records
         if self.current_texture_only.get():
             texture = self.owner.texture_var.get()
@@ -691,8 +709,7 @@ class MenuPreview(tk.Frame):
                 ambiguous.append(name)
             elif candidates:
                 try:
-                    with Image.open(candidates[0]) as source:
-                        textures[name] = source.convert('RGBA')
+                    textures[name] = load_texture(candidates[0], logical_path=name, ps3=self.owner.project.platform == 'ps3', resource_folder=self.folder, context=self.owner.project.context)
                     texture_paths[name] = candidates[0]
                 except (OSError, ValueError) as error:
                     errors.append(f'{candidates[0]}: {error}')
@@ -718,15 +735,18 @@ class MenuPreview(tk.Frame):
             self._rendered_records.extend(placed_cursors)
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
         used = sorted({
-            Path(r.texture).with_suffix('.png').name
+            texture_paths[r.texture].name
             for r in records
-            if r.index in enabled and r.texture in textures
+            if r.index in enabled and r.texture in texture_paths
             and r.value('scale_x') and r.value('scale_y')
             and r.value('width') > 0 and r.value('height') > 0
-            and abs(struct.unpack_from('<f', r.document.data, r.offset + 0x4C)[0]) <= 0.00001
+            and abs(r.scalar(0x4C)) <= 0.00001
         }, key=str.casefold)
-        self._png_links = {Path(name).with_suffix('.png').name: path for name, path in texture_paths.items() if Path(name).with_suffix('.png').name in used}
+        self._png_links = {path.name: path for path in texture_paths.values() if path.name in used}
         messages.append(self.t('menu_preview_used', names=', '.join(used) or '—'))
+        if self.owner.project.platform == 'ps3':
+            for path in sorted(set(texture_paths.values()), key=str):
+                messages.append(str(path))
         if missing:
             messages.append(self.t('menu_preview_missing', names=', '.join(missing)))
         if linked_missing:
@@ -757,8 +777,9 @@ class MenuPreview(tk.Frame):
         if self.screen is None:
             return
         width, height = max(1, self.canvas.winfo_width()), max(1, self.canvas.winfo_height())
-        self.zoom = max(0.02, min(max(1, width - 32) / self.screen.width, max(1, height - 32) / self.screen.height))
-        self.origin = ((width - self.screen.width * self.zoom) / 2, (height - self.screen.height * self.zoom) / 2)
+        screen_width, screen_height = self.screen.info.get('coordinate_size', self.screen.size)
+        self.zoom = max(0.02, min(max(1, width - 32) / screen_width, max(1, height - 32) / screen_height))
+        self.origin = ((width - screen_width * self.zoom) / 2, (height - screen_height * self.zoom) / 2)
         self._fit_pending = False
         self.display()
 
@@ -813,7 +834,8 @@ class MenuPreview(tk.Frame):
         frame.alpha_composite(self.screen)
         ox, oy = self.origin
         # Allocate only the viewport, even at very large zoom levels.
-        affine = (1 / self.zoom, 0, -ox / self.zoom, 0, 1 / self.zoom, -oy / self.zoom)
+        scale = self.screen.info.get('render_scale', 1) / self.zoom
+        affine = (scale, 0, -ox * scale, 0, scale, -oy * scale)
         view = frame.transform((width, height), Image.Transform.AFFINE, affine, resample=Image.Resampling.NEAREST, fillcolor=color)
         self.photo = ImageTk.PhotoImage(view, master=self)
         self.canvas.delete('all')
@@ -826,7 +848,7 @@ class MenuPreview(tk.Frame):
         height = abs(record.value('height') * record.value('scale_y'))
         if width <= 0 or height <= 0:
             return None
-        cx, cy = record_center(record, self.screen.size)
+        cx, cy = record_center(record, self.screen.info.get('coordinate_size', self.screen.size))
         return cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2
 
     def draw_record_outline(self):
