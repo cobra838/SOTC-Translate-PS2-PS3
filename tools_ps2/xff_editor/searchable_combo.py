@@ -158,6 +158,8 @@ class SearchableCombobox(ttk.Combobox):
         # This handler also receives the arrow click that just opened the popup.
         if event.widget is not self:
             self.close(False)
+            self.winfo_toplevel().focus_force()
+            event.widget.focus_set()
 
     def scroll_popup(self, event):
         steps = int(-event.delta / 120) if abs(event.delta) >= 120 else (-1 if event.delta > 0 else 1)
@@ -260,6 +262,9 @@ class SearchableCombobox(ttk.Combobox):
         popup.destroy()
         self.query = None
         if focus:
+            # Destroying an active override-redirect window can leave Windows
+            # keyboard focus unset, particularly inside a modal dialog.
+            owner.focus_force()
             self.focus_set()
 
     def destroyed(self, event):

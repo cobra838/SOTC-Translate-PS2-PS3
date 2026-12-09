@@ -644,7 +644,7 @@ class Editor(DropTk):
             self.bounds.set('')
             self.preview.configure(image='')
             return
-        self.details.set(self.t('record_details', table=record.table, index=record.index, offset=record.offset, texture_hash=record.texture_hash, fragment_hash=record.fragment_hash))
+        self.details.set(self.t('record_details', table=record.table, index=record.index, offset=record.offset, texture_hash=record.texture_hash, fragment_hash=record.fragment_hash, name=record.name or '—'))
         u, v, w, h = record.rect
         text = self.t('crop_details', end_x=u + w, end_y=v + h, screen_width=w * record.value('scale_x'), screen_height=h * record.value('scale_y'))
         if self.image and (min(u, v) < 0 or u + w > self.image.width or v + h > self.image.height):
@@ -683,20 +683,20 @@ class Editor(DropTk):
     def create_record(self, duplicate=False):
         self.finish_field_drag()
         self.pointer_up()
-        document = self.selected.document if duplicate and self.selected else self.record_document()
-        if document is None or (duplicate and self.selected is None):
+        if self.project is None or (duplicate and self.selected is None):
             return
+        document = self.selected.document if duplicate else self.record_document()
         from record_dialog import RecordDialog
         template = self.selected if duplicate else None
         texture = template.texture if template else self.texture_var.get()
-        dialog = RecordDialog(self, document, texture, duplicate)
+        dialog = RecordDialog(self, document, texture, duplicate, template.name if template else '')
         if dialog.result is None:
             return
+        document, texture, name = dialog.result
         before = document.state()
         selection_before = self.record_selection()
         try:
-            texture, fragment_hash = dialog.result
-            created = self.project.create_record(document, texture, fragment_hash, template)
+            created = self.project.create_record(document, texture, name, template)
             self.selected = created
             self.remember(document, before, selection_before)
             self.texture_var.set(created.texture)
@@ -730,6 +730,7 @@ class Editor(DropTk):
             self.report_error(error)
 
     def structure_changed(self, documents):
+        self.set_overlap_records([])
         self.texture_box.configure(values=self.project.textures)
         self.changed()
         preview = getattr(self, '_menu_preview_instance', None)
