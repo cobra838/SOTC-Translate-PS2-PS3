@@ -1,5 +1,6 @@
 {
   "ru": {
+    "menu_preview_highlight": "Выделять область",
     "screen_x_heading": "ЭX",
     "screen_y_heading": "ЭY",
     "scale_x_heading": "МX",
@@ -195,6 +196,7 @@
     "select_record_table": "Выберите таблицу для новой записи."
   },
   "en": {
+    "menu_preview_highlight": "Highlight region",
     "screen_x_heading": "SX",
     "screen_y_heading": "SY",
     "scale_x_heading": "MX",

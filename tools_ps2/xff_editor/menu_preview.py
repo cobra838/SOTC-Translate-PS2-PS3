@@ -153,6 +153,9 @@ class MenuPreview(tk.Frame):
             self.window.minsize(480, 300)
             self.window.protocol('WM_DELETE_WINDOW', self.toggle_dock)
         self.selection_check = tk.BooleanVar(value=state.get('selection_check', True))
+        self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', False))
+        self.highlighted_record = state.get('highlighted_record')
+        self._rendered_records = []
         self.selection_index = state.get('selection_index', 0)
         self.submenu_active = state.get('submenu_active', False)
         self.submenu_state = dict(state.get('submenu_state', {}))
@@ -268,6 +271,7 @@ class MenuPreview(tk.Frame):
         self.list.configure(yscrollcommand=scroll.set)
         self.list.bind('<Button-1>', self.toggle_record)
         self.list.bind('<space>', self.toggle_selected)
+        self.list.bind('<<TreeviewSelect>>', self.record_selected)
         self.record_tooltip = TableTooltip(self.list)
         navigation = ttk.Frame(view)
         navigation.pack(fill='x')
@@ -277,6 +281,7 @@ class MenuPreview(tk.Frame):
         ttk.Button(navigation, text=self.t('fit_button'), command=self.fit).pack(side='left')
         self.zoom_label = ttk.Label(navigation, text='100%')
         self.zoom_label.pack(side='left', padx=6)
+        ttk.Checkbutton(navigation, text=self.t('menu_preview_highlight'), variable=self.highlight_region, command=self.draw_record_outline).pack(side='left', padx=6)
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
         self.canvas.bind('<Return>', self.enter_submenu)
@@ -312,6 +317,7 @@ class MenuPreview(tk.Frame):
         geometry = self.window.geometry() if self.window is not None else self._window_geometry
         state = dict(table=self.table.get(), current_texture_only=self.current_texture_only.get())
         state['dynamic_values'] = dict(self.dynamic_values)
+        state.update(highlight_region=self.highlight_region.get(), highlighted_record=self.highlighted_record)
         state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
         state.update(folder=self.folder, follow_image_folder=self._follow_image_folder, enabled=dict(self.enabled))
         state.update(zoom=self.zoom, origin=self.origin, window_geometry=geometry)
@@ -429,13 +435,28 @@ class MenuPreview(tk.Frame):
             key = (r.table, r.index)
             self.enabled.setdefault(key, True)
             self.list.insert('', 'end', iid=str(r.index), text=str(r.index) + (' · ' + r.name if r.name else ''), values=('✓' if self.enabled[key] else '',))
+        selected = self.highlighted_record
+        if selected and selected[0] == self.table.get() and self.list.exists(str(selected[1])):
+            self.list.selection_set(str(selected[1]))
+            self.list.focus(str(selected[1]))
+        else:
+            self.highlighted_record = None
         self.render()
+
+    def record_selected(self, event=None):
+        items = self.list.selection()
+        self.highlighted_record = (self.table.get(), int(items[0])) if items else None
+        self.draw_record_outline()
 
     def toggle_record(self, event):
         item = self.list.identify_row(event.y)
         if item:
+            self.list.focus_set()
             self.list.selection_set(item)
-            self.toggle(item)
+            self.list.focus(item)
+            self.record_selected()
+            if self.list.identify_column(event.x) == '#1' or not self.highlight_region.get():
+                self.toggle(item)
             return 'break'
 
     def toggle_selected(self, event=None):
@@ -627,9 +648,11 @@ class MenuPreview(tk.Frame):
         records = preview_records(self.records, profile, self.selection_index, mode, sub_id) if active else self.records
         records, _ = expand_sprite_sets(records, self.owner.project.tables, self.dynamic_values)
         self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
+        self._rendered_records = list(records)
         if active:
             values = {item.menu_id: self.submenu_state.get((self.table.get(), item.menu_id), 0) for item in profile}
-            draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get(), mode=mode, submenu_id=sub_id, values=values)
+            placed_cursors = draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get(), mode=mode, submenu_id=sub_id, values=values)
+            self._rendered_records.extend(placed_cursors)
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
         used = sorted({
             Path(r.texture).with_suffix('.png').name
@@ -732,7 +755,35 @@ class MenuPreview(tk.Frame):
         self.photo = ImageTk.PhotoImage(view, master=self)
         self.canvas.delete('all')
         self.canvas.create_image(0, 0, anchor='nw', image=self.photo)
+        self.draw_record_outline()
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
+
+    def draw_record_outline(self):
+        self.canvas.delete('record_outline')
+        if not self.highlight_region.get() or self.screen is None or not self.highlighted_record:
+            return
+        table, index = self.highlighted_record
+        if table != self.table.get():
+            return
+        records = [record for record in self._rendered_records if record.index == index]
+        if not records:
+            records = [record for record in self.records if record.index == index]
+        bounds = []
+        for record in records:
+            width = abs(record.value('width') * record.value('scale_x'))
+            height = abs(record.value('height') * record.value('scale_y'))
+            if width <= 0 or height <= 0:
+                continue
+            cx, cy = record_center(record, self.screen.size)
+            bounds.append((cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2))
+        if not bounds:
+            return
+        left = min(box[0] for box in bounds)
+        top = min(box[1] for box in bounds)
+        right = max(box[2] for box in bounds)
+        bottom = max(box[3] for box in bounds)
+        ox, oy = self.origin
+        self.canvas.create_rectangle(ox + left * self.zoom, oy + top * self.zoom, ox + right * self.zoom, oy + bottom * self.zoom, outline='#ffd34d', width=2, tags=('record_outline',))
 
     def destroy(self):
         self.record_tooltip.hide()
