@@ -389,10 +389,17 @@ class Editor(DropTk):
         record_actions.pack(fill='x', pady=(0, 6))
         self.record_action_buttons = []
         self._record_action_columns = None
+        self._delete_tip_job = None
+        self._delete_tip = None
         for column, (label, action) in enumerate([('create_record_button', self.create_record), ('duplicate_record_button', lambda: self.create_record(duplicate=True)), ('delete_record_button', self.delete_record)]):
             button = ttk.Button(record_actions, textvariable=self.localized(label), command=action)
             button.grid(row=0, column=column, sticky='ew', padx=(0, 3), pady=(0, 3))
             self.record_action_buttons.append(button)
+            if label == 'delete_record_button':
+                self.delete_button = button
+                button.bind('<Enter>', self.queue_delete_tip, add='+')
+                for sequence in ('<Leave>', '<ButtonPress>', '<Configure>', '<Destroy>'):
+                    button.bind(sequence, self.hide_delete_tip, add='+')
         record_actions.bind('<Configure>', self.layout_record_actions)
         record_actions.bind('<<ThemeChanged>>', self.layout_record_actions)
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
@@ -441,6 +448,32 @@ class Editor(DropTk):
         self._compare_tab = CompareTab(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
         self.application_menu = ApplicationMenu(self)
+
+    def queue_delete_tip(self, event=None):
+        self.hide_delete_tip()
+        self._delete_tip_job = self.after(400, self.show_delete_tip)
+
+    def show_delete_tip(self):
+        self._delete_tip_job = None
+        colors = self.palette
+        window = self._delete_tip = tk.Toplevel(self)
+        window.overrideredirect(True)
+        window.attributes('-topmost', True)
+        tk.Label(window, text=self.t('delete_record_hint'), background=colors['surface'], foreground=colors['text'], relief='solid', borderwidth=1, padx=8, pady=5, justify='left', wraplength=min(420, self.winfo_screenwidth() - 24)).pack()
+        window.update_idletasks()
+        x = self.delete_button.winfo_rootx()
+        y = self.delete_button.winfo_rooty() + self.delete_button.winfo_height() + 4
+        x = max(0, min(x, self.winfo_screenwidth() - window.winfo_reqwidth() - 8))
+        y = max(0, min(y, self.winfo_screenheight() - window.winfo_reqheight() - 8))
+        window.geometry(f'+{x}+{y}')
+
+    def hide_delete_tip(self, event=None):
+        if self._delete_tip_job is not None:
+            self.after_cancel(self._delete_tip_job)
+            self._delete_tip_job = None
+        if self._delete_tip is not None:
+            self._delete_tip.destroy()
+            self._delete_tip = None
 
     def layout_record_actions(self, event=None):
         buttons = self.record_action_buttons
@@ -832,17 +865,33 @@ class Editor(DropTk):
         if self.selected is None:
             return
         record = self.selected
-        if not messagebox.askyesno(self.t('delete_record_title'), self.t('delete_record_prompt', table=record.table, index=record.index), parent=self):
-            return
         document = record.document
         before = document.state()
         selection_before = self.record_selection()
+        self.refresh_overlap_choices()
+        overlaps = list(self._overlap_records)
+        position = next((index for index, item in enumerate(overlaps) if item is record), None)
+        remaining_keys = []
+        if position is not None:
+            for item in overlaps:
+                if item is record:
+                    continue
+                index = item.index - (item.document is document and item.index > record.index)
+                remaining_keys.append((item.document.path, index))
         try:
             records = self.project.delete_record(record)
-            self.selected = records[min(record.index - 1, len(records) - 1)] if records else None
+            current = {(item.document.path, item.index): item for item in self.project.records}
+            overlaps = [current[key] for key in remaining_keys if key in current]
+            if overlaps:
+                self.selected = overlaps[position % len(overlaps)]
+            else:
+                self.selected = records[min(record.index - 1, len(records) - 1)] if records else None
             self.remember(document, before, selection_before)
             self.structure_changed([document])
-            if not records:
+            self.set_overlap_records(overlaps)
+            if overlaps:
+                self.select_record(self.selected)
+            elif self.selected is None:
                 item = 'table:' + document.path.stem
                 if self.tree.exists(item):
                     self.tree.selection_set(item)
@@ -1465,6 +1514,7 @@ class Editor(DropTk):
         if job is not None:
             self.after_cancel(job)
             self._draw_job = None
+        self.hide_delete_tip()
         tooltip = getattr(self, 'table_tooltip', None)
         if tooltip is not None:
             tooltip.hide()
