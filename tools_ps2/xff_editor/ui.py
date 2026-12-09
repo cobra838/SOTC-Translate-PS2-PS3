@@ -444,14 +444,14 @@ class Editor(DropTk):
         ttk.Label(right, textvariable=self.bounds, wraplength=265).pack(fill='x', pady=6)
         ttk.Separator(right).pack(fill='x', pady=6)
         ttk.Label(right, textvariable=self.localized('record_preview')).pack(anchor='w')
+        self.preview = tk.Label(right, background=self.palette['field'])
+        self.preview.pack(fill='x', pady=8)
         self.background_box = ttk.Combobox(right, values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')], textvariable=self.background_var, state='readonly')
         bg = self.background_box
         bg.pack(fill='x', pady=4)
         bg.bind('<<ComboboxSelected>>', self.background_changed)
         ttk.Checkbutton(right, textvariable=self.localized('ps2_alpha'), variable=self.alpha_var, command=self.prepare_image).pack(anchor='w')
         ttk.Checkbutton(right, textvariable=self.localized('snap'), variable=self.snap_var).pack(anchor='w', pady=4)
-        self.preview = tk.Label(right, background=self.palette['field'])
-        self.preview.pack(fill='x', pady=8)
         self.right_panel.bind_wheel()
         from menu_preview import MenuPreview
         MenuPreview(self, docked=True)
