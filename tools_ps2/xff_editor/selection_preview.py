@@ -14,7 +14,7 @@ class Item:
     menu_id: int = -1
 
 def word(record, offset, signed=False):
-    return struct.unpack_from('<i' if signed else '<I', record.document.data, record.offset + offset)[0]
+    return record.word(offset, signed)
 
 def f32(value):
     return struct.unpack('<f', struct.pack('<f', value))[0]
@@ -156,7 +156,7 @@ def draw_cursor(screen, records, enabled, profile, index, textures, ps2_alpha=Tr
         document = replace(cursor.document, edits=dict(cursor.document.edits))
         placed = replace(cursor, document=document)
         placed.update(dict(zip(('position_x', 'position_y'), position)))
-        layer, _, _ = compose([placed], textures, {placed.index}, screen.size, ps2_alpha)
+        layer, _, _ = compose([placed], textures, {placed.index}, screen.info.get('coordinate_size', screen.size), ps2_alpha, render_scale=screen.info.get('render_scale', 1))
         screen.alpha_composite(layer)
         placed_records.append(placed)
     return placed_records

@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import colorchooser, filedialog, font as tkfont, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
-from model import EditGroup, FIELDS, EDIT_FIELDS, Project
+from model import EditGroup, FIELDS, EDIT_FIELDS, Project, load_texture, texture_index, resource_root, resource_catalog, LayoutError
 from number_field import DragNumber
 from linked_text import LinkedText
 from tkinterdnd2 import COPY, DND_FILES, TkinterDnD
@@ -199,6 +199,9 @@ class Editor(DropTk):
         self.link_rects_var = tk.BooleanVar(value=False)
         self.link_count = tk.StringVar()
         self.texture_var = tk.StringVar()
+        self.texture_display_var = tk.StringVar()
+        self._texture_keys = []
+        self.texture_var.trace_add('write', self.refresh_texture_labels)
         self.filter_var = tk.StringVar()
         self.show_record_name = tk.BooleanVar(value=False)
         self.tree_columns = {name: tk.BooleanVar(value=name in ('u', 'v', 'width', 'height')) for name in TREE_COLUMN_LABELS}
@@ -265,7 +268,7 @@ class Editor(DropTk):
         self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
         self.background_var.set(self.t('background_' + self.background_mode))
         self.theme_var.set(self.t('theme_' + self.theme_mode))
-        self.paths.configure(text=f'XFF: {self.project.root}' if self.project else self.t('no_folder'))
+        self.paths.configure(text=f'{self.project.platform.upper()}: {self.project.root}' if self.project else self.t('no_folder'))
         for index, record in enumerate(self.records):
             if self.tree.exists(str(index)):
                 self.tree.item(str(index), text=self.record_label(record))
@@ -320,9 +323,9 @@ class Editor(DropTk):
         top = ttk.Frame(self.atlas_page, padding=(0, 4, 0, 6))
         top.pack(fill='x')
         ttk.Label(top, textvariable=self.localized('texture_label')).pack(side='left')
-        self.texture_box = ttk.Combobox(top, textvariable=self.texture_var, state='readonly', width=48)
+        self.texture_box = ttk.Combobox(top, textvariable=self.texture_display_var, state='readonly', width=48)
         self.texture_box.pack(side='left', padx=6)
-        self.texture_box.bind('<<ComboboxSelected>>', self.texture_changed)
+        self.texture_box.bind('<<ComboboxSelected>>', self.choose_texture)
         ttk.Label(top, textvariable=self.localized('filter_label')).pack(side='left')
         search = TextEntry(top, textvariable=self.filter_var, width=28)
         search.pack(side='left', padx=6)
@@ -585,24 +588,55 @@ class Editor(DropTk):
         if folder:
             self.load_project(Path(folder))
 
-    def load_project(self, folder):
+    def load_project(self, folder, elf=None, loader=None):
         if not self.confirm_discard():
             return
+        folder = Path(folder)
+        native = folder.suffix.casefold() == '.bin' if folder.is_file() else (folder / 'spritemenu_parts').is_dir() or any(folder.glob('*.bin'))
+        if native and elf is None:
+            source = filedialog.askopenfilename(title=self.t('ps3_source'), filetypes=[('ELF / SELF', '*.elf *.self'), ('All files', '*')], parent=self)
+            if not source:
+                return
+            elf = Path(source)
         try:
             self.configure(cursor='watch')
             self.update_idletasks()
-            project = Project(folder)
+            project = Project(folder, elf=elf, loader=loader)
+            previous_platform = self.project.platform if self.project else None
             self.project = project
+            if previous_platform is not None and previous_platform != project.platform:
+                self.image = self.display_image = self.image_path = None
+                self.image_directory = None
+                self.update_title()
             self.history.clear()
             self.future.clear()
             self.selected = None
-            self.texture_box.configure(values=project.textures)
+            self.refresh_texture_labels()
             texture = self.match_texture(self.image_path)
             self.texture_var.set(texture or project.textures[0])
-            self.paths.configure(text=f'XFF: {project.root}')
+            source = f' | {project.source_elf}' if project.source_elf else ''
+            self.paths.configure(text=f'{project.platform.upper()}: {project.root}{source}')
+            for button in self.record_action_buttons:
+                button.configure(state='disabled' if project.platform == 'ps3' else 'normal')
+            if project.platform == 'ps3' and self.image is None:
+                self.alpha_var.set(True)
             self.populate()
+            if project.platform == 'ps3' and self.image_directory is not None and self.image is None:
+                self.texture_changed()
+            preview = getattr(self, '_menu_preview_instance', None)
+            if preview is not None:
+                preview.ps2_alpha.set(self.alpha_var.get())
+                preview.enabled.clear()
+                preview.dynamic_values.clear()
+                preview.highlighted_record = None
+                preview._selection_table = None
+                if previous_platform is not None and previous_platform != project.platform:
+                    preview.folder = None
+                    preview._follow_image_folder = True
+                preview.refresh()
             self.set_status('status_loaded', tables=len(project.documents), records=len(project.records), texture=self.texture_var.get())
             self._compare_tab.schedule_editor_refresh()
+            self.application_menu.relabel()
         except Exception as error:
             self.report_error(error)
         finally:
@@ -618,26 +652,44 @@ class Editor(DropTk):
         return matches[0] if len(matches) == 1 else None
 
     def files_dropped(self, paths):
-        if len(paths) != 1 or Path(paths[0]).suffix.casefold() != '.png':
+        if len(paths) != 1 or Path(paths[0]).suffix.casefold() not in ('.png', '.dds', '.ctxr'):
             messagebox.showerror(self.t('error_title'), self.t('error_drop_png'), parent=self)
             return
         self.cancel_drag()
         self.load_image(Path(paths[0]))
 
+    def choose_resources(self):
+        path = filedialog.askdirectory(title=self.t('resources_folder'), parent=self)
+        if path:
+            self.set_resource_folder(Path(path))
+
+    def set_resource_folder(self, path):
+        resource_catalog.cache_clear()
+        self.image_directory = Path(path).resolve()
+        self.image = self.display_image = self.image_path = None
+        if self.project:
+            self.texture_changed()
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is not None:
+            preview.folder = self.image_directory
+            preview._follow_image_folder = True
+            preview.refresh()
+
     def choose_image(self):
-        name = filedialog.askopenfilename(title=self.t('choose_image_title'), filetypes=[('PNG', '*.png')], parent=self)
+        name = filedialog.askopenfilename(title=self.t('choose_image_title'), filetypes=[('PNG / DDS / CTXR', '*.png *.dds *.ctxr')], parent=self)
         if name:
             self.load_image(Path(name))
 
     def load_image(self, path):
         try:
-            with Image.open(path) as source:
-                image = source.convert('RGBA')
+            logical = self.match_texture(Path(path))
+            native = bool(self.project and self.project.platform == 'ps3')
+            image = load_texture(path, logical_path=logical, ps3=native, resource_folder=self.image_directory, context=self.project.context if native else None)
             self.image_path = Path(path)
-            self.image_directory = self.image_path.parent
+            self.image_directory = (self.image_directory or resource_root(path)) if native else self.image_path.parent
             self.image = image
             alpha_max = image.getchannel('A').getextrema()[1]
-            self.alpha_var.set(0 < alpha_max <= 128)
+            self.alpha_var.set(bool(image.info.get('ps3_raw_alpha')) or 0 < alpha_max <= 128)
             texture = self.match_texture(self.image_path)
             if self.project:
                 self.texture_var.set(texture or '')
@@ -650,6 +702,41 @@ class Editor(DropTk):
         except Exception as error:
             self.report_error(error)
 
+    def refresh_texture_labels(self, *_):
+        self._texture_keys = list(self.project.textures) if self.project else []
+        native = self.project and self.project.platform == 'ps3'
+        paths = texture_index(self.image_directory, 'ps3') if native and self.image_directory else {}
+        labels = []
+        for name in self._texture_keys:
+            if not native:
+                labels.append(name)
+                continue
+            if self.image_path and self.image_path.stem.casefold() == Path(name).stem.casefold():
+                candidates = [self.image_path]
+            else:
+                candidates = paths.get(Path(name).stem.casefold(), [])
+            if len(candidates) == 1:
+                path = candidates[0]
+                root = resource_root(self.image_directory or path)
+                labels.append(path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path))
+            else:
+                key = 'texture_file_ambiguous' if candidates else 'texture_file_missing'
+                labels.append(self.t(key, name=Path(name).stem))
+        current = self.texture_var.get()
+        index = self._texture_keys.index(current) if current in self._texture_keys else -1
+        self.texture_display_var.set(labels[index] if index >= 0 else '')
+        if hasattr(self, 'texture_box'):
+            self.texture_box.configure(values=labels)
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is not None and preview.winfo_exists():
+            preview.texture_box.configure(values=labels)
+
+    def choose_texture(self, event):
+        index = event.widget.current()
+        if 0 <= index < len(self._texture_keys):
+            self.texture_var.set(self._texture_keys[index])
+            self.texture_changed()
+
     def texture_changed(self, event=None):
         self.selected = None
         self.populate()
@@ -658,8 +745,14 @@ class Editor(DropTk):
             return
         if self.image_directory is None:
             return
-        sibling = self.image_directory / (stem + '.png')
-        if sibling.is_file():
+        native = self.project and self.project.platform == 'ps3'
+        if native:
+            candidates = texture_index(self.image_directory, 'ps3').get(stem.casefold(), [])
+            sibling = candidates[0] if len(candidates) == 1 else None
+        else:
+            suffixes = ('.png', '.dds', '.ctxr')
+            sibling = next((self.image_directory / (stem + suffix) for suffix in suffixes if (self.image_directory / (stem + suffix)).is_file()), None)
+        if sibling is not None:
             self.load_image(sibling)
         else:
             self.image = None
@@ -825,10 +918,11 @@ class Editor(DropTk):
             self.bounds.set('')
             self.preview.configure(image='')
             return
-        self.details.set(self.t('record_details', table=record.table, index=record.index, offset=record.offset, texture_hash=record.texture_hash, fragment_hash=record.fragment_hash, name=record.name or '—'))
+        self.details.set(self.t('record_details_bin' if record.document.platform == 'ps3' else 'record_details', table=record.table, index=record.index, offset=record.offset, texture_hash=record.texture_hash, fragment_hash=record.fragment_hash, name=record.name or '—'))
         u, v, w, h = record.rect
         text = self.t('crop_details', end_x=u + w, end_y=v + h, screen_width=w * record.value('scale_x'), screen_height=h * record.value('scale_y'))
-        if self.image and (min(u, v) < 0 or u + w > self.image.width or v + h > self.image.height):
+        logical = self.image.info.get('logical_size', self.image.size) if self.image and self.project.platform == 'ps3' else self.image.size if self.image else (0, 0)
+        if self.image and (min(u, v) < 0 or u + w > logical[0] or v + h > logical[1]):
             text += self.t('outside_png')
         self.bounds.set(text)
         self.draw_preview()
@@ -862,6 +956,8 @@ class Editor(DropTk):
         return self.selected.document if self.selected else None
 
     def create_record(self, duplicate=False):
+        if self.project and self.project.platform == 'ps3':
+            return
         self.finish_field_drag()
         self.pointer_up()
         if self.project is None or (duplicate and self.selected is None):
@@ -886,6 +982,8 @@ class Editor(DropTk):
             self.report_error(error)
 
     def delete_record(self):
+        if self.project and self.project.platform == 'ps3':
+            return
         self.finish_field_drag()
         self.pointer_up()
         if self.selected is None:
@@ -927,7 +1025,7 @@ class Editor(DropTk):
 
     def structure_changed(self, documents):
         self.set_overlap_records([])
-        self.texture_box.configure(values=self.project.textures)
+        self.refresh_texture_labels()
         self.changed()
         preview = getattr(self, '_menu_preview_instance', None)
         if preview is not None and preview.winfo_exists():
@@ -1187,9 +1285,16 @@ class Editor(DropTk):
         query = self.filter_var.get().casefold()
         return [record for record in self.records if query in record.table.casefold()]
 
+    def atlas_scale(self):
+        if self.image is not None and self.project and self.project.platform == 'ps3':
+            width, height = self.image.info.get('logical_size', self.image.size)
+            return self.image.width / width, self.image.height / height
+        return 1.0, 1.0
+
     def canvas_rect(self, record):
         u, v, w, h = record.rect
-        return (self.origin + u * self.zoom, self.origin + v * self.zoom, self.origin + (u + w) * self.zoom, self.origin + (v + h) * self.zoom)
+        tx, ty = self.atlas_scale()
+        return (self.origin + u * self.zoom * tx, self.origin + v * self.zoom * ty, self.origin + (u + w) * self.zoom * tx, self.origin + (v + h) * self.zoom * ty)
 
     def schedule_draw(self, event=None):
         if getattr(self, '_draw_job', None) is None:
@@ -1466,8 +1571,9 @@ class Editor(DropTk):
         if not self._drag_moved and math.hypot(dx_pixels, dy_pixels) < 3:
             return
         self._drag_moved = True
-        dx = dx_pixels / self.zoom
-        dy = dy_pixels / self.zoom
+        tx, ty = self.atlas_scale()
+        dx = dx_pixels / (self.zoom * tx)
+        dy = dy_pixels / (self.zoom * ty)
         if self.snap_var.get():
             dx, dy = round(dx), round(dy)
         u, v, w, h = rect
@@ -1712,13 +1818,15 @@ class ApplicationMenu:
             self.menus.append(result)
             return result
         file = menu('file_menu')
-        for key, command, shortcut in [('folder_button', e.choose_folder, 'Ctrl+O'), ('image_button', e.choose_image, ''), ('save_button', e.save, 'Ctrl+S'), ('copies_button', e.save_copies, '')]:
+        for key, command, shortcut in [('folder_button', e.choose_folder, 'Ctrl+O'), ('image_button', e.choose_image, ''), ('resources_folder', e.choose_resources, ''), ('save_button', e.save, 'Ctrl+S'), ('copies_button', e.save_copies, '')]:
             file.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut)
         file.add_separator()
         file.add_command(label=e.t('exit_menu'), command=self.action(e.close))
         edit = menu('edit_menu')
         for key, command, shortcut in [('undo_button', e.undo, 'Ctrl+Z'), ('redo_button', e.redo, 'Ctrl+Y'), ('create_record_button', e.create_record, 'Insert'), ('duplicate_record_button', lambda: e.create_record(duplicate=True), ''), ('delete_record_button', e.delete_record, 'Delete')]:
-            edit.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut)
+            structural = key in ('create_record_button', 'duplicate_record_button', 'delete_record_button')
+            disabled = structural and e.project is not None and e.project.platform == 'ps3'
+            edit.add_command(label=e.t(key), command=self.action(command), accelerator=shortcut, state='disabled' if disabled else 'normal')
         view = menu('view_menu')
         shown = tk.Menu(view, tearoff=False)
         view.add_cascade(label=e.t('show_menu'), menu=shown)

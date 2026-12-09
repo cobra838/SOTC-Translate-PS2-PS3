@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageTk
 from compare_model import compare_project, compare_sources, texture_names, load_menu, compare_data, display_value
 from menu_preview import compose, record_center
 from searchable_combo import TextEntry
+from model import load_texture, texture_index
 
 
 class CompareTab(ttk.Frame):
@@ -311,7 +312,7 @@ class CompareTab(ttk.Frame):
             data = []
             for side, path in enumerate((pair.left, pair.right)):
                 snapshot = pair.left_data if side == 0 else pair.right_data
-                raw, self.records[side] = load_menu(path, combined | maps[side], snapshot)
+                raw, self.records[side] = load_menu(path, combined | maps[side], snapshot, self.owner.project.context if self.owner.project else None)
                 data.append(raw)
             self.rows = compare_data(data[0], data[1], *self.records)
         except Exception as error:
@@ -358,18 +359,14 @@ class CompareTab(ttk.Frame):
             missing_names = []
             folder = self.png_folders[side]
             if folder is None and self.owner.image_path:
-                folder = self.owner.image_path.parent
-            paths = {}
-            if folder and folder.is_dir():
-                for path in folder.iterdir():
-                    if path.is_file() and path.suffix.casefold() == '.png':
-                        paths.setdefault(path.stem.casefold(), []).append(path)
+                folder = self.owner.image_directory
+            platform = self.owner.project.platform if self.owner.project else 'ps2'
+            paths = texture_index(folder, platform) if folder else {}
             for name in {record.texture for record in records}:
                 candidates = paths.get(Path(name).stem.casefold(), [])
                 if len(candidates) == 1:
                     try:
-                        with Image.open(candidates[0]) as source:
-                            textures[name] = source.convert('RGBA')
+                        textures[name] = load_texture(candidates[0], logical_path=name, ps3=platform == 'ps3', resource_folder=folder, context=self.owner.project.context if self.owner.project else None)
                     except (OSError, ValueError):
                         missing_names.append(name)
                 elif folder is None and self.owner.image is not None and self.owner.texture_var.get() == name:
@@ -382,7 +379,9 @@ class CompareTab(ttk.Frame):
                         if record.index == self.selected_record:
                             cx, cy = record_center(record, size)
                             w, h = abs(record.value('width') * record.value('scale_x')), abs(record.value('height') * record.value('scale_y'))
-                            ImageDraw.Draw(screen).rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), outline='#ffd34d')
+                            density = screen.info.get('render_scale', 1)
+                            bounds = tuple(n * density for n in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+                            ImageDraw.Draw(screen).rectangle(bounds, outline='#ffd34d')
                 self.screens[side] = screen
                 messages = []
                 if not records:
@@ -409,7 +408,8 @@ class CompareTab(ttk.Frame):
                 continue
             # Render only the viewport, keeping zoom allocations bounded.
             left, top = self.origin
-            affine = (1 / self.zoom, 0, -left / self.zoom, 0, 1 / self.zoom, -top / self.zoom)
+            scale = image.info.get('render_scale', 1) / self.zoom
+            affine = (scale, 0, -left * scale, 0, scale, -top * scale)
             tile = image.transform((width, height), Image.Transform.AFFINE, affine, resample=Image.Resampling.NEAREST)
             frame = background((width, height), self.owner.background_mode)
             frame.alpha_composite(tile)
@@ -420,7 +420,8 @@ class CompareTab(ttk.Frame):
         if not any(self.screens):
             return
         screen = next(image for image in self.screens if image is not None)
-        self.zoom = max(.05, min(min(max(1, c.winfo_width() - 24) / screen.width, max(1, c.winfo_height() - 24) / screen.height) for c in self.canvases))
+        screen_width, screen_height = screen.info.get('coordinate_size', screen.size)
+        self.zoom = max(.05, min(min(max(1, c.winfo_width() - 24) / screen_width, max(1, c.winfo_height() - 24) / screen_height) for c in self.canvases))
         self.origin = [12, 12]
         self.draw()
 

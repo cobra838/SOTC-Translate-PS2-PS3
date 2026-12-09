@@ -4,10 +4,13 @@ import struct
 
 
 def word(record, offset, signed=False):
-    return struct.unpack_from('<i' if signed else '<I', record.document.data, record.offset + offset)[0]
+    return record.word(offset, signed)
 
 
 def definition_key(record):
+    if record.document.platform == 'ps3':
+        pointer = record.word(0x60)
+        return record.document.context.reference(pointer) if pointer else None
     offset = record.offset + 0x60
     relative = word(record, 0x60) & 0x3FFFF
     if not relative:

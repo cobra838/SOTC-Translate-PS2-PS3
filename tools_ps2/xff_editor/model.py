@@ -1,4 +1,4 @@
-"""Read, edit and resize SpriteMenuPartsDef XFFs.
+"""Read and edit PS2 XFF and native PS3 BIN menu tables. Resize PS2 XFF records.
 
 Definition/reference decoding follows doc/ps2-subtitle_layout.py.
 The 128-byte menu record layout follows doc/ps2-menu_layout.py.
@@ -9,7 +9,148 @@ from pathlib import Path
 import struct
 import tempfile
 import os
+import importlib
+import hashlib
+from functools import lru_cache
+import re
+import sys
 from record_names import hash_name, names_by_offset
+
+def ps3_module(name):
+    folder = str(Path(__file__).resolve().parents[2] / 'tools_ps3')
+    if folder not in sys.path:
+        sys.path.append(folder)
+    try:
+        return importlib.import_module(name)
+    except SystemExit as error:
+        raise ValueError(str(error)) from error
+
+
+def nto_dimensions(path):
+    data = Path(path).read_bytes()
+    if len(data) < 112 or data[:4] not in (b'xff\0', b'xff2'):
+        raise ValueError('Expected an XFF-wrapped NTO')
+    count = struct.unpack_from('<I', data, 64)[0]
+    sections = struct.unpack_from('<I', data, 92)[0]
+    if sections + count * 32 > len(data):
+        raise ValueError('Invalid NTO section table')
+    for i in range(count):
+        base = struct.unpack_from('<I', data, sections + i * 32 + 28)[0]
+        if data[base:base + 4] == b'NTO2' and base + 32 <= len(data):
+            value = data[base + 30]
+            return 1 << (value & 15), 1 << (value >> 4)
+    raise ValueError('NTO2 section not found')
+
+
+def resource_root(path):
+    path = Path(path).resolve()
+    folder = path if path.is_dir() else path.parent
+    parents = (folder, *folder.parents)
+    for parent in parents:
+        if (parent / 'bp_nico.dat').is_file() or (parent / '__manifest.json').is_file():
+            return parent
+    for parent in parents:
+        descriptors = parent / 'nto'
+        if descriptors.is_dir() and any(path.is_file() for path in descriptors.glob('*.nto')):
+            return parent
+    return folder
+
+
+@lru_cache(maxsize=256)
+def resource_digest(path, size, modified):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').digest()
+
+
+class TexturePaths(dict):
+    def get(self, name, default=None):
+        candidates = super().get(name)
+        if candidates is None:
+            return default
+        if len(candidates) < 2:
+            return candidates
+        unique = {}
+        for path in candidates:
+            stat = path.stat()
+            digest = resource_digest(str(path), stat.st_size, stat.st_mtime_ns)
+            unique.setdefault(digest, path)
+        return list(unique.values())
+
+
+@lru_cache(maxsize=8)
+def resource_catalog(folder):
+    folder = Path(folder)
+    images, descriptors = {}, {}
+    for directory, folders, files in os.walk(folder):
+        folders[:] = [name for name in folders if name != '.git']
+        for name in files:
+            path = Path(directory) / name
+            suffix = path.suffix.casefold()
+            if suffix == '.nto':
+                descriptors.setdefault(path.stem.casefold(), []).append(path)
+            elif suffix in ('.png', '.dds', '.ctxr'):
+                images.setdefault(path.stem.casefold(), []).append(path)
+    return images, descriptors
+
+
+def load_texture(path, logical_path=None, ps3=False, nto_path=None, resource_folder=None, context=None):
+    from PIL import Image
+    path = Path(path)
+    raw_alpha = False
+    if path.suffix.casefold() == '.ctxr':
+        images = ps3_module('ico_ctxr').decode_ctxr(path.read_bytes())
+        image = Image.fromarray(images[0])
+        raw_alpha = images.ctxr_format == 0x85
+    elif path.suffix.casefold() == '.dds':
+        try:
+            images = ps3_module('ico_ctxr').decode_dds(path.read_bytes())
+            image = Image.fromarray(images[0])
+            raw_alpha = images.ctxr_format == 0x85
+        except ValueError:
+            with Image.open(path) as source:
+                image = source.convert('RGBA')
+    else:
+        with Image.open(path) as source:
+            image = source.convert('RGBA')
+    image.info['ps3_raw_alpha'] = raw_alpha
+    if ps3 and logical_path:
+        folder = resource_root(resource_folder or path)
+        _, descriptors = resource_catalog(str(folder))
+        names = [path.stem.casefold(), Path(logical_path).stem.casefold()]
+        candidates = [Path(nto_path)] if nto_path else []
+        for name in dict.fromkeys(names):
+            candidates = candidates or descriptors.get(name, [])
+        if not candidates:
+            raise LayoutError('error_ps3_nto', texture=path.name)
+        dimensions = {nto_dimensions(candidate) for candidate in candidates}
+        if len(dimensions) != 1:
+            raise LayoutError('error_ps3_nto_conflict', texture=path.name)
+        image.info['logical_size'] = dimensions.pop()
+        image.info['nto_path'] = str(candidates[0])
+    return image
+
+
+def texture_index(folder, platform='ps2'):
+    folder = Path(folder)
+    if not folder.is_dir():
+        return {}
+    if platform == 'ps3':
+        root = resource_root(folder)
+        paths, _ = resource_catalog(str(root))
+        suffixes = ('.ctxr', '.dds', '.png')
+    else:
+        paths = {}
+        suffixes = ('.png', '.dds', '.ctxr')
+        for path in folder.iterdir():
+            if path.suffix.casefold() in suffixes and path.is_file():
+                paths.setdefault(path.stem.casefold(), []).append(path)
+    result = TexturePaths() if platform == 'ps3' else {}
+    for name, candidates in paths.items():
+        rank = lambda path: (path.parent != folder, suffixes.index(path.suffix.casefold()))
+        best = min(map(rank, candidates))
+        result[name] = sorted(path for path in candidates if rank(path) == best)
+    return result
+
 
 class ErrorMessage:
     def __init__(self, message_key, **values):
@@ -87,6 +228,16 @@ class Document:
     original: bytes
     edits: dict = field(default_factory=dict)
     working: bytes | None = None
+    platform: str = 'ps2'
+    context: object = None
+
+    @property
+    def endian(self):
+        return '>' if self.platform == 'ps3' else '<'
+
+    @property
+    def stride(self):
+        return 144 if self.platform == 'ps3' else 128
 
     @property
     def dirty(self):
@@ -104,14 +255,14 @@ class Document:
         self.edits = dict(edits)
 
     def number(self, offset):
-        return struct.unpack('<f', self.edits.get(offset, self.data[offset:offset + 4]))[0]
+        return struct.unpack(self.endian + 'f', self.edits.get(offset, self.data[offset:offset + 4]))[0]
 
     def patch(self, offset, value):
         value = float(value)
         if not math.isfinite(value):
             raise LayoutError('error_finite')
-        packed = struct.pack('<f', value)
-        if not math.isfinite(struct.unpack('<f', packed)[0]):
+        packed = struct.pack(self.endian + 'f', value)
+        if not math.isfinite(struct.unpack(self.endian + 'f', packed)[0]):
             raise LayoutError('error_float_range')
         if packed == self.data[offset:offset + 4]:
             self.edits.pop(offset, None)
@@ -155,8 +306,19 @@ class Record:
     def table(self):
         return self.document.path.stem
 
+    def field_offset(self, relative):
+        # Native PS3 references expand the record head and the sprite-set link.
+        shift = (16 if relative >= 0x64 else 4 if relative >= 4 else 0) if self.document.platform == 'ps3' else 0
+        return self.offset + relative + shift
+
+    def word(self, relative, signed=False):
+        return struct.unpack_from(self.document.endian + ('i' if signed else 'I'), self.document.data, self.field_offset(relative))[0]
+
+    def scalar(self, relative):
+        return self.document.number(self.field_offset(relative))
+
     def value(self, name):
-        return self.document.number(self.offset + EDIT_FIELDS[name])
+        return self.scalar(EDIT_FIELDS[name])
 
     @property
     def rect(self):
@@ -164,7 +326,7 @@ class Record:
 
     @property
     def dirty(self):
-        return (self.document.working is not None and self.document.working != self.document.original) or any(self.offset <= offset < self.offset + 128 for offset in self.document.edits)
+        return (self.document.working is not None and self.document.working != self.document.original) or any(self.offset <= offset < self.offset + self.document.stride for offset in self.document.edits)
 
     def update(self, values):
         previous = self.document.snapshot()
@@ -174,14 +336,20 @@ class Record:
                     value = float(value)
                     if math.isfinite(value):
                         value = max(0.0, min(255.0, value))
-                self.document.patch(self.offset + EDIT_FIELDS[name], value)
+                self.document.patch(self.field_offset(EDIT_FIELDS[name]), value)
         except Exception:
             self.document.edits = previous
             raise
 
 
 class Project:
-    def __init__(self, folder):
+    def __init__(self, folder, elf=None, loader=None):
+        self.platform = 'ps3' if elf is not None else 'ps2'
+        self.context = None
+        self.source_elf = Path(elf).resolve() if elf is not None else None
+        if elf is not None:
+            self.load_ps3(Path(folder).resolve(), self.source_elf, loader)
+            return
         folder = Path(folder).resolve()
         candidates = [folder / '_definitions', folder, folder.parent]
         self.root = next((path for path in candidates if (path / 'type_001').is_dir() and (path / 'type_106').is_dir()), None)
@@ -228,7 +396,69 @@ class Project:
             raise LayoutError('error_no_records')
         self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
 
+    def load_ps3(self, source, elf, loader):
+        api = ps3_module('sotc_tables')
+        self.context = api.Context(elf, loader)
+        self.root = source.parent if source.is_file() else source
+        folder = source / 'spritemenu_parts' if source.is_dir() and (source / 'spritemenu_parts').is_dir() else source
+        paths = [source] if source.is_file() else sorted(folder.rglob('*.bin'))
+        native = {Path(row['file']).name: row for row, _ in self.context.tables if row['type'] == 'spritemenu_parts'}
+        self.texture_names = dict(self.context.texture_paths)
+        self.documents, self.records, self.tables = [], [], {}
+        for path in paths:
+            if path.name not in native:
+                continue
+            table = api.read_table(path, self.context)
+            document = Document(path, table.data, platform='ps3', context=self.context)
+            self.documents.append(document)
+            records = self.ps3_records(document, table)
+            self.records.extend(records)
+            self.tables[table.key] = records
+        if not self.documents:
+            raise LayoutError('error_no_bin_records')
+        if self.context is not None:
+            for row, payload in self.context.tables:
+                if row['type'] == 'spritemenu_parts' and int(row['hash'], 16) not in self.tables:
+                    candidates = (self.root / row['file'], self.root / Path(row['file']).name)
+                    sibling = next((path for path in candidates if path.is_file()), None)
+                    if sibling is not None:
+                        table = api.read_table(sibling, self.context)
+                    else:
+                        keys = [self.context.reference(struct.unpack_from('>I', payload, i * 144)[0]) for i in range(int(row['record_count']))]
+                        table = api.Table(self.root / row['file'], payload, 'ps3', row['name'], int(row['hash'], 16), int(row['record_count']), 0, self.context, keys)
+                    document = Document(table.path, table.data, platform='ps3', context=self.context)
+                    self.tables[table.key] = self.ps3_records(document, table)
+        fragments = {record.fragment_hash for records in self.tables.values() for record in records}
+        names = {}
+        for match in re.finditer(rb'[A-Za-z_][A-Za-z0-9_]{1,127}\x00', self.context.elf.data):
+            name = match[0][:-1].decode('ascii')
+            key = hash_name(name)
+            if key in fragments:
+                names.setdefault(key, set()).add(name)
+        for records in self.tables.values():
+            for record in records:
+                candidates = names.get(record.fragment_hash, ())
+                if len(candidates) == 1:
+                    record.name = next(iter(candidates))
+        self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
+
+    def ps3_records(self, document, table):
+        records = []
+        for index, key in enumerate(table.textures):
+            texture = self.texture_names.setdefault(key, self.context.names.get(key, f'0x{key:08X}'))
+            record = Record(document, index + 1, index * 144, texture, key, table.fragment(index))
+            if not all(math.isfinite(record.value(name)) for name in FIELDS):
+                raise LayoutError('error_non_finite')
+            records.append(record)
+        return records
+
     def reload_document(self, document):
+        if document.platform == 'ps3':
+            old = [record for record in self.records if record.document is document]
+            for record in old:
+                if not all(math.isfinite(record.value(name)) for name in EDIT_FIELDS):
+                    raise LayoutError('error_non_finite')
+            return old
         data, sections, section, base, header = read_definition(document.path, document.data)
         records = []
         record_names = names_by_offset(data, document.path.stem)
@@ -258,6 +488,8 @@ class Project:
         return key
 
     def create_record(self, document, texture, name=None, template=None):
+        if self.platform == 'ps3':
+            raise LayoutError('error_ps3_structure')
         from record_structure import blank_record, resize_records
         if document not in self.documents:
             raise LayoutError('error_record_bounds')
@@ -280,6 +512,8 @@ class Project:
         return self.reload_document(document)[-1]
 
     def delete_record(self, record):
+        if self.platform == 'ps3':
+            raise LayoutError('error_ps3_structure')
         from record_structure import resize_records
         if record not in self.records:
             raise LayoutError('error_record_bounds')
@@ -352,13 +586,13 @@ class EditGroup:
     def reset(self):
         defaults = {}
         for name in LINKED_DELTA_FIELDS:
-            offset = self.selected.offset + FIELDS[name]
-            defaults[name] = struct.unpack_from('<f', self.selected.document.data, offset)[0]
+            offset = self.selected.field_offset(FIELDS[name])
+            defaults[name] = struct.unpack_from(self.selected.document.endian + 'f', self.selected.document.data, offset)[0]
         self.update(defaults)
         for record in self.records:
             for name, offset in EDIT_FIELDS.items():
                 if record is self.selected or name in CROP_FIELDS:
-                    record.document.edits.pop(record.offset + offset, None)
+                    record.document.edits.pop(record.field_offset(offset), None)
 
     def restore(self):
         for document, edits in self.before:
