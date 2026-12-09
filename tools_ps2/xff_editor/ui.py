@@ -269,6 +269,7 @@ class Editor(DropTk):
         self.schedule_tree_layout()
         self.draw()
         self._compare_tab.relabel()
+        self.layout_record_actions()
         self.application_menu.relabel()
 
     def background_changed(self, event=None):
@@ -383,10 +384,16 @@ class Editor(DropTk):
         ttk.Checkbutton(right, textvariable=self.localized('linked_rects'), variable=self.link_rects_var, command=self.sync_fields, style='Link.Toolbutton').pack(fill='x', pady=(0, 3))
         ttk.Label(right, textvariable=self.link_count).pack(anchor='w', pady=(0, 6))
         self.refresh_overlap_choices()
-        record_actions = ttk.Frame(right)
+        record_actions = self.record_actions = ttk.Frame(right)
         record_actions.pack(fill='x', pady=(0, 6))
-        for label, action in [('create_record_button', self.create_record), ('duplicate_record_button', lambda: self.create_record(duplicate=True)), ('delete_record_button', self.delete_record)]:
-            ttk.Button(record_actions, textvariable=self.localized(label), command=action).pack(side='left', padx=(0, 3))
+        self.record_action_buttons = []
+        self._record_action_columns = None
+        for column, (label, action) in enumerate([('create_record_button', self.create_record), ('duplicate_record_button', lambda: self.create_record(duplicate=True)), ('delete_record_button', self.delete_record)]):
+            button = ttk.Button(record_actions, textvariable=self.localized(label), command=action)
+            button.grid(row=0, column=column, sticky='ew', padx=(0, 3), pady=(0, 3))
+            self.record_action_buttons.append(button)
+        record_actions.bind('<Configure>', self.layout_record_actions)
+        record_actions.bind('<<ThemeChanged>>', self.layout_record_actions)
         ttk.Label(right, textvariable=self.localized('selected_record'), font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=4)
         self.details_view = LinkedText(right, self)
         self.details_view.pack(fill='x')
@@ -433,6 +440,22 @@ class Editor(DropTk):
         self._compare_tab = CompareTab(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
         self.application_menu = ApplicationMenu(self)
+
+    def layout_record_actions(self, event=None):
+        buttons = self.record_action_buttons
+        available = max(1, self.record_actions.winfo_width())
+        widths = [button.winfo_reqwidth() + 3 for button in buttons]
+        columns = len(buttons)
+        while columns > 1:
+            required = sum(max(widths[column::columns]) for column in range(columns))
+            if required <= available:
+                break
+            columns -= 1
+        if columns == self._record_action_columns:
+            return
+        self._record_action_columns = columns
+        for index, button in enumerate(buttons):
+            button.grid_configure(row=index // columns, column=index % columns)
 
     def report_error(self, error):
         messagebox.showerror(self.t('error_title'), self.error_text(error), parent=self)
