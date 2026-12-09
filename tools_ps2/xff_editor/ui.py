@@ -12,7 +12,7 @@ from model import EditGroup, FIELDS, EDIT_FIELDS, Project
 from number_field import DragNumber
 from linked_text import LinkedText
 from tkinterdnd2 import COPY, DND_FILES, TkinterDnD
-from searchable_combo import SearchableCombobox, edit_shortcut
+from searchable_combo import SearchableCombobox, TextEntry, edit_shortcut
 from record_names import hash_name
 from appearance import ScrollPanel, TableTooltip, apply_theme, set_initial_window_geometry, schedule_windows_title_bar
 
@@ -312,7 +312,7 @@ class Editor(DropTk):
         self.texture_box.pack(side='left', padx=6)
         self.texture_box.bind('<<ComboboxSelected>>', self.texture_changed)
         ttk.Label(top, textvariable=self.localized('filter_label')).pack(side='left')
-        search = ttk.Entry(top, textvariable=self.filter_var, width=28)
+        search = TextEntry(top, textvariable=self.filter_var, width=28)
         search.pack(side='left', padx=6)
         self.filter_var.trace_add('write', lambda *_: self.populate())
         panes = self.panes = tk.PanedWindow(self.atlas_page, orient='horizontal', background=self.palette['background'], borderwidth=0, sashwidth=7, sashrelief='flat', opaqueresize=True)

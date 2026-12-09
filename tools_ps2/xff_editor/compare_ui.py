@@ -6,6 +6,7 @@ from tkinter import filedialog, ttk
 from PIL import Image, ImageDraw, ImageTk
 from compare_model import compare_project, compare_sources, texture_names, load_menu, compare_data, display_value
 from menu_preview import compose, record_center
+from searchable_combo import TextEntry
 
 
 class CompareTab(ttk.Frame):
@@ -62,7 +63,7 @@ class CompareTab(ttk.Frame):
             bar = ttk.Frame(self, padding=(4, 3))
             bar.pack(fill='x')
             self.label(bar, 'compare_left' if side == 0 else 'compare_right', width=8).pack(side='left')
-            entry = ttk.Entry(bar, textvariable=self.path_vars[side])
+            entry = TextEntry(bar, textvariable=self.path_vars[side])
             self.source_entries.append(entry)
             entry.pack(side='left', fill='x', expand=True, padx=4)
             entry.bind('<Return>', lambda event: self.scan())

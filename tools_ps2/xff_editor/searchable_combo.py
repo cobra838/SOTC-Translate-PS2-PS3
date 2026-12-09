@@ -6,7 +6,14 @@ from tkinter import font as tkfont, ttk
 def edit_shortcut(entry, event):
     key = event.keysym.lower()
     if entry.tk.call('tk', 'windowingsystem') == 'win32':
-        key = {65: 'a', 67: 'c', 86: 'v', 88: 'x'}.get(event.keycode, key)
+        key = {65: 'a', 67: 'c', 86: 'v', 88: 'x', 89: 'y', 90: 'z'}.get(event.keycode, key)
+    if key in ('z', 'y'):
+        redo = key == 'y' or bool(getattr(event, 'state', 0) & 1)
+        command = getattr(entry, 'edit_redo' if redo else 'edit_undo', None)
+        if command is not None:
+            command()
+            return 'break'
+        return None
     if key == 'a':
         entry.selection_range(0, 'end')
         entry.icursor('end')
@@ -31,6 +38,86 @@ def edit_shortcut(entry, event):
         entry.icursor(first)
     entry.insert('insert', text.replace('\r', '').replace('\n', ''))
     return 'break'
+
+
+class TextEntry(ttk.Entry):
+    """Text shortcuts and local undo history for editable single-line fields."""
+    def __init__(self, master, **options):
+        options.setdefault('exportselection', False)
+        variable = options.get('textvariable')
+        if variable is None:
+            variable = options['textvariable'] = tk.StringVar(master=master)
+        super().__init__(master, **options)
+        self._text_variable = variable
+        self._text_history = [self.get()]
+        self._history_index = 0
+        self._history_job = None
+        self._restoring_text = False
+        self._history_trace = variable.trace_add('write', self.queue_history)
+        self.bind('<Control-KeyPress>', lambda event: edit_shortcut(self, event))
+        self.bind('<<SelectAll>>', self.select_all)
+        self.bind('<<Undo>>', lambda event: self.edit_undo())
+        self.bind('<<Redo>>', lambda event: self.edit_redo())
+        self.bind('<Destroy>', self.cleanup_history, add='+')
+
+    def select_all(self, event=None):
+        self.selection_range(0, 'end')
+        self.icursor('end')
+        return 'break'
+
+    def queue_history(self, *_):
+        if self._restoring_text:
+            return
+        if self.instate(('readonly',)) or self.instate(('disabled',)):
+            if self._history_job is not None:
+                self.after_cancel(self._history_job)
+                self._history_job = None
+            self._text_history = [self.get()]
+            self._history_index = 0
+        elif self._history_job is None:
+            self._history_job = self.after_idle(self.save_history)
+
+    def save_history(self):
+        if self._history_job is not None:
+            self.after_cancel(self._history_job)
+            self._history_job = None
+        value = self.get()
+        if value != self._text_history[self._history_index]:
+            del self._text_history[self._history_index + 1:]
+            self._text_history.append(value)
+            self._history_index += 1
+
+    def restore_text(self):
+        self._restoring_text = True
+        try:
+            self._text_variable.set(self._text_history[self._history_index])
+            self.selection_clear()
+            self.icursor('end')
+        finally:
+            self._restoring_text = False
+
+    def edit_undo(self):
+        if not self.instate(('readonly',)) and not self.instate(('disabled',)):
+            self.save_history()
+            if self._history_index > 0:
+                self._history_index -= 1
+                self.restore_text()
+        return 'break'
+
+    def edit_redo(self):
+        if not self.instate(('readonly',)) and not self.instate(('disabled',)):
+            self.save_history()
+            if self._history_index + 1 < len(self._text_history):
+                self._history_index += 1
+                self.restore_text()
+        return 'break'
+
+    def cleanup_history(self, event):
+        if event.widget is self:
+            if self._history_job is not None:
+                self.after_cancel(self._history_job)
+                self._history_job = None
+            self._text_variable.trace_remove('write', self._history_trace)
 
 
 class SearchableCombobox(ttk.Combobox):
@@ -85,7 +172,7 @@ class SearchableCombobox(ttk.Combobox):
         bar.pack(fill='x')
         ttk.Label(bar, text=self.search_label).pack(side='left', padx=(0, 5))
         self.query = tk.StringVar(master=popup)
-        self.search = ttk.Entry(bar, textvariable=self.query, exportselection=False)
+        self.search = TextEntry(bar, textvariable=self.query, exportselection=False)
         self.search.pack(side='left', fill='x', expand=True)
         self.search.bind('<Control-KeyPress>', self.search_shortcut)
         for virtual, keycode in [('<<Copy>>', 67), ('<<Paste>>', 86), ('<<Cut>>', 88), ('<<SelectAll>>', 65)]:
