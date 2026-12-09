@@ -146,6 +146,7 @@ def draw_cursor(screen, records, enabled, profile, index, textures, ps2_alpha=Tr
     from menu_preview import compose
     item = profile[index % len(profile)]
     slots = {r.index: (values or {}).get(word(r, 0x14, True), slider_value) for r in records if word(r, 0x10) & 0x100}
+    placed_records = []
     for cursor in records:
         if not is_cursor(cursor) or cursor.index not in enabled or word(cursor, 0x10) & 0x800:
             continue
@@ -157,3 +158,5 @@ def draw_cursor(screen, records, enabled, profile, index, textures, ps2_alpha=Tr
         placed.update(dict(zip(('position_x', 'position_y'), position)))
         layer, _, _ = compose([placed], textures, {placed.index}, screen.size, ps2_alpha)
         screen.alpha_composite(layer)
+        placed_records.append(placed)
+    return placed_records
