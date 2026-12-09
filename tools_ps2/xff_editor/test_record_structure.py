@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from model import Document, FIELDS, Project, read_definition, texture_reference
+from record_names import add_export, hash_name, names_by_offset, symbols
 from record_structure import REFERENCE_FIELDS, blank_record, resize_records, word
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,6 +103,59 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(hh[3], 1)
         self.assertEqual(texture_reference(output, bb, hh[4], ss[section][2]), key)
 
+    def test_named_exports_and_original_hashes(self):
+        exported = 0
+        for path in self.sources():
+            data, sections, section, base, header = read_definition(path)
+            names = names_by_offset(data, path.stem)
+            for offset, name in names.items():
+                self.assertEqual(hash_name(name), word(data, offset + 4))
+                exported += 1
+            if not header[3]:
+                continue
+            key = texture_reference(data, base, header[4], sections[section][2])
+            output = resize_records(data, list(range(header[3])) + [None], blank_record(), key, hash_name('TEST_NAMED_RECORD'))
+            output = add_export(output, path.stem, 'TEST_NAMED_RECORD', header[3])
+            ss, bb, hh = validate_container(self, output)
+            self.assertEqual(word(output, 36), word(data, 36) + 1)
+            decoded = names_by_offset(output, path.stem)
+            self.assertEqual(decoded[bb + hh[4] + header[3] * 128], 'TEST_NAMED_RECORD')
+            for old_offset, name in names.items():
+                index = (old_offset - base - header[4]) // 128
+                self.assertEqual(decoded[bb + hh[4] + index * 128], name)
+            remaining = resize_records(output, list(range(header[3])))
+            validate_container(self, remaining)
+            self.assertFalse(any(name.endswith('_TEST_NAMED_RECORD') for name, fields in symbols(remaining)))
+        self.assertGreater(exported, 10000)
+        self.assertEqual(hash_name('TITLE_Gallery'), 0xF725B238)
+        self.assertEqual(hash_name('TITLE_ico_Traler'), 0xBC7A6C7D)
+
+    def test_names_validation_and_empty_table(self):
+        project = Project(ROOT / 'test/nico_full_EU/files/_definitions')
+        first = next(record for record in project.records if record.table == 'UK_TITLE_LAYOUT_TITLE_LAYOUT3')
+        document = first.document
+        before = document.state()
+        for name in ('', 'with space', 'NULL', '\u0438\u043c\u044f'):
+            with self.assertRaises(ValueError):
+                project.create_record(document, first.texture, name)
+            self.assertEqual(document.state(), before)
+        fresh = project.create_record(document, first.texture, first.name)
+        self.assertEqual(fresh.name, first.name)
+        self.assertEqual(fresh.rect, (0, 0, 16, 16))
+        created = project.create_record(document, 'nto/number_set_uk.nto', 'CUSTOM_RECORD')
+        self.assertEqual(created.name, 'CUSTOM_RECORD')
+        duplicate = project.create_record(document, first.texture, template=created)
+        self.assertEqual(duplicate.name, created.name)
+        duplicate = project.create_record(document, first.texture, 'CUSTOM_COPY', template=duplicate)
+        self.assertEqual(duplicate.name, 'CUSTOM_COPY')
+        for record in list(record for record in project.records if record.document is document):
+            current = next(item for item in project.records if item.document is document)
+            project.delete_record(current)
+        created = project.create_record(document, first.texture, 'AFTER_EMPTY')
+        self.assertEqual(created.name, 'AFTER_EMPTY')
+        self.assertEqual(created.index, 1)
+        validate_container(self, document.build())
+
     def test_model_save_reload_and_source_guard(self):
         original_root = ROOT / 'test/nico_full_EU/files/_definitions'
         path = original_root / 'type_106/UK_TITLE_LAYOUT_TITLE_LAYOUT3.xff'
@@ -128,6 +182,8 @@ class StructureTests(unittest.TestCase):
             reloaded = Project(folder)
             self.assertEqual(len(reloaded.records), 8)
             self.assertEqual(reloaded.records[-1].value('position_y'), -99.5)
+            self.assertEqual(reloaded.records[-1].name, first.name)
+            validate_container(self, output)
             self.assertEqual(target.read_bytes(), output)
             project.delete_record(project.records[0])
             target.write_bytes(b'changed elsewhere')
@@ -155,8 +211,9 @@ class StructureTests(unittest.TestCase):
             preview = app._menu_preview_instance
             document = first.document
             original = document.build()
+            first_u = first.value('u')
             with patch('record_dialog.RecordDialog') as dialog:
-                dialog.return_value.result = first.texture, app.project.next_fragment_hash(document)
+                dialog.return_value.result = document, first.texture, first.name
                 app.create_record(duplicate=True)
             self.assertEqual(len(app.project.tables[0x29DD76F0]), 8)
             self.assertEqual(len(preview.records), 8)
@@ -167,7 +224,7 @@ class StructureTests(unittest.TestCase):
             app.changed()
             self.assertEqual(app.selected.value('u'), 19.25)
             app.undo()
-            self.assertEqual(app.selected.value('u'), first.value('u'))
+            self.assertEqual(app.selected.value('u'), first_u)
             app.undo()
             self.assertEqual(document.build(), original)
             self.assertEqual(len(preview.records), 7)
@@ -186,8 +243,62 @@ class StructureTests(unittest.TestCase):
             self.assertEqual(document.path.read_bytes(), original)
             # Exercise the actual creation dialog without requiring interaction.
             app.after(100, lambda: next(window for window in app.winfo_children() if isinstance(window, RecordDialog)).ok())
-            dialog = RecordDialog(app, document, first.texture)
+            dialog = RecordDialog(app, document, first.texture, duplicate=True, name=first.name)
             self.assertIsNotNone(dialog.result)
+            self.assertEqual(callbacks, [])
+            app.clear_selection()
+            self.assertIsNone(app.selected)
+            with patch('record_dialog.RecordDialog') as choice:
+                choice.return_value.result = document, first.texture, 'CREATED_WITHOUT_SELECTION'
+                app.create_record()
+                choice.assert_called_once()
+                self.assertIsNone(choice.call_args.args[1])
+            self.assertEqual(app.selected.name, 'CREATED_WITHOUT_SELECTION')
+            self.assertEqual(app.selected.rect, (0, 0, 16, 16))
+            self.assertEqual(app.selected.value('position_x'), 0)
+            app.undo()
+            self.assertIsNone(app.selected)
+            app.redo()
+            self.assertEqual(app.selected.name, 'CREATED_WITHOUT_SELECTION')
+            # Exercise table selection inside the actual standalone creation dialog.
+            def submit_create():
+                window = next(window for window in app.winfo_children() if isinstance(window, RecordDialog))
+                window.table_var.set(document.path.stem)
+                window.name_var.set(first.name)
+                self.assertIn(document.path.stem, window.symbol_var.get())
+                window.ok()
+            app.after(100, submit_create)
+            choice = RecordDialog(app, None, first.texture)
+            self.assertEqual(choice.result, (document, first.texture, first.name))
+            # Open and choose from the actual popup, then type into the name field.
+            typed = []
+            def choose_and_type():
+                window = next(window for window in app.winfo_children() if isinstance(window, RecordDialog))
+                window.table_box.open()
+                window.update()
+                window.table_box.choose()
+                window.update()
+                window.name_entry.event_generate('<ButtonPress-1>', x=12, y=8)
+                window.name_entry.event_generate('<ButtonRelease-1>', x=12, y=8)
+                window.update()
+                window.name_entry.event_generate('<KeyPress-1>')
+                window.update()
+                typed.append((window.focus_get() is window.name_entry, window.name_var.get()))
+                # Dismissing an open popup by clicking the name field must work too.
+                window.table_box.open()
+                window.update()
+                window.name_entry.event_generate('<ButtonPress-1>', x=12, y=8)
+                window.name_entry.event_generate('<ButtonRelease-1>', x=12, y=8)
+                window.update()
+                window.name_entry.event_generate('<KeyPress-2>')
+                window.update()
+                typed.append((window.focus_get() is window.name_entry, window.name_var.get()))
+                window.cancel()
+            app.after(100, choose_and_type)
+            RecordDialog(app, None, first.texture)
+            self.assertEqual(typed[0], (True, '1'))
+            self.assertTrue(typed[1][0])
+            self.assertEqual(sorted(typed[1][1]), ['1', '2'])
             self.assertEqual(callbacks, [])
         finally:
             app.destroy()

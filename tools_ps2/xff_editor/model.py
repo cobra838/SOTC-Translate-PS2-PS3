@@ -9,6 +9,7 @@ from pathlib import Path
 import struct
 import tempfile
 import os
+from record_names import hash_name, names_by_offset
 
 class ErrorMessage:
     def __init__(self, message_key, **values):
@@ -148,6 +149,7 @@ class Record:
     texture: str
     texture_hash: int
     fragment_hash: int
+    name: str = ''
 
     @property
     def table(self):
@@ -205,6 +207,7 @@ class Project:
                 data, sections, section, base, header = read_definition(path)
                 document = Document(path, data)
                 self.documents.append(document)
+                record_names = names_by_offset(data, path.stem)
                 table_records = []
                 self.tables[header[1]] = table_records
                 for index in range(header[3]):
@@ -212,7 +215,7 @@ class Project:
                     if offset + 128 > sections[section][2] or base + offset + 128 > len(data):
                         raise LayoutError('error_record_bounds')
                     key = texture_reference(data, base, offset, sections[section][2])
-                    record = Record(document, index + 1, base + offset, textures[key], key, struct.unpack_from('<I', data, base + offset + 4)[0])
+                    record = Record(document, index + 1, base + offset, textures[key], key, struct.unpack_from('<I', data, base + offset + 4)[0], record_names.get(base + offset, ''))
                     if not all(math.isfinite(record.value(name)) for name in FIELDS):
                         raise LayoutError('error_non_finite')
                     self.records.append(record)
@@ -226,12 +229,13 @@ class Project:
     def reload_document(self, document):
         data, sections, section, base, header = read_definition(document.path, document.data)
         records = []
+        record_names = names_by_offset(data, document.path.stem)
         for index in range(header[3]):
             offset = header[4] + index * 128
             if offset + 128 > sections[section][2]:
                 raise LayoutError('error_record_bounds')
             key = texture_reference(data, base, offset, sections[section][2])
-            records.append(Record(document, index + 1, base + offset, self.texture_names[key], key, struct.unpack_from('<I', data, base + offset + 4)[0]))
+            records.append(Record(document, index + 1, base + offset, self.texture_names[key], key, struct.unpack_from('<I', data, base + offset + 4)[0], record_names.get(base + offset, '')))
         by_document = {id(item): [] for item in self.documents}
         for record in self.records:
             by_document[id(record.document)].append(record)
@@ -241,14 +245,17 @@ class Project:
         self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
         return records
 
-    def next_fragment_hash(self, document):
-        used = {record.fragment_hash for record in self.records if record.document is document}
-        value = 1
-        while value in used:
-            value += 1
-        return value
+    def validate_record_name(self, document, name):
+        if not isinstance(name, str) or not name or any(ord(char) < 33 or ord(char) > 126 for char in name) or name == 'NULL':
+            raise LayoutError('error_fragment_name')
+        key = hash_name(name)
+        for record in self.records:
+            if record.document is document and record.fragment_hash == key:
+                if record.name != name:
+                    raise LayoutError('error_fragment_collision')
+        return key
 
-    def create_record(self, document, texture, fragment_hash=None, template=None):
+    def create_record(self, document, texture, name=None, template=None):
         from record_structure import blank_record, resize_records
         if document not in self.documents:
             raise LayoutError('error_record_bounds')
@@ -258,15 +265,14 @@ class Project:
         key = next((key for key, name in self.texture_names.items() if name == texture), None)
         if key is None:
             raise LayoutError('error_reference')
-        if fragment_hash is None:
-            fragment_hash = self.next_fragment_hash(document)
-        if not isinstance(fragment_hash, int) or not 1 <= fragment_hash <= 0xFFFFFFFF:
-            raise LayoutError('error_fragment_hash')
-        if any(record.fragment_hash == fragment_hash for record in records):
-            raise LayoutError('error_fragment_duplicate')
+        if name is None and template is not None:
+            name = template.name
+        fragment_hash = self.validate_record_name(document, name)
         data = document.build()
         row = data[template.offset:template.offset + 128] if template is not None else blank_record()
         output = resize_records(data, list(range(len(records))) + [None], row, key, fragment_hash, template.index - 1 if template is not None else None)
+        from record_names import add_export
+        output = add_export(output, document.path.stem, name, len(records))
         document.working = output
         document.edits.clear()
         return self.reload_document(document)[-1]
