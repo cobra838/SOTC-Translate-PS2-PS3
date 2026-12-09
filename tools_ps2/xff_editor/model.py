@@ -1,4 +1,4 @@
-"""Read SpriteMenuPartsDef XFFs and patch existing float fields only.
+"""Read, edit and resize SpriteMenuPartsDef XFFs.
 
 Definition/reference decoding follows doc/ps2-subtitle_layout.py.
 The 128-byte menu record layout follows doc/ps2-menu_layout.py.
@@ -85,13 +85,25 @@ class Document:
     path: Path
     original: bytes
     edits: dict = field(default_factory=dict)
+    working: bytes | None = None
 
     @property
     def dirty(self):
-        return bool(self.edits)
+        return bool(self.edits) or (self.working is not None and self.working != self.original)
+
+    @property
+    def data(self):
+        return self.original if self.working is None else self.working
+
+    def state(self):
+        return self.working, self.snapshot()
+
+    def restore(self, state):
+        self.working, edits = state
+        self.edits = dict(edits)
 
     def number(self, offset):
-        return struct.unpack('<f', self.edits.get(offset, self.original[offset:offset + 4]))[0]
+        return struct.unpack('<f', self.edits.get(offset, self.data[offset:offset + 4]))[0]
 
     def patch(self, offset, value):
         value = float(value)
@@ -100,7 +112,7 @@ class Document:
         packed = struct.pack('<f', value)
         if not math.isfinite(struct.unpack('<f', packed)[0]):
             raise LayoutError('error_float_range')
-        if packed == self.original[offset:offset + 4]:
+        if packed == self.data[offset:offset + 4]:
             self.edits.pop(offset, None)
         else:
             self.edits[offset] = packed
@@ -109,7 +121,7 @@ class Document:
         return dict(self.edits)
 
     def build(self):
-        data = bytearray(self.original)
+        data = bytearray(self.data)
         for offset, packed in self.edits.items():
             data[offset:offset + 4] = packed
         return bytes(data)
@@ -124,6 +136,7 @@ class Document:
         if self.dirty:
             atomic_write(self.path, output)
             self.original = output
+            self.working = None
             self.edits.clear()
 
 
@@ -149,7 +162,7 @@ class Record:
 
     @property
     def dirty(self):
-        return any(self.offset <= offset < self.offset + 128 for offset in self.document.edits)
+        return (self.document.working is not None and self.document.working != self.document.original) or any(self.offset <= offset < self.offset + 128 for offset in self.document.edits)
 
     def update(self, values):
         previous = self.document.snapshot()
@@ -183,6 +196,7 @@ class Project:
             textures[header[1]] = name
         if not textures:
             raise LayoutError('error_no_textures')
+        self.texture_names = textures
         self.documents = []
         self.records = []
         self.tables = {}
@@ -205,9 +219,69 @@ class Project:
                     table_records.append(record)
             except (ValueError, KeyError, struct.error) as error:
                 raise LayoutError('error_file', path=path, reason=error) from error
-        if not self.records:
+        if not self.documents:
             raise LayoutError('error_no_records')
-        self.textures = sorted({record.texture for record in self.records}, key=str.casefold)
+        self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
+
+    def reload_document(self, document):
+        data, sections, section, base, header = read_definition(document.path, document.data)
+        records = []
+        for index in range(header[3]):
+            offset = header[4] + index * 128
+            if offset + 128 > sections[section][2]:
+                raise LayoutError('error_record_bounds')
+            key = texture_reference(data, base, offset, sections[section][2])
+            records.append(Record(document, index + 1, base + offset, self.texture_names[key], key, struct.unpack_from('<I', data, base + offset + 4)[0]))
+        by_document = {id(item): [] for item in self.documents}
+        for record in self.records:
+            by_document[id(record.document)].append(record)
+        by_document[id(document)] = records
+        self.records = [record for item in self.documents for record in by_document[id(item)]]
+        self.tables[header[1]] = records
+        self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
+        return records
+
+    def next_fragment_hash(self, document):
+        used = {record.fragment_hash for record in self.records if record.document is document}
+        value = 1
+        while value in used:
+            value += 1
+        return value
+
+    def create_record(self, document, texture, fragment_hash=None, template=None):
+        from record_structure import blank_record, resize_records
+        if document not in self.documents:
+            raise LayoutError('error_record_bounds')
+        records = [record for record in self.records if record.document is document]
+        if template is not None and template not in records:
+            raise LayoutError('error_record_bounds')
+        key = next((key for key, name in self.texture_names.items() if name == texture), None)
+        if key is None:
+            raise LayoutError('error_reference')
+        if fragment_hash is None:
+            fragment_hash = self.next_fragment_hash(document)
+        if not isinstance(fragment_hash, int) or not 1 <= fragment_hash <= 0xFFFFFFFF:
+            raise LayoutError('error_fragment_hash')
+        if any(record.fragment_hash == fragment_hash for record in records):
+            raise LayoutError('error_fragment_duplicate')
+        data = document.build()
+        row = data[template.offset:template.offset + 128] if template is not None else blank_record()
+        output = resize_records(data, list(range(len(records))) + [None], row, key, fragment_hash, template.index - 1 if template is not None else None)
+        document.working = output
+        document.edits.clear()
+        return self.reload_document(document)[-1]
+
+    def delete_record(self, record):
+        from record_structure import resize_records
+        if record not in self.records:
+            raise LayoutError('error_record_bounds')
+        document = record.document
+        records = [item for item in self.records if item.document is document]
+        sources = [i for i in range(len(records)) if i != record.index - 1]
+        output = resize_records(document.build(), sources)
+        document.working = output
+        document.edits.clear()
+        return self.reload_document(document)
 
     @property
     def dirty_documents(self):
@@ -271,7 +345,7 @@ class EditGroup:
         defaults = {}
         for name in LINKED_DELTA_FIELDS:
             offset = self.selected.offset + FIELDS[name]
-            defaults[name] = struct.unpack_from('<f', self.selected.document.original, offset)[0]
+            defaults[name] = struct.unpack_from('<f', self.selected.document.data, offset)[0]
         self.update(defaults)
         for record in self.records:
             for name, offset in EDIT_FIELDS.items():

@@ -14,7 +14,7 @@ class Item:
     menu_id: int = -1
 
 def word(record, offset, signed=False):
-    return struct.unpack_from('<i' if signed else '<I', record.document.original, record.offset + offset)[0]
+    return struct.unpack_from('<i' if signed else '<I', record.document.data, record.offset + offset)[0]
 
 def f32(value):
     return struct.unpack('<f', struct.pack('<f', value))[0]

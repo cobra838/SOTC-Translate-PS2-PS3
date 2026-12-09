@@ -4,7 +4,7 @@ import struct
 
 
 def word(record, offset, signed=False):
-    return struct.unpack_from('<i' if signed else '<I', record.document.original, record.offset + offset)[0]
+    return struct.unpack_from('<i' if signed else '<I', record.document.data, record.offset + offset)[0]
 
 
 def definition_key(record):
@@ -13,9 +13,9 @@ def definition_key(record):
     if not relative:
         return None
     cell = offset - relative
-    if cell < 0 or cell + 12 > len(record.document.original):
+    if cell < 0 or cell + 12 > len(record.document.data):
         return None
-    _, key, kind = struct.unpack_from('<III', record.document.original, cell)
+    _, key, kind = struct.unpack_from('<III', record.document.data, cell)
     return key if kind & 0x7FF == 106 else None
 
 
