@@ -6,7 +6,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, ttk
 from PIL import Image, ImageChops, ImageDraw, ImageTk
-from appearance import schedule_windows_title_bar
+from appearance import TableTooltip, schedule_windows_title_bar
 from searchable_combo import SearchableCombobox
 from linked_text import LinkedText
 from dynamic_preview import expand_sprite_sets, sprite_set_key, sprite_variants
@@ -258,7 +258,7 @@ class MenuPreview(tk.Frame):
         ttk.Button(buttons, text=self.t('menu_preview_all'), command=lambda: self.toggle_all(True)).pack(side='left')
         ttk.Button(buttons, text=self.t('menu_preview_none'), command=lambda: self.toggle_all(False)).pack(side='left')
         self.list = ttk.Treeview(left, columns=('visible',), displaycolumns=('visible',), selectmode='browse')
-        self.list.heading('#0', text=self.t('record_heading'))
+        self.list.heading('#0', text=self.t('record_name_heading'))
         self.list.heading('visible', text=self.t('menu_preview_visible'))
         self.list.column('#0', width=125, stretch=True)
         self.list.column('visible', width=45, stretch=False, anchor='center')
@@ -268,6 +268,7 @@ class MenuPreview(tk.Frame):
         self.list.configure(yscrollcommand=scroll.set)
         self.list.bind('<Button-1>', self.toggle_record)
         self.list.bind('<space>', self.toggle_selected)
+        self.record_tooltip = TableTooltip(self.list)
         navigation = ttk.Frame(view)
         navigation.pack(fill='x')
         ttk.Button(navigation, text='−', width=4, command=lambda: self.set_zoom(self.zoom / 1.25)).pack(side='left')
@@ -422,11 +423,12 @@ class MenuPreview(tk.Frame):
             self.submenu_active = False
         project = self.owner.project
         self.records = [r for r in project.records if r.table == self.table.get()] if project else []
+        self.record_tooltip.hide()
         self.list.delete(*self.list.get_children())
         for r in self.records:
             key = (r.table, r.index)
             self.enabled.setdefault(key, True)
-            self.list.insert('', 'end', iid=str(r.index), text=str(r.index), values=('✓' if self.enabled[key] else '',))
+            self.list.insert('', 'end', iid=str(r.index), text=str(r.index) + (' · ' + r.name if r.name else ''), values=('✓' if self.enabled[key] else '',))
         self.render()
 
     def toggle_record(self, event):
@@ -733,6 +735,7 @@ class MenuPreview(tk.Frame):
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
     def destroy(self):
+        self.record_tooltip.hide()
         if self._message_trace is not None:
             self.message.trace_remove('write', self._message_trace)
             self._message_trace = None

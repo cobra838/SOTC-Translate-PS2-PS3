@@ -321,7 +321,10 @@ class TableTooltip:
         parent = self.tree.parent(row)
         text = self.tree.item(parent or row, 'text')
         if parent:
-            text += ' [' + self.tree.set(row, 'record') + ']'
+            text += '\n' + self.tree.item(row, 'text')
+            name = self.tree.set(row, 'name')
+            if name and name not in self.tree.item(row, 'text'):
+                text += '\n' + name
         self.position = (event.x_root + 14, event.y_root + 20)
         if row == self.row and text == self.text:
             return

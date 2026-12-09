@@ -1,5 +1,12 @@
 {
   "ru": {
+    "screen_x_heading": "ЭX",
+    "screen_y_heading": "ЭY",
+    "scale_x_heading": "МX",
+    "scale_y_heading": "МY",
+    "show_menu": "Показать",
+    "show_record_name": "Имя",
+    "record_name_heading": "№ · Имя",
     "file_menu": "Файл",
     "edit_menu": "Правка",
     "view_menu": "Вид",
@@ -188,6 +195,13 @@
     "select_record_table": "Выберите таблицу для новой записи."
   },
   "en": {
+    "screen_x_heading": "SX",
+    "screen_y_heading": "SY",
+    "scale_x_heading": "MX",
+    "scale_y_heading": "MY",
+    "show_menu": "Show",
+    "show_record_name": "Name",
+    "record_name_heading": "No. · Name",
     "file_menu": "File",
     "edit_menu": "Edit",
     "view_menu": "View",
