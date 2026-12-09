@@ -170,8 +170,10 @@ class Record:
         previous = self.document.snapshot()
         try:
             for name, value in values.items():
-                if name in COLOR_FIELDS and not 0 <= float(value) <= 255:
-                    raise LayoutError('error_color_range')
+                if name in COLOR_FIELDS:
+                    value = float(value)
+                    if math.isfinite(value):
+                        value = max(0.0, min(255.0, value))
                 self.document.patch(self.offset + EDIT_FIELDS[name], value)
         except Exception:
             self.document.edits = previous
