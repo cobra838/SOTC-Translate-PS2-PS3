@@ -156,6 +156,7 @@ class MenuPreview(tk.Frame):
         self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', False))
         self.highlighted_record = state.get('highlighted_record')
         self._rendered_records = []
+        self._texture_paths = {}
         self.selection_index = state.get('selection_index', 0)
         self.submenu_active = state.get('submenu_active', False)
         self.submenu_state = dict(state.get('submenu_state', {}))
@@ -272,6 +273,7 @@ class MenuPreview(tk.Frame):
         self.list.bind('<Button-1>', self.toggle_record)
         self.list.bind('<space>', self.toggle_selected)
         self.list.bind('<<TreeviewSelect>>', self.record_selected)
+        self.list.bind('<Button-3>', self.list_record_editor)
         self.record_tooltip = TableTooltip(self.list)
         navigation = ttk.Frame(view)
         navigation.pack(fill='x')
@@ -290,6 +292,7 @@ class MenuPreview(tk.Frame):
         self.canvas.bind('<Up>', lambda event: self.step_selection(-1, event))
         self.canvas.bind('<Down>', lambda event: self.step_selection(1, event))
         self.canvas.bind('<Button-1>', lambda event: self.canvas.focus_set())
+        self.canvas.bind('<Button-3>', self.canvas_record_editor)
         self.canvas.bind('<Configure>', self.schedule_display)
         self.canvas.bind('<MouseWheel>', self.wheel)
         self.canvas.bind('<Button-4>', lambda event: self.zoom_at(event, 1.25))
@@ -442,6 +445,65 @@ class MenuPreview(tk.Frame):
         else:
             self.highlighted_record = None
         self.render()
+
+    def list_record_editor(self, event):
+        item = self.list.identify_row(event.y)
+        if item:
+            self.open_record_editor(int(item))
+        return 'break'
+
+    def canvas_record_editor(self, event):
+        if self.screen is None:
+            return 'break'
+        x = (event.x - self.origin[0]) / self.zoom
+        y = (event.y - self.origin[1]) / self.zoom
+        candidates = []
+        for record in reversed(self._rendered_records):
+            if not self.enabled.get((record.table, record.index), True) or record.texture not in self._texture_paths:
+                continue
+            bounds = self.record_bounds(record)
+            if bounds and bounds[0] <= x <= bounds[2] and bounds[1] <= y <= bounds[3] and record.index not in candidates:
+                candidates.append(record.index)
+        if candidates:
+            selected = self.highlighted_record
+            index = selected[1] if selected and selected[0] == self.table.get() and selected[1] in candidates else candidates[0]
+            self.open_record_editor(index)
+        return 'break'
+
+    def open_record_editor(self, index):
+        editor = self.owner
+        if editor.project is None:
+            return
+        record = next((record for record in editor.project.records if record.table == self.table.get() and record.index == index), None)
+        if record is None:
+            return
+        self.record_tooltip.hide()
+        self.list.selection_set(str(index))
+        self.list.focus(str(index))
+        self.record_selected()
+        editor.finish_field_drag()
+        editor.cancel_drag()
+        if editor.filter_var.get().casefold() not in record.table.casefold():
+            editor.filter_var.set('')
+        editor.preview_notebook.select(editor.atlas_page)
+        path = self._texture_paths.get(record.texture)
+        if path is not None and editor.image_path != path:
+            editor.load_image(path)
+        editor.texture_var.set(record.texture)
+        editor.texture_changed()
+        editor.select_record(record)
+        editor.deiconify()
+        editor.lift()
+        editor.focus_force()
+        editor.canvas.focus_set()
+        editor.update_idletasks()
+        editor.draw()
+        if editor.image is not None:
+            left, top, right, bottom = map(float, editor.canvas.cget('scrollregion').split())
+            x0, y0, x1, y1 = editor.canvas_rect(record)
+            editor.canvas.xview_moveto(((x0 + x1) / 2 - editor.canvas.winfo_width() / 2 - left) / max(1, right - left))
+            editor.canvas.yview_moveto(((y0 + y1) / 2 - editor.canvas.winfo_height() / 2 - top) / max(1, bottom - top))
+            editor.draw()
 
     def record_selected(self, event=None):
         items = self.list.selection()
@@ -634,6 +696,7 @@ class MenuPreview(tk.Frame):
                     texture_paths[name] = candidates[0]
                 except (OSError, ValueError) as error:
                     errors.append(f'{candidates[0]}: {error}')
+        self._texture_paths = texture_paths
         enabled = {r.index for r in self.records if self.enabled.get((r.table, r.index), True)}
         profile = build_profile(self.records)
         if profile:
@@ -758,6 +821,14 @@ class MenuPreview(tk.Frame):
         self.draw_record_outline()
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
 
+    def record_bounds(self, record):
+        width = abs(record.value('width') * record.value('scale_x'))
+        height = abs(record.value('height') * record.value('scale_y'))
+        if width <= 0 or height <= 0:
+            return None
+        cx, cy = record_center(record, self.screen.size)
+        return cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2
+
     def draw_record_outline(self):
         self.canvas.delete('record_outline')
         if not self.highlight_region.get() or self.screen is None or not self.highlighted_record:
@@ -768,14 +839,7 @@ class MenuPreview(tk.Frame):
         records = [record for record in self._rendered_records if record.index == index]
         if not records:
             records = [record for record in self.records if record.index == index]
-        bounds = []
-        for record in records:
-            width = abs(record.value('width') * record.value('scale_x'))
-            height = abs(record.value('height') * record.value('scale_y'))
-            if width <= 0 or height <= 0:
-                continue
-            cx, cy = record_center(record, self.screen.size)
-            bounds.append((cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2))
+        bounds = [bounds for record in records if (bounds := self.record_bounds(record)) is not None]
         if not bounds:
             return
         left = min(box[0] for box in bounds)
