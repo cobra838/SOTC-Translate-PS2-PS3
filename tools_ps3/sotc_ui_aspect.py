@@ -3,7 +3,7 @@ import argparse
 import math
 from pathlib import Path
 import struct
-from sotc_self import Compressor, Elf, Self, source_elf, write_new
+from sotc_self import Compressor, Elf, Self, entries, source_elf, write_new
 
 TOC = 0x735CA8
 DRAW = 0x22928C
@@ -38,26 +38,49 @@ def patch(elf, factor):
             raise ValueError(f'Unexpected SpriteMenu call at 0x{address:X}')
     if elf.read(CAVE, CAVE_SIZE) != bytes(CAVE_SIZE) or elf.read(CONSTANT, 4) != bytes(4):
         raise ValueError('Patch padding is already in use')
-    # Only SpriteMenu calls enter this leaf wrapper. Keep full-width quads unchanged.
+    slots = {}
+    required = {'nto/menu_sandstorm.nto', 'nto/titlelogo_pal.nto'}
+    for row, payload in entries(elf):
+        if row['type'] != 'texlist_def' or len(payload) < 16:
+            continue
+        path = elf.string(struct.unpack_from('>I', payload)[0])
+        if path in required:
+            if path in slots:
+                raise ValueError(f'Ambiguous texture definition: {path}')
+            slots[path] = int(row['records_address'], 16) + 12
+    if set(slots) != required:
+        raise ValueError('The menu background and title texture definitions were not found')
+    background = slots['nto/menu_sandstorm.nto']
+    logo = slots['nto/titlelogo_pal.nto']
+    if elf.read(0x735008, 4) != struct.pack('>f', 512.0):
+        raise ValueError('Unexpected SpriteMenu coordinate width')
+    # Texture object pointers are assigned by the loader to texlist_def record +12.
     words = [
+        dform(32, 11, 3, 0),
+        dform(15, 12, 0, (background + 0x8000) >> 16),
+        dform(32, 12, 12, background),
+        (31 << 26) | (7 << 23) | (11 << 16) | (12 << 11),
+        0,
+        dform(15, 12, 0, (logo + 0x8000) >> 16),
+        dform(32, 12, 12, logo),
+        (31 << 26) | (7 << 23) | (11 << 16) | (12 << 11),
+        0,
         dform(48, 0, 3, 0x38),
         dform(48, 7, 3, 0x40),
         fmuls(0, 0, 7),
         fmuls(0, 0, 3),
         (63 << 26) | (264 << 1),
-        dform(32, 11, 2, -0x7D10),
-        dform(32, 0, 11, 8),
-        dform(62, 0, 1, -16),
-        dform(50, 8, 1, -16),
-        (63 << 26) | (8 << 21) | (8 << 11) | (846 << 1),
+        dform(48, 8, 2, 0x735008 - TOC),
         (63 << 26) | (7 << 23) | (8 << 11),
         0,
         dform(48, 7, 2, CONSTANT - TOC),
         fmuls(1, 1, 7),
         fmuls(3, 3, 7),
-        branch(CAVE + 15 * 4, DRAW),
+        branch(CAVE + 20 * 4, DRAW),
     ]
-    words[11] = (16 << 26) | (4 << 21) | (28 << 16) | ((15 - 11) * 4)
+    words[4] = (16 << 26) | (12 << 21) | (30 << 16) | ((20 - 4) * 4)
+    words[8] = (16 << 26) | (12 << 21) | (30 << 16) | ((17 - 8) * 4)
+    words[16] = (16 << 26) | (4 << 21) | (28 << 16) | ((20 - 16) * 4)
     code = struct.pack('>' + 'I' * len(words), *words)
     if len(code) > CAVE_SIZE:
         raise ValueError('Sprite wrapper exceeds section alignment padding')
@@ -102,7 +125,7 @@ def main():
         if args.keep_elf:
             write_new(args.keep_elf, edited)
         print(f'Created {args.output}. Horizontal factor: {args.factor:.9g}')
-        print('Experimental v1: SpriteMenu calls only. Global GS projection and full-width quads remain unchanged. Game behavior has not been verified.')
+        print('Experimental v2: SpriteMenu only. Menu sandstorm tiles are excluded. The title logo is corrected even at full width. Game behavior has not been verified.')
     except (OSError, ValueError) as error:
         parser.exit(1, f'Error: {error}\n')
 
