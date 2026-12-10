@@ -1,4 +1,4 @@
-"""Apply experimental 16:9 horizontal correction to SOTC EU PS3 01.01 GS 2D projection."""
+"""Apply experimental 16:9 horizontal correction to SOTC EU PS3 01.01 SpriteMenu rendering."""
 import argparse
 import math
 from pathlib import Path
@@ -6,24 +6,66 @@ import struct
 from sotc_self import Compressor, Elf, Self, source_elf, write_new
 
 TOC = 0x735CA8
-LOAD = 0x1FC2C4
+DRAW = 0x22928C
+CAVE = 0x6CDA28
+CAVE_SIZE = 0x58
 CONSTANT = 0x739C54
-SIGNATURE = bytes.fromhex('7fe007b4c122f2a87c6907b4c0e2f2acf8010080')
+CALLS = (0x2CF93C, 0x2CFFD4, 0x2D02CC, 0x2D0848)
+
+
+def branch(address, target, link=False):
+    displacement = target - address
+    if displacement % 4 or not -0x2000000 <= displacement < 0x2000000:
+        raise ValueError('Branch target is out of range')
+    return (18 << 26) | (displacement & 0x3FFFFFC) | int(link)
+
+
+def dform(opcode, target, base, offset):
+    return (opcode << 26) | (target << 21) | (base << 16) | (offset & 0xFFFF)
+
+
+def fmuls(target, left, right):
+    return (59 << 26) | (target << 21) | (left << 16) | (right << 6) | (25 << 1)
 
 
 def patch(elf, factor):
-    if elf.read(LOAD - 12, len(SIGNATURE)) != SIGNATURE:
-        raise ValueError('Expected the original EU 01.01 2D projection instructions')
-    if elf.read(0x1FC41C, 16) != bytes.fromhex('c1a10074c19e0068ece76824ed4e51fa'):
-        raise ValueError('Unexpected horizontal projection calculation')
-    if elf.read(CONSTANT, 4) != bytes(4):
-        raise ValueError('Projection constant padding is already in use')
-    # Four bytes between the initialized TLS word and the TLS zero-fill section.
+    if elf.read(0x1FC2C4, 4) != bytes.fromhex('c0e2f2ac'):
+        raise ValueError('Use the original 01.01 SELF. The old global projection patch must not be present.')
+    if elf.read(DRAW, 12) != bytes.fromhex('f821fdf17c0802a6dac101c0'):
+        raise ValueError('Expected the original EU 01.01 sprite renderer')
+    for address in CALLS:
+        if struct.unpack('>I', elf.read(address, 4))[0] != branch(address, DRAW, True):
+            raise ValueError(f'Unexpected SpriteMenu call at 0x{address:X}')
+    if elf.read(CAVE, CAVE_SIZE) != bytes(CAVE_SIZE) or elf.read(CONSTANT, 4) != bytes(4):
+        raise ValueError('Patch padding is already in use')
+    # Only SpriteMenu calls enter this leaf wrapper. Keep full-width quads unchanged.
+    words = [
+        dform(48, 0, 3, 0x38),
+        dform(48, 7, 3, 0x40),
+        fmuls(0, 0, 7),
+        fmuls(0, 0, 3),
+        (63 << 26) | (264 << 1),
+        dform(32, 11, 2, -0x7D10),
+        dform(32, 0, 11, 8),
+        dform(62, 0, 1, -16),
+        dform(50, 8, 1, -16),
+        (63 << 26) | (8 << 21) | (8 << 11) | (846 << 1),
+        (63 << 26) | (7 << 23) | (8 << 11),
+        0,
+        dform(48, 7, 2, CONSTANT - TOC),
+        fmuls(1, 1, 7),
+        fmuls(3, 3, 7),
+        branch(CAVE + 15 * 4, DRAW),
+    ]
+    words[11] = (16 << 26) | (4 << 21) | (28 << 16) | ((15 - 11) * 4)
+    code = struct.pack('>' + 'I' * len(words), *words)
+    if len(code) > CAVE_SIZE:
+        raise ValueError('Sprite wrapper exceeds section alignment padding')
     output = bytearray(elf.data)
-    displacement = CONSTANT - TOC
-    instruction = (48 << 26) | (7 << 21) | (2 << 16) | (displacement & 0xFFFF)
-    struct.pack_into('>I', output, elf.offset(LOAD, 4), instruction)
-    struct.pack_into('>f', output, elf.offset(CONSTANT, 4), 2 * factor)
+    output[elf.offset(CAVE, len(code)):elf.offset(CAVE, len(code)) + len(code)] = code
+    struct.pack_into('>f', output, elf.offset(CONSTANT, 4), factor)
+    for address in CALLS:
+        struct.pack_into('>I', output, elf.offset(address, 4), branch(address, CAVE, True))
     return bytes(output)
 
 
@@ -60,7 +102,7 @@ def main():
         if args.keep_elf:
             write_new(args.keep_elf, edited)
         print(f'Created {args.output}. Horizontal factor: {args.factor:.9g}')
-        print('Experimental patch for 16:9. Game behavior has not been verified.')
+        print('Experimental v1: SpriteMenu calls only. Global GS projection and full-width quads remain unchanged. Game behavior has not been verified.')
     except (OSError, ValueError) as error:
         parser.exit(1, f'Error: {error}\n')
 
