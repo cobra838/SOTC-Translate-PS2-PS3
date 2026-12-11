@@ -219,7 +219,7 @@ class Editor(DropTk):
         self.style = apply_theme(self, self.theme_mode)
         self._build()
         self.protocol('WM_DELETE_WINDOW', self.close)
-        self.bind('<Control-o>', lambda event: self.choose_folder())
+        self.bind('<Control-o>', lambda event: self._texture_editor.open() if self._texture_editor.active() else self.choose_folder())
         self.bind('<Control-s>', lambda event: self.save())
         self.bind('<Control-KeyPress>', self.history_shortcut)
         self.bind('<Escape>', self.clear_selection)
@@ -284,6 +284,7 @@ class Editor(DropTk):
         self.schedule_tree_layout()
         self.draw()
         self._compare_tab.relabel()
+        self._texture_editor.relabel()
         self.layout_record_actions()
         self.application_menu.relabel()
 
@@ -303,6 +304,7 @@ class Editor(DropTk):
         self.details_view.apply_theme()
         self.update_color_swatch()
         self._compare_tab.apply_theme()
+        self._texture_editor.relabel()
         self.schedule_tree_layout()
         self.draw()
         self.application_menu.relabel()
@@ -461,6 +463,8 @@ class Editor(DropTk):
         self.preview_notebook.select(self.atlas_page)
         from compare_ui import CompareTab
         self._compare_tab = CompareTab(self)
+        from texture_editor import TextureEditor
+        self._texture_editor = TextureEditor(self)
         ttk.Label(self, textvariable=self.status, anchor='w', padding=6).pack(fill='x')
         self.application_menu = ApplicationMenu(self)
 
@@ -1172,6 +1176,8 @@ class Editor(DropTk):
             return self.redo(event)
 
     def undo(self, event=None):
+        if self._texture_editor.active():
+            return self._texture_editor.undo(event)
         if event and isinstance(self.focus_get(), ttk.Entry) and not isinstance(self.focus_get(), DragNumber):
             return
         self.cancel_drag()
@@ -1182,6 +1188,8 @@ class Editor(DropTk):
         return 'break'
 
     def redo(self, event=None):
+        if self._texture_editor.active():
+            return self._texture_editor.redo(event)
         if event and isinstance(self.focus_get(), ttk.Entry) and not isinstance(self.focus_get(), DragNumber):
             return
         if self.future:
@@ -1191,6 +1199,8 @@ class Editor(DropTk):
         return 'break'
 
     def save(self):
+        if self._texture_editor.active():
+            return self._texture_editor.save_txt()
         self.finish_field_drag()
         self.pointer_up()
         if not self.project:
@@ -1656,7 +1666,7 @@ class Editor(DropTk):
         super().destroy()
 
     def close(self):
-        if self.confirm_discard():
+        if self.confirm_discard() and self._texture_editor.confirm_discard():
             self.destroy()
 
 
