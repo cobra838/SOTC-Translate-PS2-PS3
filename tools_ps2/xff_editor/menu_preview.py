@@ -113,7 +113,7 @@ def compose(records, textures, enabled, size, ps2_alpha=True, render_scale=None)
             factor = max(0, value) / 128
             channels[i] = channels[i].point([min(255, round(n * factor)) for n in range(256)])
         factor = max(0, alpha) / 128
-        if ps2_alpha and (source.info.get('ps3_raw_alpha') or source.getchannel('A').getextrema()[1] <= 128):
+        if ps2_alpha and not source.info.get('alpha_normalized') and (source.info.get('ps3_raw_alpha') or source.getchannel('A').getextrema()[1] <= 128):
             factor *= 255 / 128
         channels[3] = channels[3].point([min(255, round(n * factor)) for n in range(256)])
         # Do not let the source transform sample neighbouring atlas fragments.
@@ -173,6 +173,7 @@ class MenuPreview(tk.Frame):
             self.window.protocol('WM_DELETE_WINDOW', self.toggle_dock)
         self.selection_check = tk.BooleanVar(value=state.get('selection_check', True))
         self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', True))
+        self.use_texture_editor = tk.BooleanVar(value=state.get('use_texture_editor', False))
         self.highlighted_record = state.get('highlighted_record')
         self._rendered_records = []
         self._texture_paths = {}
@@ -250,6 +251,7 @@ class MenuPreview(tk.Frame):
         self.texture_box.pack(side='left', padx=6)
         self.texture_box.bind('<<ComboboxSelected>>', owner.choose_texture)
         ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
+        ttk.Checkbutton(filters, textvariable=owner.localized('menu_preview_texture_editor'), variable=self.use_texture_editor, command=self.texture_editor_source_changed).pack(side='left', padx=8)
         selection_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
         selection_bar.pack(fill='x')
         ttk.Checkbutton(selection_bar, text=self.t('selection_check'), variable=self.selection_check, command=self.render).pack(side='left')
@@ -338,6 +340,7 @@ class MenuPreview(tk.Frame):
     def snapshot_view(self):
         geometry = self.window.geometry() if self.window is not None else self._window_geometry
         state = dict(table=self.table.get(), current_texture_only=self.current_texture_only.get())
+        state['use_texture_editor'] = self.use_texture_editor.get()
         state['dynamic_values'] = dict(self.dynamic_values)
         state.update(highlight_region=self.highlight_region.get(), highlighted_record=self.highlighted_record)
         state.update(width=self.width_var.get(), height=self.height_var.get(), ps2_alpha=self.ps2_alpha.get())
@@ -362,6 +365,12 @@ class MenuPreview(tk.Frame):
         # Wait until the main editor has finished loading the corresponding PNG.
         if self._source_refresh_job is None:
             self._source_refresh_job = self.after_idle(self.refresh_from_source)
+
+    def texture_editor_source_changed(self):
+        editor = getattr(self.owner, '_texture_editor', None)
+        if self.use_texture_editor.get() and editor is not None:
+            editor.render()
+        self.schedule_render()
 
     def refresh_from_source(self):
         self._source_refresh_job = None
@@ -695,7 +704,14 @@ class MenuPreview(tk.Frame):
         texture_paths = {}
         ambiguous = []
         errors = []
+        editor_names = []
         for name in {r.texture for r in texture_records}:
+            editor = getattr(self.owner, '_texture_editor', None)
+            image = editor.preview_texture(name) if self.use_texture_editor.get() and editor is not None else None
+            if image is not None:
+                textures[name] = image
+                editor_names.append(name)
+                continue
             stem = Path(name).stem.casefold()
             if self.owner.image_path and self.owner.image_path.stem.casefold() == stem and self.owner.image:
                 textures[name] = self.owner.image
@@ -734,6 +750,8 @@ class MenuPreview(tk.Frame):
             placed_cursors = draw_cursor(self.screen, self.records, enabled, profile, self.selection_index, textures, self.ps2_alpha.get(), mode=mode, submenu_id=sub_id, values=values)
             self._rendered_records.extend(placed_cursors)
         messages = [self.t('menu_preview_count', shown=len(enabled), total=len(self.records))]
+        if editor_names:
+            messages.append(self.t('menu_preview_texture_editor_used', names=', '.join(sorted(editor_names))))
         used = sorted({
             texture_paths[r.texture].name
             for r in records

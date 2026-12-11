@@ -1146,6 +1146,9 @@ class Editor(DropTk):
             self.report_error(error)
 
     def refresh_menu_preview(self):
+        texture_editor = getattr(self, '_texture_editor', None)
+        if texture_editor is not None:
+            texture_editor.sync_frames()
         comparison = getattr(self, '_compare_tab', None)
         if comparison is not None:
             comparison.schedule_editor_refresh()

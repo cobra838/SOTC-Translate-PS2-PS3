@@ -254,7 +254,9 @@
     "texture_editor_polyline": "Линия",
     "texture_editor_polygon": "Многоугольник",
     "texture_editor_bitmap": "Пиксели",
-    "texture_editor_finish_shape": "Щелчок добавляет точку. Двойной щелчок завершает фигуру. Esc отменяет."
+    "texture_editor_finish_shape": "Щелчок добавляет точку. Двойной щелчок завершает фигуру. Esc отменяет.",
+    "menu_preview_texture_editor": "Из редактора текстуры",
+    "menu_preview_texture_editor_used": "Из редактора текстуры: {names}"
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -511,6 +513,8 @@
     "texture_editor_polyline": "Polyline",
     "texture_editor_polygon": "Polygon",
     "texture_editor_bitmap": "Bitmap",
-    "texture_editor_finish_shape": "Click to add a point. Double-click to finish. Esc to cancel."
+    "texture_editor_finish_shape": "Click to add a point. Double-click to finish. Esc to cancel.",
+    "menu_preview_texture_editor": "Use texture editor",
+    "menu_preview_texture_editor_used": "From texture editor: {names}"
   }
 }

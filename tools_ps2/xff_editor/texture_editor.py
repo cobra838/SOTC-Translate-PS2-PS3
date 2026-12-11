@@ -141,6 +141,7 @@ class TextureEditor(ttk.Frame):
         self.doc = TextureDocument()
         self.source = None
         self.source_path = None
+        self.source_logical_size = None
         self.frame_records = []
         self.layer_index = 0
         self.block_index = None
@@ -323,6 +324,8 @@ class TextureEditor(ttk.Frame):
     def tab_changed(self, event=None):
         if self.active() and self.source is None and self.owner.image is not None and not self.dirty:
             self.new()
+        elif self.active():
+            self.sync_frames()
 
     def confirm_discard(self):
         return not self.dirty or messagebox.askyesno(self.t('tab'), self.t('discard'), parent=self)
@@ -342,6 +345,7 @@ class TextureEditor(ttk.Frame):
         if raw:
             image.putalpha(image.getchannel('A').point([min(255, round(a * 255 / 128)) for a in range(256)]))
         logical = self.owner.image.info.get('logical_size', image.size)
+        self.source_logical_size = logical
         self.source, self.source_path = image, self.owner.image_path
         self.frame_records = []
         for record in self.owner.project.for_texture(self.owner.texture_var.get()) if self.owner.project else []:
@@ -766,6 +770,9 @@ class TextureEditor(ttk.Frame):
             self.result = self.doc.image(self.base, self.force.get(), preview=True)
             count = len(self.doc.blocks())
             self.message.set(self.t('stats', width=self.result.width, height=self.result.height, count=count, dirty=self.t('unsaved') if self.dirty else ''))
+            preview = getattr(self.owner, '_menu_preview_instance', None)
+            if preview is not None and preview.winfo_exists() and preview.use_texture_editor.get():
+                preview.schedule_render()
         except (ValueError, OSError) as error:
             self.message.set(self.owner.error_text(error))
         self.draw()
@@ -894,6 +901,33 @@ class TextureEditor(ttk.Frame):
         sy = int(self.doc.globals['canvas_height']) / self.source.height
         return [((round(x*sx), round(y*sy), round((x+w)*sx)-round(x*sx), round((y+h)*sy)-round(y*sy)), name)
                 for (x,y,w,h),name in self.frame_records]
+
+    def sync_frames(self):
+        project = self.owner.project
+        if project is None or self.source is None or self.source_path is None:
+            return
+        stem = self.source_path.stem.casefold()
+        names = [name for name in project.textures if Path(name).stem.casefold() == stem]
+        if len(names) != 1:
+            return
+        logical = self.source_logical_size or self.source.size
+        sx, sy = self.source.width/logical[0], self.source.height/logical[1]
+        frames = []
+        for record in project.for_texture(names[0]):
+            x,y,w,h = record.rect
+            rect = (round(x*sx), round(y*sy), round((x+w)*sx)-round(x*sx), round((y+h)*sy)-round(y*sy))
+            frames.append((rect, f'{record.table}_{record.index}'))
+        if frames != self.frame_records:
+            self.frame_records = frames
+            self.draw()
+
+    def preview_texture(self, name):
+        if self.result is None or Path(self.doc.globals.get('texture', '')).stem.casefold() != Path(name).stem.casefold():
+            return None
+        image = self.result.copy()
+        image.info['logical_size'] = self.source_logical_size or image.size
+        image.info['alpha_normalized'] = True
+        return image
 
     def pointer_down(self, event):
         self.finish_inline()
@@ -1068,6 +1102,9 @@ class TextureEditor(ttk.Frame):
                     image.putalpha(image.getchannel('A').point([min(255,round(a*255/128)) for a in range(256)]))
                 self.source = image
                 self.source_path = Path(origin) if origin else None
+                self.source_logical_size = state.get('logical_size')
+                if self.source_logical_size is None and self.owner.image is not None and self.owner.image_path and self.source_path and self.owner.image_path.stem.casefold() == self.source_path.stem.casefold():
+                    self.source_logical_size = self.owner.image.info.get('logical_size', self.owner.image.size)
                 self.frame_records = [(tuple(rect),name) for rect,name in state.get('frames',[])]
                 self.base = Path(state.get('base',str(path.parent)))
                 self.txt_path = None
@@ -1121,7 +1158,7 @@ class TextureEditor(ttk.Frame):
         if path:
             try:
                 state = {'format':'sotc-texture-project-1','document':self.doc.snapshot(),'source':str(self.source_path) if self.source_path else None, 'raw_alpha': self.source_raw_alpha,
-                         'base':str(self.base),'frames':self.frame_records}
+                         'base':str(self.base),'frames':self.frame_records,'logical_size':self.source_logical_size}
                 Path(path).write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
                 self.saved = self.doc.snapshot()
                 self.dirty = False
