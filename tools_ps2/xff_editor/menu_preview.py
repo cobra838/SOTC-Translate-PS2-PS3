@@ -175,6 +175,7 @@ class MenuPreview(tk.Frame):
         self.highlight_region = tk.BooleanVar(value=state.get('highlight_region', True))
         self.use_texture_editor = tk.BooleanVar(value=state.get('use_texture_editor', False))
         self.highlighted_record = state.get('highlighted_record')
+        self.record_values = tk.StringVar()
         self._rendered_records = []
         self._texture_paths = {}
         self.selection_index = state.get('selection_index', 0)
@@ -305,6 +306,7 @@ class MenuPreview(tk.Frame):
         self.zoom_label = ttk.Label(navigation, text='100%')
         self.zoom_label.pack(side='left', padx=6)
         ttk.Checkbutton(navigation, text=self.t('menu_preview_highlight'), variable=self.highlight_region, command=self.draw_record_outline).pack(side='left', padx=6)
+        ttk.Label(navigation, textvariable=self.record_values, anchor='w', width=1).pack(side='left', fill='x', expand=True, padx=(4, 0))
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
         self.canvas.bind('<Return>', self.enter_submenu)
@@ -868,10 +870,20 @@ class MenuPreview(tk.Frame):
 
     def draw_record_outline(self):
         self.canvas.delete('record_outline')
-        if not self.highlight_region.get() or self.screen is None or not self.highlighted_record:
+        self.record_values.set('')
+        if not self.highlighted_record:
             return
         table, index = self.highlighted_record
         if table != self.table.get():
+            return
+        selected = next((record for record in self.records if record.index == index), None)
+        if selected is not None:
+            from ui import format_field
+            fields = [('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading'), ('position_x', 'screen_x_heading'), ('position_y', 'screen_y_heading'), ('scale_x', 'scale_x_heading'), ('scale_y', 'scale_y_heading')]
+            values = '  '.join(f'{self.t(key)}: {format_field(selected.value(name))}' for name, key in fields)
+            rgba = ', '.join(format_field(selected.value(name)) for name in ('red', 'green', 'blue', 'alpha'))
+            self.record_values.set(values + '  RGBA: ' + rgba)
+        if not self.highlight_region.get() or self.screen is None:
             return
         records = [record for record in self._rendered_records if record.index == index]
         if not records:
@@ -885,28 +897,6 @@ class MenuPreview(tk.Frame):
         bottom = max(box[3] for box in bounds)
         ox, oy = self.origin
         self.canvas.create_rectangle(ox + left * self.zoom, oy + top * self.zoom, ox + right * self.zoom, oy + bottom * self.zoom, outline='#ffd34d', width=2, tags=('record_outline',))
-        selected = next((record for record in self.records if record.index == index), None)
-        if selected is None:
-            return
-        from ui import format_field
-        fields = [('u', 'crop_x_heading'), ('v', 'crop_y_heading'), ('width', 'crop_w_heading'), ('height', 'crop_h_heading'), ('position_x', 'screen_x_heading'), ('position_y', 'screen_y_heading')]
-        first_line = '  '.join(f'{self.t(key)}: {format_field(selected.value(name))}' for name, key in fields)
-        fields = [('scale_x', 'scale_x_heading'), ('scale_y', 'scale_y_heading')]
-        second_line = '  '.join(f'{self.t(key)}: {format_field(selected.value(name))}' for name, key in fields)
-        rgba = ', '.join(format_field(selected.value(name)) for name in ('red', 'green', 'blue', 'alpha'))
-        caption = first_line + '\n' + second_line + '  RGBA: ' + rgba
-        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
-        colors = self.owner.palette
-        label = self.canvas.create_text(ox + left * self.zoom, oy + top * self.zoom - 6, anchor='sw', text=caption, font=('Segoe UI', 9), fill=colors['text'], justify='left', width=max(1, width - 16), tags=('record_outline',))
-        box = self.canvas.bbox(label)
-        if box is None:
-            return
-        x = max(6, min(box[0], width - 6 - (box[2] - box[0])))
-        y = max(6, min(box[1], height - 6 - (box[3] - box[1])))
-        self.canvas.move(label, x - box[0], y - box[1])
-        x0, y0, x1, y1 = self.canvas.bbox(label)
-        backing = self.canvas.create_rectangle(x0 - 4, y0 - 3, x1 + 4, y1 + 3, fill=colors['surface'], outline='', tags=('record_outline',))
-        self.canvas.tag_lower(backing, label)
 
     def destroy(self):
         self.record_tooltip.hide()
