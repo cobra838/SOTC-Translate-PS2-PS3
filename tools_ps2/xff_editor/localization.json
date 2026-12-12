@@ -264,7 +264,14 @@
     "texture_editor_edge_right": "справа",
     "texture_editor_edge_top": "сверху",
     "texture_editor_edge_bottom": "снизу",
-    "texture_editor_glow_warning": "Предупреждение [{name}]: свечение выходит за rect ({edges})"
+    "texture_editor_glow_warning": "Предупреждение [{name}]: свечение выходит за rect ({edges})",
+    "texture_editor_table_to_txt": "Таблица → TXT",
+    "texture_editor_txt_to_table": "TXT → Таблица",
+    "texture_editor_transfer_selection": "Выберите запись таблицы в основной вкладке и запись TXT в редакторе текстуры.",
+    "texture_editor_transfer_texture": "Выбранная запись таблицы и TXT относятся к разным текстурам.",
+    "texture_editor_transfer_dimensions": "Откройте исходную текстуру выбранной записи для пересчёта координат.",
+    "texture_editor_transfer_empty": "Область должна иметь положительную ширину и высоту.",
+    "texture_editor_transfer_history": "Сначала отмените более поздние изменения таблиц в основной вкладке."
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -531,6 +538,13 @@
     "texture_editor_edge_right": "right",
     "texture_editor_edge_top": "top",
     "texture_editor_edge_bottom": "bottom",
-    "texture_editor_glow_warning": "Warning [{name}]: glow extends beyond rect ({edges})"
+    "texture_editor_glow_warning": "Warning [{name}]: glow extends beyond rect ({edges})",
+    "texture_editor_table_to_txt": "Table → TXT",
+    "texture_editor_txt_to_table": "TXT → Table",
+    "texture_editor_transfer_selection": "Select a table entry in the main tab and a TXT entry in the texture editor.",
+    "texture_editor_transfer_texture": "The selected table entry and TXT refer to different textures.",
+    "texture_editor_transfer_dimensions": "Open the original texture of the selected entry to convert coordinates.",
+    "texture_editor_transfer_empty": "The area must have a positive width and height.",
+    "texture_editor_transfer_history": "Undo later table changes in the main tab first."
   }
 }
