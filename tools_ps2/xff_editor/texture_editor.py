@@ -139,6 +139,7 @@ class TextureEditor(ttk.Frame):
         super().__init__(owner.preview_notebook)
         self.owner = owner
         self.doc = TextureDocument()
+        self.global_baseline = dict(self.doc.globals)
         self.source = None
         self.source_path = None
         self.source_logical_size = None
@@ -215,13 +216,14 @@ class TextureEditor(ttk.Frame):
         for label, action in actions:
             buttons.append(ttk.Button(toolbar, textvariable=self.owner.localized('texture_editor_' + label), command=action))
         toolbar.bind('<Configure>', lambda event: self.wrap_toolbar(toolbar, buttons, event.width))
-        panes = tk.PanedWindow(self, orient='horizontal', opaqueresize=False, sashwidth=7, background=self.owner.palette['background'], borderwidth=0)
+        panes = tk.PanedWindow(self, orient='horizontal', opaqueresize=True, sashwidth=7, sashrelief='flat', background=self.owner.palette['background'], borderwidth=0)
         panes.pack(fill='both', expand=True)
         left, middle = ttk.Frame(panes), ttk.Frame(panes)
         self.properties = ScrollPanel(panes)
-        panes.add(left, width=240, minsize=160)
-        panes.add(middle, minsize=240, stretch='always')
-        panes.add(self.properties, width=330, minsize=230)
+        left.pack_propagate(False)
+        panes.add(left, width=240, minsize=0, stretch='never')
+        panes.add(middle, minsize=0, stretch='always')
+        panes.add(self.properties, width=330, minsize=0, stretch='never')
         self.view_box = ttk.Combobox(left, textvariable=self.mode, state='readonly', values=self.view_values)
         self.view_box.pack(fill='x')
         self.mode.trace_add('write', lambda *_: self.draw())
@@ -354,6 +356,7 @@ class TextureEditor(ttk.Frame):
                         (image.width / logical[0], image.height / logical[1]) * 2))
             self.frame_records.append((rect, f'{record.table}_{record.index}'))
         self.doc = TextureDocument(*image.size, self.source_path.stem if self.source_path else 'texture', native)
+        self.global_baseline = dict(self.doc.globals)
         self.doc.layers[0]['name'] = self.t('default_layer')
         self.base = self.source_path.parent if self.source_path else Path.cwd()
         self.txt_path = None
@@ -593,7 +596,8 @@ class TextureEditor(ttk.Frame):
                 inherited = key not in target
                 label.configure(foreground=self.owner.palette['muted'] if inherited else self.owner.palette['text'])
                 if key in self.parameter_views:
-                    self.parameter_views[key][1].configure(text='·' if inherited else '↩')
+                    unchanged = value == self.global_baseline.get(key) if common else inherited
+                    self.parameter_views[key][1].configure(text='·' if unchanged else '↩')
             self.refreshing = False
             return
         self._property_signature = signature
@@ -634,8 +638,9 @@ class TextureEditor(ttk.Frame):
                     ttk.Button(row, text='…', width=2, command=lambda k=key, c=common: self.font_file(k, c)).pack(side='left')
                 if key in ('color', 'outline_color', 'glow_color'):
                     ttk.Button(row, text='…', width=2, command=lambda k=key, c=common: self.choose_color(k, c)).pack(side='left')
-                if not common and key != 'rect':
-                    reset = ttk.Button(row, text='↩' if not inherited else '·', width=2, command=lambda k=key: self.reset_parameter(k))
+                if common or key != 'rect':
+                    unchanged = value == self.global_baseline.get(key) if common else inherited
+                    reset = ttk.Button(row, text='·' if unchanged else '↩', width=2, command=lambda k=key, c=common: self.reset_parameter(k, c))
                     reset.pack(side='left')
                     self.parameter_views[key] = label, reset
         self.refreshing = False
@@ -649,7 +654,7 @@ class TextureEditor(ttk.Frame):
             return
         before = self.doc.snapshot()
         (self.doc.globals if common else block['settings'])[key] = value
-        if not common and key in self.parameter_views:
+        if key in self.parameter_views:
             label, reset = self.parameter_views[key]
             label.configure(foreground=self.owner.palette['text'])
             reset.configure(text='↩')
@@ -727,10 +732,13 @@ class TextureEditor(ttk.Frame):
             entry.bind('<FocusOut>', lambda event, index=i: commit(index))
         return frame
 
-    def reset_parameter(self, key):
-        if self.block():
+    def reset_parameter(self, key, common=False):
+        if common or self.block():
             before = self.doc.snapshot()
-            self.block()['settings'].pop(key, None)
+            if common:
+                self.doc.globals[key] = self.global_baseline[key]
+            else:
+                self.block()['settings'].pop(key, None)
             self.changed(before)
             self.show_properties()
 
@@ -944,6 +952,8 @@ class TextureEditor(ttk.Frame):
             block = self.block()
             if block:
                 u, v, w, h = self.rect(block)
+                if event.state & 4 and u <= x <= u+w and v <= y <= v+h and self.start_margin_drag(block, x, y, before):
+                    return
                 if abs(x-u-w)*self.zoom < 8 and abs(y-v-h)*self.zoom < 8:
                     self.drag = ('resize', x, y, (u,v,w,h), before)
                     return
@@ -960,6 +970,8 @@ class TextureEditor(ttk.Frame):
                     if u <= x <= u+w and v <= y <= v+h:
                         self.layer_index, self.block_index = li, bi
                         self.refresh(rerender=False)
+                        if event.state & 4 and self.start_margin_drag(b, x, y, before):
+                            return
                         self.drag = ('move', x, y, (u,v,w,h), before)
                         return
             for rect, name in reversed(self.frames_for_canvas()):
@@ -973,6 +985,19 @@ class TextureEditor(ttk.Frame):
             return
         self.drag = ('new', x, y, None, before)
 
+    def start_margin_drag(self, block, x, y, before):
+        if block['settings'].get('shape'):
+            return False
+        values = {**self.doc.globals, **block['settings']}
+        try:
+            mx, my = float(values.get('margin_x', 0)), float(values.get('margin_y', 0))
+        except ValueError:
+            return False
+        sx = -1 if values.get('align') == 'right' else 1
+        sy = -1 if values.get('vertical_align') == 'bottom' else 1
+        self.drag = ('margins', x, y, (mx, my, sx, sy), before)
+        return True
+
     def pointer_move(self, event):
         if not self.drag:
             return
@@ -981,6 +1006,11 @@ class TextureEditor(ttk.Frame):
         if kind == 'new':
             self.canvas.delete('dragbox')
             self.canvas.create_rectangle(self.origin+x*self.zoom,self.origin+y*self.zoom,self.origin+px*self.zoom,self.origin+py*self.zoom,outline='#ffcd4c',tags='dragbox')
+        elif kind == 'margins' and self.block():
+            mx, my, sx, sy = rect
+            self.block()['settings']['margin_x'] = str(round(mx+(px-x)*sx))
+            self.block()['settings']['margin_y'] = str(round(my+(py-y)*sy))
+            self.schedule_render()
         elif self.block():
             u,v,w,h = rect
             value = (round(u+px-x),round(v+py-y),round(w),round(h)) if kind == 'move' else (round(u),round(v),max(1,round(w+px-x)),max(1,round(h+py-y)))
@@ -1114,6 +1144,7 @@ class TextureEditor(ttk.Frame):
                 self.base, self.txt_path = path.parent, path
             self.finish_inline()
             self.doc = document
+            self.global_baseline = dict(self.doc.globals)
             self.layer_index, self.block_index = 0, None
             self.history.clear()
             self.future.clear()
