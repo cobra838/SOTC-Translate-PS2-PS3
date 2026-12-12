@@ -233,7 +233,7 @@
     "texture_editor_discard": "Отбросить несохранённые изменения проекта текстуры?",
     "texture_editor_need_texture": "Сначала откройте текстуру в основной вкладке.",
     "texture_editor_layer_name": "Название слоя:",
-    "texture_editor_copy_entry": "Копия записи",
+    "texture_editor_copy_entry": "Скопировать",
     "texture_editor_copy_name": "Имя копии (то же имя допустимо на другом слое):",
     "texture_editor_invalid_name": "Имя записи не должно быть пустым или содержать скобки и переносы строк.",
     "texture_editor_duplicate_name": "В этом слое уже есть запись с таким именем.",
@@ -271,7 +271,10 @@
     "texture_editor_transfer_texture": "Выбранная запись таблицы и TXT относятся к разным текстурам.",
     "texture_editor_transfer_dimensions": "Откройте исходную текстуру выбранной записи для пересчёта координат.",
     "texture_editor_transfer_empty": "Область должна иметь положительную ширину и высоту.",
-    "texture_editor_transfer_history": "Сначала отмените более поздние изменения таблиц в основной вкладке."
+    "texture_editor_transfer_history": "Сначала отмените более поздние изменения таблиц в основной вкладке.",
+    "texture_editor_reset_entry": "Сбросить",
+    "texture_editor_paste_entry": "Вставить",
+    "texture_editor_paste_without_text": "Вставить без текста"
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -507,7 +510,7 @@
     "texture_editor_discard": "Discard unsaved texture project changes?",
     "texture_editor_need_texture": "Open a texture in the main tab first.",
     "texture_editor_layer_name": "Layer name:",
-    "texture_editor_copy_entry": "Copy entry",
+    "texture_editor_copy_entry": "Copy",
     "texture_editor_copy_name": "Copy name (the same name is allowed on another layer):",
     "texture_editor_invalid_name": "Entry names cannot be empty or contain brackets or line breaks.",
     "texture_editor_duplicate_name": "This layer already contains an entry with this name.",
@@ -545,6 +548,9 @@
     "texture_editor_transfer_texture": "The selected table entry and TXT refer to different textures.",
     "texture_editor_transfer_dimensions": "Open the original texture of the selected entry to convert coordinates.",
     "texture_editor_transfer_empty": "The area must have a positive width and height.",
-    "texture_editor_transfer_history": "Undo later table changes in the main tab first."
+    "texture_editor_transfer_history": "Undo later table changes in the main tab first.",
+    "texture_editor_reset_entry": "Reset",
+    "texture_editor_paste_entry": "Paste",
+    "texture_editor_paste_without_text": "Paste without text"
   }
 }
