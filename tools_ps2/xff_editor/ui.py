@@ -381,6 +381,8 @@ class Editor(DropTk):
         self.zoom_label = ttk.Label(viewbar, text='200%')
         self.zoom_label.pack(side='left', padx=6)
         ttk.Checkbutton(viewbar, textvariable=self.localized('all_frames'), variable=self.overlays_var, command=self.draw).pack(side='left')
+        self.texture_dimensions = ttk.Label(viewbar)
+        self.texture_dimensions.pack(side='left', padx=6)
         transfer = ttk.Button(viewbar, textvariable=self.localized('texture_editor_txt_to_table'), command=lambda: self._texture_editor.txt_to_table())
         transfer.pack(side='left', padx=4)
         self.canvas = tk.Canvas(center, background=self.palette['canvas'], highlightthickness=0, width=650, height=650, confine=False)
@@ -1375,6 +1377,7 @@ class Editor(DropTk):
         self.canvas.delete('overlay')
         self.zoom_label.configure(text=f'{self.zoom * 100:.0f}%')
         image = self.display_image
+        self.texture_dimensions.configure(text=f'{image.width}×{image.height}' if image is not None else '')
         if not image:
             self.canvas.delete('atlas')
             self._atlas_key = None

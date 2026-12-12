@@ -273,6 +273,8 @@ class TextureEditor(ttk.Frame):
         flags = ttk.Frame(left)
         flags.pack(fill='x')
         ttk.Checkbutton(flags, textvariable=self.owner.localized('texture_editor_frames'), variable=self.frames, command=self.draw).pack(side='left')
+        self.canvas_dimensions = ttk.Label(flags)
+        self.canvas_dimensions.pack(side='left', padx=6)
         ttk.Label(left, textvariable=self.owner.localized('texture_editor_layers')).pack(anchor='w', pady=(8, 2))
         self.layers = ttk.Treeview(left, columns=('visible',), show='tree headings', height=5, selectmode='browse')
         self.layers.heading('#0', text=self.t('layer'))
@@ -1182,6 +1184,7 @@ class TextureEditor(ttk.Frame):
     def draw(self):
         if not hasattr(self, 'canvas'):
             return
+        self.canvas_dimensions.configure(text=f"{self.doc.globals.get('canvas_width', '')}×{self.doc.globals.get('canvas_height', '')}")
         try:
             width, height = int(self.doc.globals['canvas_width']), int(self.doc.globals['canvas_height'])
             if not (0 < width <= 8192 and 0 < height <= 8192):

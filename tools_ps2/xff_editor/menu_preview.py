@@ -307,6 +307,8 @@ class MenuPreview(tk.Frame):
         self.zoom_label = ttk.Label(navigation, text='100%')
         self.zoom_label.pack(side='left', padx=6)
         ttk.Checkbutton(navigation, textvariable=self.localized('menu_preview_highlight'), variable=self.highlight_region, command=self.draw_record_outline).pack(side='left', padx=6)
+        self.preview_dimensions = ttk.Label(navigation)
+        self.preview_dimensions.pack(side='left', padx=6)
         ttk.Label(navigation, textvariable=self.record_values, anchor='w', width=1).pack(side='left', fill='x', expand=True, padx=(4, 0))
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
@@ -858,6 +860,7 @@ class MenuPreview(tk.Frame):
 
     def display(self):
         self._display_job = None
+        self.preview_dimensions.configure(text=f'{self.screen.width}×{self.screen.height}' if self.screen is not None else '')
         if self.screen is None:
             return
         width, height = max(1, self.canvas.winfo_width()), max(1, self.canvas.winfo_height())
