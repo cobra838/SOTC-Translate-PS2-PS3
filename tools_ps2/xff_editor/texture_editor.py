@@ -51,6 +51,42 @@ class TextureDocument:
     def snapshot(self):
         return copy.deepcopy({'globals': self.globals, 'layers': self.layers})
 
+    def scale_canvas(self, width, height, parameters):
+        core = renderer()
+        source = int(self.globals['canvas_width']), int(self.globals['canvas_height'])
+        names, sx, sy = core.scale_parameters(source, (width, height), parameters, ('rect', 'points', 'repeat_step', 'stroke_width', 'strip_width'))
+        state = self.snapshot()
+        targets = [state['globals']] + [block['settings'] for layer in state['layers'] for block in layer['blocks']]
+        for target in targets:
+            style = core.Settings()
+            for key in names & core.SCALE_STYLE_KEYS & target.keys():
+                setattr(style, key, core.value_for(key, target[key], style))
+            scaled = core.scale_style(style, names, sx, sy)
+            style_keys = names & core.SCALE_STYLE_KEYS
+            if target is not state['globals']:
+                style_keys &= target.keys()
+            for key in style_keys:
+                target[key] = setting(getattr(scaled, key))
+            if 'rect' in names and 'rect' in target:
+                x, y, w, h = map(int, target['rect'].split(','))
+                left, top = round(x*sx), round(y*sy)
+                w, h = round((x+w)*sx)-left, round((y+h)*sy)-top
+                if min(w, h) <= 0:
+                    raise LayoutError('texture_editor_transfer_empty')
+                target['rect'] = f'{left}, {top}, {w}, {h}'
+            if 'points' in names and target.get('points'):
+                points = [tuple(map(float, pair.split(','))) for pair in target['points'].split(';')]
+                target['points'] = '; '.join(f'{x*sx:g}, {y*sy:g}' for x, y in points)
+            if 'repeat_step' in names and target.get('repeat_step'):
+                dx, dy = map(int, target['repeat_step'].split(','))
+                target['repeat_step'] = f'{round(dx*sx)}, {round(dy*sy)}'
+            if 'stroke_width' in names and ('stroke_width' in target or target.get('shape') == 'polyline'):
+                target['stroke_width'] = str(float(target.get('stroke_width', '1'))*min(sx, sy))
+            if 'strip_width' in names and 'strip_width' in target:
+                target['strip_width'] = str(round(int(target['strip_width'])*sx))
+        state['globals'].update(canvas_width=str(width), canvas_height=str(height))
+        self.restore(state)
+
     def restore(self, state):
         self.globals = copy.deepcopy(state['globals'])
         self.globals.pop('background', None)
@@ -217,7 +253,7 @@ class TextureEditor(ttk.Frame):
         toolbar = ttk.Frame(self)
         toolbar.pack(fill='x', pady=4)
         buttons = []
-        actions = [('new', self.new), ('open', self.open), ('save_txt', self.save_txt), ('save_project', self.save_project), ('export_image', self.export_image)]
+        actions = [('new', self.new), ('open', self.open), ('save_txt', self.save_txt), ('save_project', self.save_project), ('export_image', self.export_image), ('auto_scale', self.auto_scale)]
         for label, action in actions:
             buttons.append(ttk.Button(toolbar, textvariable=self.owner.localized('texture_editor_' + label), command=action))
         toolbar.bind('<Configure>', lambda event: self.wrap_toolbar(toolbar, buttons, event.width))
@@ -331,6 +367,47 @@ class TextureEditor(ttk.Frame):
         else:
             return
         return 'break'
+
+    def auto_scale(self):
+        self.finish_inline()
+        window = tk.Toplevel(self)
+        window.title(self.t('auto_scale'))
+        window.transient(self.owner)
+        window.resizable(False, False)
+        panel = ttk.Frame(window, padding=12)
+        panel.pack(fill='both', expand=True)
+        width = tk.StringVar(value=self.doc.globals['canvas_width'])
+        height = tk.StringVar(value=self.doc.globals['canvas_height'])
+        for row, (key, variable) in enumerate((('canvas_width', width), ('canvas_height', height))):
+            ttk.Label(panel, text=key).grid(row=row, column=0, sticky='w', pady=3)
+            TextEntry(panel, textvariable=variable, width=12).grid(row=row, column=1, sticky='ew', pady=3)
+        ttk.Label(panel, text=self.t('scale_parameters')).grid(row=2, column=0, columnspan=2, sticky='w', pady=(8, 4))
+        keys = ['rect', 'points', 'repeat_step', *sorted(renderer().SCALE_STYLE_KEYS), 'stroke_width', 'strip_width']
+        chosen = {key: tk.BooleanVar(value=True) for key in keys}
+        choices = ttk.Frame(panel)
+        choices.grid(row=3, column=0, columnspan=2, sticky='ew')
+        for index, key in enumerate(keys):
+            ttk.Checkbutton(choices, text=key, variable=chosen[key]).grid(row=index//2, column=index%2, sticky='w', padx=(0, 12))
+        problem = tk.StringVar()
+        ttk.Label(panel, textvariable=problem, wraplength=360).grid(row=4, column=0, columnspan=2, sticky='ew', pady=5)
+        def apply():
+            try:
+                before = self.doc.snapshot()
+                parameters = ','.join(key for key, variable in chosen.items() if variable.get())
+                self.doc.scale_canvas(int(width.get()), int(height.get()), parameters)
+            except (ValueError, KeyError, OverflowError) as error:
+                problem.set(self.owner.error_text(error))
+                return
+            self.changed(before)
+            self.refresh()
+            window.destroy()
+        buttons = ttk.Frame(panel)
+        buttons.grid(row=5, column=0, columnspan=2, sticky='e')
+        ttk.Button(buttons, text=self.t('scale_apply'), command=apply).pack(side='left', padx=4)
+        ttk.Button(buttons, text=self.t('scale_cancel'), command=window.destroy).pack(side='left')
+        window.bind('<Return>', lambda event: apply())
+        window.bind('<Escape>', lambda event: window.destroy())
+        window.grab_set()
 
     def wrap_toolbar(self, toolbar, buttons, width):
         columns = max(1, width // max(button.winfo_reqwidth()+4 for button in buttons))
