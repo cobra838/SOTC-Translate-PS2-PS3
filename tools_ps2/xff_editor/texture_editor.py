@@ -260,6 +260,7 @@ class TextureEditor(ttk.Frame):
         self.blocks.pack(fill='both', expand=True)
         self.blocks.bind('<<TreeviewSelect>>', self.select_block)
         self.blocks.bind('<Delete>', lambda event: self.delete_block())
+        self.blocks.bind('<Button-3>', self.block_popup)
         bar = ttk.Frame(left)
         bar.pack(fill='x')
         for label, action in [('+', self.add_block), ('copy', self.copy_block), ('delete', self.delete_block)]:
@@ -283,6 +284,7 @@ class TextureEditor(ttk.Frame):
         ys.pack(side='right', fill='y')
         self.canvas.pack(fill='both', expand=True)
         self.canvas.bind('<Button-1>', self.pointer_down)
+        self.canvas.bind('<Button-3>', self.block_popup)
         self.canvas.bind('<B1-Motion>', self.pointer_move)
         self.canvas.bind('<ButtonRelease-1>', self.pointer_up)
         self.canvas.bind('<Double-1>', self.inline_edit)
@@ -831,6 +833,172 @@ class TextureEditor(ttk.Frame):
             self.owner.changed()
         except (ValueError, KeyError, OverflowError) as error:
             self.transfer_error(error)
+
+    def block_popup(self, event):
+        self.finish_inline()
+        candidates = []
+        if event.widget is self.blocks:
+            row = self.blocks.identify_row(event.y)
+            if not row:
+                return 'break'
+            candidates.append((self.layer_index, int(row)))
+        else:
+            x, y = self.point(event)
+            for li in reversed(range(len(self.doc.layers))):
+                layer = self.doc.layers[li]
+                if not layer['visible']:
+                    continue
+                for bi in reversed(range(len(layer['blocks']))):
+                    try:
+                        u, v, w, h = self.rect(layer['blocks'][bi])
+                    except (ValueError, KeyError):
+                        continue
+                    if u <= x <= u+w and v <= y <= v+h:
+                        candidates.append((li, bi))
+        if not candidates:
+            return 'break'
+        current = self.layer_index, self.block_index
+        self.choose_popup_block(*(current if current in candidates else candidates[0]))
+        previous = getattr(self, '_block_menu', None)
+        if previous is not None:
+            previous.destroy()
+        copied = getattr(self, '_block_clipboard', None) is not None
+        items = []
+        for li, bi in candidates:
+            block = self.doc.layers[li]['blocks'][bi]
+            label = ('✓  ' if (li, bi) == (self.layer_index, self.block_index) else '    ') + block['name']
+            items.append((label, lambda li=li, bi=bi: self.choose_popup_block(li, bi), True))
+        items.extend([(self.t('reset_entry'), self.reset_block_settings, True), (self.t('copy_entry'), self.copy_block_settings, True), (self.t('paste_entry'), lambda: self.paste_block_settings(True), copied), (self.t('paste_without_text'), lambda: self.paste_block_settings(False), copied)])
+        self.show_block_popup(event, items, len(candidates))
+        return 'break'
+
+    def show_block_popup(self, event, items, count):
+        popup = self._block_menu = tk.Toplevel(self, borderwidth=0, highlightthickness=0, relief='flat')
+        popup.withdraw()
+        popup.overrideredirect(True)
+        popup.transient(self.owner)
+        menu_font = tkfont.nametofont('TkMenuFont')
+        row_height = menu_font.metrics('linespace') + 10
+        header_height = row_height + 4
+        title = self.owner.t('overlap_choices', count=count)
+        labels = [item[0] for item in items]
+        width = min(popup.winfo_screenwidth() - 48, max(260, max(menu_font.measure(label) for label in labels + [title]) + 24))
+        height = header_height + min(16, len(items)) * row_height
+        listing = tk.Canvas(popup, width=width, height=height, background=self.owner.palette['surface'], borderwidth=0, highlightthickness=1, highlightbackground=self.owner.palette['border'], highlightcolor=self.owner.palette['border'], takefocus=True)
+        listing.pack(fill='both', expand=True)
+        listing.configure(scrollregion=(0, 0, width, header_height + len(items) * row_height))
+        listing.create_text(12, header_height / 2, anchor='w', text=title, font='TkMenuFont', fill=self.owner.palette['muted'])
+        active = [next((index for index, label in enumerate(labels[:count]) if label.startswith('✓')), 0)]
+        for index, label in enumerate(labels):
+            top = header_height + index * row_height
+            listing.create_rectangle(3, top, width - 3, top + row_height, fill=self.owner.palette['surface'], outline='', tags=(f'row{index}',))
+            if index == count:
+                listing.create_line(5, top, width - 5, top, fill=self.owner.palette['border'])
+            listing.create_text(10, top + row_height / 2, anchor='w', text=label, font='TkMenuFont', fill=self.owner.palette['text'] if items[index][2] else self.owner.palette['muted'], tags=(f'text{index}',))
+
+        def highlight(index):
+            previous = active[0]
+            listing.itemconfigure(f'row{previous}', fill=self.owner.palette['surface'])
+            listing.itemconfigure(f'text{previous}', fill=self.owner.palette['text'] if items[previous][2] else self.owner.palette['muted'])
+            active[0] = index
+            listing.itemconfigure(f'row{index}', fill=self.owner.palette['accent'])
+            listing.itemconfigure(f'text{index}', fill=self.owner.palette['selection'] if items[index][2] else self.owner.palette['muted'])
+
+        def hover(event):
+            index = int((listing.canvasy(event.y) - header_height) // row_height)
+            if 0 <= index < len(items):
+                highlight(index)
+
+        def step(offset):
+            highlight((active[0] + offset) % len(items))
+            top = header_height + active[0] * row_height
+            visible_top = listing.canvasy(0)
+            visible_bottom = listing.canvasy(listing.winfo_height())
+            if top < visible_top:
+                listing.yview_moveto(top / (header_height + len(items) * row_height))
+            elif top + row_height > visible_bottom:
+                listing.yview_moveto((top + row_height - height) / (header_height + len(items) * row_height))
+            return 'break'
+
+        highlight(active[0])
+        listing.bind('<Motion>', hover)
+        listing.bind('<Up>', lambda event: step(-1))
+        listing.bind('<Down>', lambda event: step(1))
+        if len(items) > 16:
+            listing.bind('<MouseWheel>', lambda event: listing.yview_scroll(-1 if event.delta > 0 else 1, 'units') or 'break')
+
+        def close(event=None):
+            if popup.winfo_exists():
+                popup.destroy()
+
+        def choose(event=None):
+            if event is not None and event.num == 1:
+                index = int((listing.canvasy(event.y) - header_height) // row_height)
+                if not 0 <= index < len(items):
+                    return 'break'
+                active[0] = index
+            _, command, enabled = items[active[0]]
+            if not enabled:
+                return 'break'
+            close()
+            command()
+            return 'break'
+
+        listing.bind('<ButtonRelease-1>', choose)
+        listing.bind('<Return>', choose)
+        popup.bind('<Escape>', lambda event: close() or 'break')
+        outside_binding = self.owner.bind('<ButtonPress-1>', close, add='+')
+        pan_binding = self.owner.bind('<ButtonPress-2>', close, add='+')
+
+        def cleanup(event):
+            if event.widget is popup:
+                self.owner.unbind('<ButtonPress-1>', outside_binding)
+                self.owner.unbind('<ButtonPress-2>', pan_binding)
+                if self._block_menu is popup:
+                    self._block_menu = None
+
+        popup.bind('<Destroy>', cleanup)
+        popup.update_idletasks()
+        x = max(0, min(event.x_root, popup.winfo_screenwidth() - popup.winfo_reqwidth()))
+        y = max(0, min(event.y_root, popup.winfo_screenheight() - popup.winfo_reqheight()))
+        popup.geometry(f'+{x}+{y}')
+        popup.deiconify()
+        listing.focus_set()
+
+    def choose_popup_block(self, layer_index, block_index):
+        self.layer_index, self.block_index = layer_index, block_index
+        self.scope.set(self.t('entry'))
+        self.refresh(rerender=False)
+
+    def reset_block_settings(self):
+        block = self.block()
+        if block is None:
+            return
+        before = self.doc.snapshot()
+        block['settings'] = {key: value for key, value in block['settings'].items() if key == 'rect'}
+        self.changed(before)
+        self.show_properties()
+
+    def copy_block_settings(self):
+        block = self.block()
+        if block is not None:
+            settings = {key: value for key, value in block['settings'].items() if key != 'rect'}
+            self._block_clipboard = copy.deepcopy({'settings': settings, 'text': block['text']})
+
+    def paste_block_settings(self, include_text):
+        block = self.block()
+        copied = getattr(self, '_block_clipboard', None)
+        if block is None or copied is None:
+            return
+        before = self.doc.snapshot()
+        settings = copy.deepcopy(copied['settings'])
+        if 'rect' in block['settings']:
+            settings['rect'] = block['settings']['rect']
+        block['settings'] = settings
+        if include_text:
+            block['text'] = copied['text']
+        self.changed(before)
+        self.show_properties()
 
     def reset_parameter(self, key, common=False):
         if common or self.block():
