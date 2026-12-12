@@ -1087,6 +1087,13 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
                 raise ValueError(message + '; adjust settings, use overflow=shrink or --force')
             tile.info['text_overflow'] = [{'block': block.name, 'outside': {edge: amount for edge, amount in outside.items() if amount}}]
             print(f'Warning: [{block.name}]: {message}; clipped to rect', file=sys.stderr)
+        if s.glow_radius:
+            effect = layer.getchannel('A').getbbox()
+            if effect is not None:
+                effect_outside = {'left': max(0, -(x + effect[0])), 'top': max(0, -(y + effect[1])), 'right': max(0, x + effect[2] - w), 'bottom': max(0, y + effect[3] - h)}
+                edges = {edge: amount for edge, amount in effect_outside.items() if amount > outside.get(edge, 0)}
+                if edges:
+                    tile.info['glow_overflow'] = [{'block': block.name, 'outside': edges}]
         tile.alpha_composite(layer, (x, y))
     if s.debug_bounds:
         ImageDraw.Draw(tile).rectangle((0, 0, w - 1, h - 1), outline=(255, 0, 0, 255))
@@ -1311,6 +1318,7 @@ def pack_strips(canvas: Image.Image, strip_width: int) -> Image.Image:
 def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
     canvas = Image.new('RGBA', (menu.width, menu.height))
     problems = []
+    warnings = []
     fonts = {}
     fixed_colors = []
     for block in menu.blocks:
@@ -1331,6 +1339,7 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
                 raise ValueError('button_font is required for inline button tokens')
             tile, size = render_block(block, fonts.get(key), force, button_spec)
             problems.extend(tile.info.get('text_overflow', []))
+            warnings.extend(tile.info.get('glow_overflow', []))
         except (OSError, ValueError) as exc:
             raise ValueError(f'[{block.name}]: {exc}') from exc
         if block.shape:
@@ -1363,6 +1372,7 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
         image = indexed_png(canvas, menu.colors, fixed_colors, menu.alpha)
     image = pack_strips(image, menu.strip_width)
     image.info['text_overflow'] = problems
+    image.info['glow_overflow'] = warnings
     return image
 
 def main() -> None:

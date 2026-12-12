@@ -263,7 +263,8 @@
     "texture_editor_edge_left": "слева",
     "texture_editor_edge_right": "справа",
     "texture_editor_edge_top": "сверху",
-    "texture_editor_edge_bottom": "снизу"
+    "texture_editor_edge_bottom": "снизу",
+    "texture_editor_glow_warning": "Предупреждение [{name}]: свечение выходит за rect ({edges})"
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -529,6 +530,7 @@
     "texture_editor_edge_left": "left",
     "texture_editor_edge_right": "right",
     "texture_editor_edge_top": "top",
-    "texture_editor_edge_bottom": "bottom"
+    "texture_editor_edge_bottom": "bottom",
+    "texture_editor_glow_warning": "Warning [{name}]: glow extends beyond rect ({edges})"
   }
 }

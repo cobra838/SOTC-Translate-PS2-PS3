@@ -797,9 +797,10 @@ class TextureEditor(ttk.Frame):
 
     def show_problems(self, image):
         messages = []
-        for problem in image.info.get('text_overflow', []) if image is not None else []:
-            edges = ', '.join(self.t('overflow_edge', edge=self.t('edge_' + edge), pixels=pixels) for edge, pixels in problem['outside'].items())
-            messages.append(self.t('overflow', name=problem['block'], edges=edges))
+        for kind, message in (('text_overflow', 'overflow'), ('glow_overflow', 'glow_warning')):
+            for problem in image.info.get(kind, []) if image is not None else []:
+                edges = ', '.join(self.t('overflow_edge', edge=self.t('edge_' + edge), pixels=pixels) for edge, pixels in problem['outside'].items())
+                messages.append(self.t(message, name=problem['block'], edges=edges))
         self.message.set(' | '.join(messages))
 
     def draw(self):
