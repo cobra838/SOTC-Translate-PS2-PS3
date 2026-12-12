@@ -81,12 +81,12 @@ class TextureDocument:
                 lines.extend(('pixels =' if shape == 'bitmap' else 'text =', block['text']))
         return '\n'.join(lines) + '\n'
 
-    def image(self, base, force=False, preview=False):
+    def image(self, base, preview=False):
         if not self.blocks():
             return Image.new('RGBA', (int(self.globals['canvas_width']), int(self.globals['canvas_height'])))
         contents = re.sub(r'^mipmaps = .*$', '', self.txt(), flags=re.M)
         menu = renderer().read_text(base / 'texture.txt', contents=contents)
-        image = renderer().render_menu(menu, base, force)
+        image = renderer().render_menu(menu, base, True)
         alpha = int(self.globals['alpha'])
         if preview:
             image = image.convert('RGBA')
@@ -169,7 +169,6 @@ class TextureEditor(ttk.Frame):
         self.mode = tk.StringVar(value=self.t('overlay'))
         self.opacity = tk.DoubleVar(value=0.35)
         self.frames = tk.BooleanVar(value=True)
-        self.force = tk.BooleanVar(value=False)
         self.tool = tk.StringVar(value=self.t('select'))
         self.scope = tk.StringVar(value=self.t('entry'))
         self.message = tk.StringVar()
@@ -232,7 +231,6 @@ class TextureEditor(ttk.Frame):
         flags = ttk.Frame(left)
         flags.pack(fill='x')
         ttk.Checkbutton(flags, textvariable=self.owner.localized('texture_editor_frames'), variable=self.frames, command=self.draw).pack(side='left')
-        ttk.Checkbutton(flags, textvariable=self.owner.localized('texture_editor_force'), variable=self.force, command=self.schedule_render).pack(side='left', padx=8)
         ttk.Label(left, textvariable=self.owner.localized('texture_editor_layers')).pack(anchor='w', pady=(8, 2))
         self.layers = ttk.Treeview(left, columns=('visible',), show='tree headings', height=5, selectmode='browse')
         self.layers.heading('#0', text=self.t('layer'))
@@ -785,9 +783,8 @@ class TextureEditor(ttk.Frame):
     def render(self):
         self.pending = None
         try:
-            self.result = self.doc.image(self.base, self.force.get(), preview=True)
-            count = len(self.doc.blocks())
-            self.message.set('')
+            self.result = self.doc.image(self.base, preview=True)
+            self.show_problems(self.result)
             preview = getattr(self.owner, '_menu_preview_instance', None)
             if preview is not None and preview.winfo_exists() and preview.use_texture_editor.get():
                 preview.schedule_render()
@@ -797,6 +794,13 @@ class TextureEditor(ttk.Frame):
 
     def rect(self, block):
         return tuple(float(value.strip()) for value in block['settings']['rect'].split(','))
+
+    def show_problems(self, image):
+        messages = []
+        for problem in image.info.get('text_overflow', []) if image is not None else []:
+            edges = ', '.join(self.t('overflow_edge', edge=self.t('edge_' + edge), pixels=pixels) for edge, pixels in problem['outside'].items())
+            messages.append(self.t('overflow', name=problem['block'], edges=edges))
+        self.message.set(' | '.join(messages))
 
     def draw(self):
         if not hasattr(self, 'canvas'):
@@ -1219,7 +1223,7 @@ class TextureEditor(ttk.Frame):
             if len(self.doc.blocks()) == sum(len(layer['blocks']) for layer in self.doc.layers):
                 self.saved = self.doc.snapshot()
                 self.dirty = False
-            self.message.set('')
+            self.show_problems(self.result)
         except (OSError,ValueError) as error:
             self.message.set(self.owner.error_text(error))
 
@@ -1232,7 +1236,7 @@ class TextureEditor(ttk.Frame):
                 Path(path).write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
                 self.saved = self.doc.snapshot()
                 self.dirty = False
-                self.message.set('')
+                self.show_problems(self.result)
             except OSError as error:
                 self.message.set(self.owner.error_text(error))
 
@@ -1243,7 +1247,7 @@ class TextureEditor(ttk.Frame):
         try:
             path = Path(path)
             # DDS conversion expects ordinary PNG opacity, independent of TXT alpha.
-            image = self.doc.image(self.base,self.force.get(),preview=path.suffix.lower() != '.png')
+            image = self.doc.image(self.base,preview=path.suffix.lower() != '.png')
             if path.suffix.lower() == '.png':
                 image.save(path)
             else:
@@ -1254,7 +1258,7 @@ class TextureEditor(ttk.Frame):
                     codec = ps3_module('ico_ctxr')
                     data = codec.encode_ctxr(codec.decode_dds(data))
                 path.write_bytes(data)
-            self.message.set('')
+            self.show_problems(image)
         except (OSError,ValueError) as error:
             self.message.set(self.owner.error_text(error))
 

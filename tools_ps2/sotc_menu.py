@@ -1085,6 +1085,7 @@ def render_block(block: Block, font_spec, force: bool, button_font_spec=None) ->
             message = f'text/outline outside rect ({edges}) at font_size={size:g}'
             if not force:
                 raise ValueError(message + '; adjust settings, use overflow=shrink or --force')
+            tile.info['text_overflow'] = [{'block': block.name, 'outside': {edge: amount for edge, amount in outside.items() if amount}}]
             print(f'Warning: [{block.name}]: {message}; clipped to rect', file=sys.stderr)
         tile.alpha_composite(layer, (x, y))
     if s.debug_bounds:
@@ -1309,6 +1310,7 @@ def pack_strips(canvas: Image.Image, strip_width: int) -> Image.Image:
 
 def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
     canvas = Image.new('RGBA', (menu.width, menu.height))
+    problems = []
     fonts = {}
     fixed_colors = []
     for block in menu.blocks:
@@ -1328,6 +1330,7 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
             elif any(match[1].replace('_', '').casefold() in BUTTON_CODES for match in tokens):
                 raise ValueError('button_font is required for inline button tokens')
             tile, size = render_block(block, fonts.get(key), force, button_spec)
+            problems.extend(tile.info.get('text_overflow', []))
         except (OSError, ValueError) as exc:
             raise ValueError(f'[{block.name}]: {exc}') from exc
         if block.shape:
@@ -1358,7 +1361,9 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
         image = rgba_png(canvas, menu.alpha)
     else:
         image = indexed_png(canvas, menu.colors, fixed_colors, menu.alpha)
-    return pack_strips(image, menu.strip_width)
+    image = pack_strips(image, menu.strip_width)
+    image.info['text_overflow'] = problems
+    return image
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
