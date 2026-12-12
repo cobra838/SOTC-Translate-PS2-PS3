@@ -762,9 +762,6 @@ class MenuPreview(tk.Frame):
         }, key=str.casefold)
         self._png_links = {path.name: path for path in texture_paths.values() if path.name in used}
         messages.append(self.t('menu_preview_used', names=', '.join(used) or '—'))
-        if self.owner.project.platform == 'ps3':
-            for path in sorted(set(texture_paths.values()), key=str):
-                messages.append(str(path))
         if missing:
             messages.append(self.t('menu_preview_missing', names=', '.join(missing)))
         if linked_missing:
