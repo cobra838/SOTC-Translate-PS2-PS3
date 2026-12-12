@@ -273,6 +273,8 @@ class TextureEditor(ttk.Frame):
         for label, action in [('−', lambda: self.change_zoom(0.8)), ('+', lambda: self.change_zoom(1.25)), ('1:1', lambda: self.change_zoom(1 / self.zoom)), (self.t('fit'), self.fit), ('↶', self.undo), ('↷', self.redo)]:
             options = {'textvariable': self.owner.localized('texture_editor_fit')} if label == self.t('fit') else {'text': label}
             ttk.Button(bar, width=7, command=action, **options).pack(side='left')
+        transfer = ttk.Button(bar, textvariable=self.owner.localized('texture_editor_table_to_txt'), command=self.table_to_txt)
+        transfer.pack(side='left', padx=4)
         self.canvas = tk.Canvas(middle, background=self.owner.palette['canvas'], highlightthickness=0, confine=False)
         xs = ttk.Scrollbar(middle, orient='horizontal', command=lambda *args: self.scroll('x', *args))
         ys = ttk.Scrollbar(middle, orient='vertical', command=lambda *args: self.scroll('y', *args))
@@ -389,6 +391,19 @@ class TextureEditor(ttk.Frame):
 
     def undo(self, event=None):
         self.finish_inline()
+        if self.history and isinstance(self.history[-1], tuple):
+            marker = self.history[-1]
+            if self.owner.history and self.owner.history[-1] is marker[1]:
+                self.history.pop()
+                self.future.append(marker)
+                self.owner.future.append(self.owner.history.pop())
+                self.owner.restore_history(marker[1])
+            elif any(change is marker[1] for change in self.owner.future):
+                self.future.append(self.history.pop())
+                return self.undo()
+            else:
+                self.transfer_error(LayoutError('texture_editor_transfer_history'))
+            return 'break'
         if self.history:
             self.future.append(self.doc.snapshot())
             self.doc.restore(self.history.pop())
@@ -397,6 +412,19 @@ class TextureEditor(ttk.Frame):
 
     def redo(self, event=None):
         self.finish_inline()
+        if self.future and isinstance(self.future[-1], tuple):
+            marker = self.future[-1]
+            if self.owner.future and self.owner.future[-1] is marker[1]:
+                self.future.pop()
+                self.history.append(marker)
+                self.owner.history.append(self.owner.future.pop())
+                self.owner.restore_history(marker[1], after=True)
+            elif any(change is marker[1] for change in self.owner.history):
+                self.history.append(self.future.pop())
+                return self.redo()
+            else:
+                self.transfer_error(LayoutError('texture_editor_transfer_history'))
+            return 'break'
         if self.future:
             self.history.append(self.doc.snapshot())
             self.doc.restore(self.future.pop())
@@ -622,7 +650,7 @@ class TextureEditor(ttk.Frame):
                 row = ttk.Frame(self.parameter_rows)
                 row.pack(fill='x', pady=2)
                 inherited = key not in target
-                label = ttk.Label(row, text=key, width=18, foreground=self.owner.palette['muted'] if inherited else self.owner.palette['text'])
+                label = ttk.Label(row, text=key, width=4 if key == 'rect' else 18, foreground=self.owner.palette['muted'] if inherited else self.owner.palette['text'])
                 label.pack(side='left')
                 value = target.get(key, self.doc.globals.get(key, ''))
                 variable = tk.StringVar(value=value)
@@ -741,6 +769,68 @@ class TextureEditor(ttk.Frame):
             entry.bind('<KeyRelease>', lambda event, index=i: commit(index))
             entry.bind('<FocusOut>', lambda event, index=i: commit(index))
         return frame
+
+    def transfer_context(self):
+        record = self.owner.selected
+        block = self.block()
+        if record is None or block is None:
+            raise LayoutError('texture_editor_transfer_selection')
+        stem = Path(record.texture).stem.casefold()
+        if Path(self.doc.globals.get('texture', '')).stem.casefold() != stem:
+            raise LayoutError('texture_editor_transfer_texture')
+        canvas = int(self.doc.globals['canvas_width']), int(self.doc.globals['canvas_height'])
+        logical = None
+        if self.owner.image is not None and self.owner.image_path and self.owner.image_path.stem.casefold() == stem:
+            logical = self.owner.image.info.get('logical_size', self.owner.image.size)
+        elif self.source_path and self.source_path.stem.casefold() == stem:
+            logical = self.source_logical_size
+        if logical is None or min(*canvas, *logical) <= 0:
+            raise LayoutError('texture_editor_transfer_dimensions')
+        return record, block, canvas, logical
+
+    def transfer_error(self, error):
+        self.message.set(self.owner.error_text(error))
+        self.owner.status.set(self.owner.error_text(error))
+
+    def table_to_txt(self):
+        self.finish_inline()
+        try:
+            record, block, (cw, ch), (lw, lh) = self.transfer_context()
+            x, y, w, h = record.rect
+            left, top = round(x*cw/lw), round(y*ch/lh)
+            width, height = round((x+w)*cw/lw)-left, round((y+h)*ch/lh)-top
+            if width <= 0 or height <= 0:
+                raise LayoutError('texture_editor_transfer_empty')
+            before = self.doc.snapshot()
+            block['settings']['rect'] = f'{left}, {top}, {width}, {height}'
+            self.changed(before)
+            self.show_properties()
+            self.draw()
+        except (ValueError, KeyError, OverflowError) as error:
+            self.transfer_error(error)
+
+    def txt_to_table(self):
+        self.finish_inline()
+        self.owner.finish_field_drag()
+        self.owner.pointer_up()
+        try:
+            record, block, (cw, ch), (lw, lh) = self.transfer_context()
+            x, y, w, h = self.rect(block)
+            if not all(math.isfinite(value) for value in (x,y,w,h)) or min(w,h) <= 0:
+                raise LayoutError('texture_editor_transfer_empty')
+            values = dict(zip(('u', 'v', 'width', 'height'), (x*lw/cw, y*lh/ch, w*lw/cw, h*lh/ch)))
+            if all(record.value(key) == value for key, value in values.items()):
+                return
+            group = self.owner.create_edit(record)
+            group.update(values)
+            previous = self.owner.history[-1] if self.owner.history else None
+            self.owner.remember_changes(group.before)
+            if self.owner.history and self.owner.history[-1] is not previous:
+                self.history.append(('table', self.owner.history[-1]))
+            self.future.clear()
+            self.owner.changed()
+        except (ValueError, KeyError, OverflowError) as error:
+            self.transfer_error(error)
 
     def reset_parameter(self, key, common=False):
         if common or self.block():
