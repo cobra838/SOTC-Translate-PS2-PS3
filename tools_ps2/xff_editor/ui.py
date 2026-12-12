@@ -197,6 +197,8 @@ class Editor(DropTk):
         self.overlap_var = tk.StringVar()
         self.overlap_count = tk.StringVar()
         self.link_rects_var = tk.BooleanVar(value=False)
+        self.compensate_uv_var = tk.BooleanVar(value=False)
+        self.compensate_width_var = tk.BooleanVar(value=False)
         self.link_count = tk.StringVar()
         self.texture_var = tk.StringVar()
         self.texture_display_var = tk.StringVar()
@@ -428,6 +430,10 @@ class Editor(DropTk):
         self.details_view = LinkedText(right, self)
         self.details_view.pack(fill='x')
         self._details_trace = self.details.trace_add('write', self.update_record_details)
+        compensation = ttk.Frame(right)
+        compensation.pack(fill='x', pady=(4, 0))
+        ttk.Checkbutton(compensation, textvariable=self.localized('compensate_uv'), variable=self.compensate_uv_var, style='Link.Toolbutton').pack(side='left')
+        ttk.Checkbutton(compensation, textvariable=self.localized('compensate_width'), variable=self.compensate_width_var, style='Link.Toolbutton').pack(side='left', padx=(0, 4))
         form = ttk.Frame(right)
         form.pack(fill='x', pady=6)
         form.columnconfigure(0, weight=1, uniform='properties')
@@ -1074,7 +1080,7 @@ class Editor(DropTk):
 
     def create_edit(self, record):
         records = self.matching_records(record) if self.link_rects_var.get() else [record]
-        return EditGroup(record, records)
+        return EditGroup(record, records, compensate_uv=self.compensate_uv_var.get(), compensate_width=self.compensate_width_var.get())
 
     def remember(self, document, before, selection_before=CURRENT_SELECTION):
         self.remember_changes([(document, before)], selection_before)
