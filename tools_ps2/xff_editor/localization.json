@@ -274,7 +274,9 @@
     "texture_editor_transfer_history": "Сначала отмените более поздние изменения таблиц в основной вкладке.",
     "texture_editor_reset_entry": "Сбросить",
     "texture_editor_paste_entry": "Вставить",
-    "texture_editor_paste_without_text": "Вставить без текста"
+    "texture_editor_paste_without_text": "Вставить без текста",
+    "compensate_uv": "🧲UV-Э",
+    "compensate_width": "🧲Ш-Э"
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -551,6 +553,8 @@
     "texture_editor_transfer_history": "Undo later table changes in the main tab first.",
     "texture_editor_reset_entry": "Reset",
     "texture_editor_paste_entry": "Paste",
-    "texture_editor_paste_without_text": "Paste without text"
+    "texture_editor_paste_without_text": "Paste without text",
+    "compensate_uv": "🧲UV-S"
+    "compensate_width": "🧲W-S",
   }
 }

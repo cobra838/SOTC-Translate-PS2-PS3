@@ -557,9 +557,11 @@ LINKED_DELTA_FIELDS = frozenset(('position_x', 'position_y', 'scale_x', 'scale_y
 
 
 class EditGroup:
-    def __init__(self, selected, records):
+    def __init__(self, selected, records, compensate_uv=False, compensate_width=False):
         self.selected = selected
         self.records = list(records)
+        self.compensate_uv = compensate_uv
+        self.compensate_width = compensate_width
         documents = {id(record.document): record.document for record in self.records}
         self.before = [(document, document.snapshot()) for document in documents.values()]
 
@@ -573,11 +575,21 @@ class EditGroup:
         try:
             for record in self.records:
                 if record is self.selected:
-                    record.update(values)
+                    linked = dict(values)
                 else:
                     linked = dict(crop)
                     linked.update({name: record.value(name) + offset for name, offset in delta.items()})
-                    record.update(linked)
+                dx = dy = 0.0
+                if self.compensate_uv:
+                    dx = (float(crop.get('u', record.value('u'))) - record.value('u')) * record.value('scale_x')
+                    dy = (float(crop.get('v', record.value('v'))) - record.value('v')) * record.value('scale_y')
+                if self.compensate_width and 'width' in crop:
+                    dx += (float(crop['width']) - record.value('width')) * record.value('scale_x')
+                if dx:
+                    linked['position_x'] = linked.get('position_x', record.value('position_x')) + dx
+                if dy:
+                    linked['position_y'] = linked.get('position_y', record.value('position_y')) + dy
+                record.update(linked)
         except Exception:
             for document, edits in current:
                 document.edits = edits
