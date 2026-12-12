@@ -256,7 +256,15 @@
     "texture_editor_bitmap": "Пиксели",
     "texture_editor_finish_shape": "Щелчок добавляет точку. Двойной щелчок завершает фигуру. Esc отменяет.",
     "menu_preview_texture_editor": "Из редактора текстуры",
-    "menu_preview_texture_editor_used": "Из редактора текстуры: {names}"
+    "menu_preview_texture_editor_used": "Из редактора текстуры: {names}",
+    "texture_editor_force": "Force",
+    "texture_editor_problems": "Проблемы:",
+    "texture_editor_overflow": "[{name}] Текст выходит за rect: {edges}",
+    "texture_editor_overflow_edge": "{edge}: {pixels} px",
+    "texture_editor_edge_left": "слева",
+    "texture_editor_edge_right": "справа",
+    "texture_editor_edge_top": "сверху",
+    "texture_editor_edge_bottom": "снизу"
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -515,6 +523,14 @@
     "texture_editor_bitmap": "Bitmap",
     "texture_editor_finish_shape": "Click to add a point. Double-click to finish. Esc to cancel.",
     "menu_preview_texture_editor": "Use texture editor",
-    "menu_preview_texture_editor_used": "From texture editor: {names}"
+    "menu_preview_texture_editor_used": "From texture editor: {names}",
+    "texture_editor_force": "Force",
+    "texture_editor_problems": "Problems:",
+    "texture_editor_overflow": "[{name}] Text extends beyond rect: {edges}",
+    "texture_editor_overflow_edge": "{edge}: {pixels} px",
+    "texture_editor_edge_left": "left",
+    "texture_editor_edge_right": "right",
+    "texture_editor_edge_top": "top",
+    "texture_editor_edge_bottom": "bottom"
   }
 }

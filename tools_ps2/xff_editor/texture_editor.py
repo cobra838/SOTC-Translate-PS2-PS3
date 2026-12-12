@@ -172,7 +172,7 @@ class TextureEditor(ttk.Frame):
         self.force = tk.BooleanVar(value=False)
         self.tool = tk.StringVar(value=self.t('select'))
         self.scope = tk.StringVar(value=self.t('entry'))
-        self.message = tk.StringVar(value=self.t('start'))
+        self.message = tk.StringVar()
         self.name = tk.StringVar()
         self._build()
         self.doc.layers[0]['name'] = self.t('default_layer')
@@ -229,7 +229,10 @@ class TextureEditor(ttk.Frame):
         self.mode.trace_add('write', lambda *_: self.draw())
         ttk.Label(left, textvariable=self.owner.localized('texture_editor_opacity')).pack(anchor='w')
         ttk.Scale(left, variable=self.opacity, from_=0, to=1, command=lambda value: self.draw()).pack(fill='x')
-        ttk.Checkbutton(left, textvariable=self.owner.localized('texture_editor_frames'), variable=self.frames, command=self.draw).pack(anchor='w')
+        flags = ttk.Frame(left)
+        flags.pack(fill='x')
+        ttk.Checkbutton(flags, textvariable=self.owner.localized('texture_editor_frames'), variable=self.frames, command=self.draw).pack(side='left')
+        ttk.Checkbutton(flags, textvariable=self.owner.localized('texture_editor_force'), variable=self.force, command=self.schedule_render).pack(side='left', padx=8)
         ttk.Label(left, textvariable=self.owner.localized('texture_editor_layers')).pack(anchor='w', pady=(8, 2))
         self.layers = ttk.Treeview(left, columns=('visible',), show='tree headings', height=5, selectmode='browse')
         self.layers.heading('#0', text=self.t('layer'))
@@ -303,6 +306,11 @@ class TextureEditor(ttk.Frame):
         self.parameter_rows.pack(fill='x', pady=6)
         self.properties.bind_wheel()
 
+        problems = ttk.Frame(self)
+        problems.pack(fill='x')
+        ttk.Label(problems, textvariable=self.owner.localized('texture_editor_problems')).pack(side='left', padx=(4, 8))
+        ttk.Label(problems, textvariable=self.message, anchor='w').pack(fill='x', expand=True)
+
     def text_shortcut(self, event):
         key = {65: 'a', 67: 'c', 86: 'v', 88: 'x', 89: 'y', 90: 'z'}.get(event.keycode, event.keysym.lower())
         widget = event.widget
@@ -320,8 +328,6 @@ class TextureEditor(ttk.Frame):
         columns = max(1, width // max(button.winfo_reqwidth()+4 for button in buttons))
         for i, button in enumerate(buttons):
             button.grid(row=i//columns, column=i%columns, padx=2, pady=2, sticky='ew')
-        ttk.Checkbutton(self, textvariable=self.owner.localized('texture_editor_clip'), variable=self.force, command=self.schedule_render).pack(anchor='w')
-        ttk.Label(self, textvariable=self.message, wraplength=1100).pack(fill='x')
 
     def tab_changed(self, event=None):
         if self.active() and self.source is None and self.owner.image is not None and not self.dirty:
@@ -768,6 +774,10 @@ class TextureEditor(ttk.Frame):
             self.changed(before)
 
     def schedule_render(self):
+        if self.drag and self.drag[0] == 'margins':
+            if self.pending is None:
+                self.pending = self.after(30, self.render)
+            return
         if self.pending:
             self.after_cancel(self.pending)
         self.pending = self.after(180, self.render)
@@ -777,7 +787,7 @@ class TextureEditor(ttk.Frame):
         try:
             self.result = self.doc.image(self.base, self.force.get(), preview=True)
             count = len(self.doc.blocks())
-            self.message.set(self.t('stats', width=self.result.width, height=self.result.height, count=count, dirty=self.t('unsaved') if self.dirty else ''))
+            self.message.set('')
             preview = getattr(self.owner, '_menu_preview_instance', None)
             if preview is not None and preview.winfo_exists() and preview.use_texture_editor.get():
                 preview.schedule_render()
@@ -941,6 +951,10 @@ class TextureEditor(ttk.Frame):
         self.finish_inline()
         self.canvas.focus_set()
         x, y = self.point(event)
+        if event.state & 4:
+            if self.margin_at(x, y):
+                self.canvas.grab_set()
+            return 'break'
         if self.tool_kind() in ('polygon', 'polyline'):
             point = (max(0, min(round(x), int(self.doc.globals['canvas_width'])-1)), max(0, min(round(y), int(self.doc.globals['canvas_height'])-1)))
             if not self.drawing_points or self.drawing_points[-1] != point:
@@ -952,8 +966,6 @@ class TextureEditor(ttk.Frame):
             block = self.block()
             if block:
                 u, v, w, h = self.rect(block)
-                if event.state & 4 and u <= x <= u+w and v <= y <= v+h and self.start_margin_drag(block, x, y, before):
-                    return
                 if abs(x-u-w)*self.zoom < 8 and abs(y-v-h)*self.zoom < 8:
                     self.drag = ('resize', x, y, (u,v,w,h), before)
                     return
@@ -970,8 +982,6 @@ class TextureEditor(ttk.Frame):
                     if u <= x <= u+w and v <= y <= v+h:
                         self.layer_index, self.block_index = li, bi
                         self.refresh(rerender=False)
-                        if event.state & 4 and self.start_margin_drag(b, x, y, before):
-                            return
                         self.drag = ('move', x, y, (u,v,w,h), before)
                         return
             for rect, name in reversed(self.frames_for_canvas()):
@@ -984,6 +994,33 @@ class TextureEditor(ttk.Frame):
             self.draw()
             return
         self.drag = ('new', x, y, None, before)
+
+    def margin_at(self, x, y):
+        candidates = []
+        if self.block() and self.doc.layers[self.layer_index]['visible']:
+            candidates.append((self.layer_index, self.block_index))
+        candidates.extend((li, bi) for li in reversed(range(len(self.doc.layers))) if self.doc.layers[li]['visible'] for bi in reversed(range(len(self.doc.layers[li]['blocks']))))
+        for li, bi in candidates:
+            block = self.doc.layers[li]['blocks'][bi]
+            try:
+                u, v, w, h = self.rect(block)
+            except (ValueError, KeyError):
+                continue
+            if not (u <= x <= u+w and v <= y <= v+h) or block['settings'].get('shape'):
+                continue
+            before = self.doc.snapshot()
+            if self.start_margin_drag(block, x, y, before):
+                self.layer_index, self.block_index = li, bi
+                self.refresh(rerender=False)
+                return True
+        return False
+
+    def inline_margin_down(self, event):
+        mapped = copy.copy(event)
+        mapped.x, mapped.y = event.x_root-self.canvas.winfo_rootx(), event.y_root-self.canvas.winfo_rooty()
+        mapped.widget = self.canvas
+        self.pointer_down(mapped)
+        return 'break'
 
     def start_margin_drag(self, block, x, y, before):
         if block['settings'].get('shape'):
@@ -1023,6 +1060,8 @@ class TextureEditor(ttk.Frame):
             self.draw()
 
     def pointer_up(self, event):
+        if self.canvas.grab_current() is self.canvas:
+            self.canvas.grab_release()
         if not self.drag:
             return
         kind,x,y,rect,before = self.drag
@@ -1063,6 +1102,7 @@ class TextureEditor(ttk.Frame):
         self.inline_window = self.canvas.create_window(self.origin+x*self.zoom,self.origin+y*self.zoom,anchor='nw',window=self.inline,  width=max(100,w*self.zoom),height=max(50,h*self.zoom))
         self.inline.bind('<<Modified>>',self.inline_changed)
         self.inline.bind('<Control-KeyPress>',self.text_shortcut)
+        self.inline.bind('<Control-ButtonPress-1>', self.inline_margin_down)
         self.inline.bind('<Escape>',lambda event:self.finish_inline())
         self.inline.focus_set()
         return 'break'
@@ -1087,7 +1127,6 @@ class TextureEditor(ttk.Frame):
         return 'break'
 
     def show_points(self):
-        self.message.set(self.t('finish_shape'))
         self.canvas.delete('points')
         coords = [coordinate for x, y in self.drawing_points for coordinate in (self.origin+x*self.zoom, self.origin+y*self.zoom)]
         if len(coords) >= 4:
@@ -1180,7 +1219,7 @@ class TextureEditor(ttk.Frame):
             if len(self.doc.blocks()) == sum(len(layer['blocks']) for layer in self.doc.layers):
                 self.saved = self.doc.snapshot()
                 self.dirty = False
-            self.message.set(self.t('saved', path=path))
+            self.message.set('')
         except (OSError,ValueError) as error:
             self.message.set(self.owner.error_text(error))
 
@@ -1193,7 +1232,7 @@ class TextureEditor(ttk.Frame):
                 Path(path).write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
                 self.saved = self.doc.snapshot()
                 self.dirty = False
-                self.message.set(self.t('saved', path=path))
+                self.message.set('')
             except OSError as error:
                 self.message.set(self.owner.error_text(error))
 
@@ -1215,7 +1254,7 @@ class TextureEditor(ttk.Frame):
                     codec = ps3_module('ico_ctxr')
                     data = codec.encode_ctxr(codec.decode_dds(data))
                 path.write_bytes(data)
-            self.message.set(self.t('exported', path=path))
+            self.message.set('')
         except (OSError,ValueError) as error:
             self.message.set(self.owner.error_text(error))
 
