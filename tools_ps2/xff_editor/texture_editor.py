@@ -1,5 +1,6 @@
 """Layered TXT authoring using the existing SOTC menu renderer."""
 import copy
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import math
 from dataclasses import fields
@@ -152,6 +153,11 @@ class TextureEditor(ttk.Frame):
         self.history, self.future = [], []
         self.saved = self.doc.snapshot()
         self.pending = None
+        self._render_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='SotcTextureRender')
+        self._render_future = None
+        self._render_poll = None
+        self._render_revision = 0
+        self._closed = False
         self.inline = None
         self.zoom = 2.0
         self.origin = 48
@@ -772,23 +778,58 @@ class TextureEditor(ttk.Frame):
             self.changed(before)
 
     def schedule_render(self):
+        self._render_revision += 1
+        if self._render_future is not None:
+            return
         if self.drag and self.drag[0] == 'margins':
             if self.pending is None:
-                self.pending = self.after(30, self.render)
+                self.pending = self.after(30, self.begin_render)
             return
         if self.pending:
             self.after_cancel(self.pending)
-        self.pending = self.after(180, self.render)
+        self.pending = self.after(180, self.begin_render)
+
+    def begin_render(self):
+        self.pending = None
+        self.render()
 
     def render(self):
-        self.pending = None
+        if self._closed:
+            return
+        if self.pending is not None:
+            self.after_cancel(self.pending)
+            self.pending = None
+        if self._render_future is not None:
+            return
+        state = self.doc.snapshot()
+        base = self.base
+        self._active_render_revision = self._render_revision
+        def build():
+            document = TextureDocument()
+            document.restore(state)
+            return document.image(base, preview=True)
+        self._render_future = self._render_executor.submit(build)
+        self._render_poll = self.after(30, self.finish_render)
+
+    def finish_render(self):
+        self._render_poll = None
+        if self._closed:
+            return
+        future = self._render_future
+        if not future.done():
+            self._render_poll = self.after(30, self.finish_render)
+            return
+        self._render_future = None
+        if self._active_render_revision != self._render_revision:
+            self.render()
+            return
         try:
-            self.result = self.doc.image(self.base, preview=True)
+            self.result = future.result()
             self.show_problems(self.result)
             preview = getattr(self.owner, '_menu_preview_instance', None)
             if preview is not None and preview.winfo_exists() and preview.use_texture_editor.get():
                 preview.schedule_render()
-        except (ValueError, OSError) as error:
+        except Exception as error:
             self.message.set(self.owner.error_text(error))
         self.draw()
 
@@ -1264,6 +1305,11 @@ class TextureEditor(ttk.Frame):
             self.message.set(self.owner.error_text(error))
 
     def destroy(self):
+        self._closed = True
+        if self._render_poll is not None:
+            self.after_cancel(self._render_poll)
+            self._render_poll = None
+        self._render_executor.shutdown(wait=False, cancel_futures=True)
         if self.pending:
             self.after_cancel(self.pending)
             self.pending = None

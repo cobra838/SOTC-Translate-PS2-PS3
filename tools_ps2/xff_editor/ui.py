@@ -285,6 +285,9 @@ class Editor(DropTk):
         self.draw()
         self._compare_tab.relabel()
         self._texture_editor.relabel()
+        preview = getattr(self, '_menu_preview_instance', None)
+        if preview is not None and preview.winfo_exists():
+            preview.relabel()
         self.layout_record_actions()
         self.application_menu.relabel()
 
