@@ -280,7 +280,16 @@
     "texture_editor_auto_scale": "Масштабировать…",
     "texture_editor_scale_parameters": "Пересчитать параметры во всех слоях:",
     "texture_editor_scale_apply": "Применить",
-    "texture_editor_scale_cancel": "Отмена"
+    "texture_editor_scale_cancel": "Отмена",
+    "caption_atlas_strip": "Полоса атласа",
+    "caption_bottom_margin": "Отступ снизу",
+    "caption_start_time": "Начало, с",
+    "caption_end_time": "Конец, с",
+    "caption_fade_in": "Появление, с",
+    "caption_fade_out": "Исчезновение, с",
+    "error_caption_field": "Это поле не хранится в записи субтитра: {name}",
+    "error_caption_integer": "{name}: требуется целое число от 0 до {maximum}",
+    "error_caption_structure": "Создание и удаление записей субтитров пока не поддерживается."
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -563,6 +572,15 @@
     "texture_editor_auto_scale": "Scale…",
     "texture_editor_scale_parameters": "Scale parameters in all layers:",
     "texture_editor_scale_apply": "Apply",
-    "texture_editor_scale_cancel": "Cancel"
+    "texture_editor_scale_cancel": "Cancel",
+    "caption_atlas_strip": "Atlas strip",
+    "caption_bottom_margin": "Bottom margin",
+    "caption_start_time": "Start, s",
+    "caption_end_time": "End, s",
+    "caption_fade_in": "Fade in, s",
+    "caption_fade_out": "Fade out, s",
+    "error_caption_field": "Caption records do not store this field: {name}",
+    "error_caption_integer": "{name}: expected an integer from 0 to {maximum}",
+    "error_caption_structure": "Creating and deleting caption records is not supported yet."
   }
 }

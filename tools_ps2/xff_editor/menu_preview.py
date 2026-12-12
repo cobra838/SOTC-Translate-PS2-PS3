@@ -9,7 +9,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageTk
 from appearance import TableTooltip, schedule_windows_title_bar
 from searchable_combo import SearchableCombobox
 from linked_text import LinkedText
-from model import load_texture, texture_index
+from model import CaptionRecord, load_texture, texture_index
 from dynamic_preview import expand_sprite_sets, sprite_set_key, sprite_variants
 from selection_preview import build_profile, preview_records, draw_cursor, submenu_values, change_submenu, word
 
@@ -19,6 +19,8 @@ def record_center(record, size):
 
     MANAGER func_00026C80: lower factors 0, -.5, -1; upper 1, .5, 0.
     """
+    if isinstance(record, CaptionRecord):
+        return size[0] / 2, size[1] - record.value('bottom_margin') - 32
     cell = record.word(0x70, True)
     if cell == -1:
         cell = 4
@@ -129,6 +131,15 @@ def compose(records, textures, enabled, size, ps2_alpha=True, render_scale=None)
 
 def compose_record_preview(record, source, ps2_alpha=True, limit=(260, 110)):
     """Use the menu renderer for a centered, fitted view of one live record."""
+    if isinstance(record, CaptionRecord):
+        logical = source.info.get('logical_size', source.size) if record.document.platform == 'ps3' else source.size
+        tx, ty = source.width / logical[0], source.height / logical[1]
+        u, v, w, h = record.rect
+        piece = source.crop((round(u * tx), round(v * ty), round((u + w) * tx), round((v + h) * ty)))
+        if ps2_alpha and not source.info.get('alpha_normalized') and (source.info.get('ps3_raw_alpha') or source.getchannel('A').getextrema()[1] <= 128):
+            piece.putalpha(piece.getchannel('A').point([min(255, round(n * 255 / 128)) for n in range(256)]))
+        piece.thumbnail(limit, Image.Resampling.LANCZOS)
+        return piece
     width = abs(record.value('scale_x')) * record.value('width')
     height = abs(record.value('scale_y')) * record.value('height')
     if width <= 0 or height <= 0:
@@ -558,6 +569,8 @@ class MenuPreview(tk.Frame):
     def record_selected(self, event=None):
         items = self.list.selection()
         self.highlighted_record = (self.table.get(), int(items[0])) if items else None
+        if any(isinstance(record, CaptionRecord) for record in self.records):
+            self.schedule_render()
         self.draw_record_outline()
 
     def toggle_record(self, event):
@@ -766,6 +779,13 @@ class MenuPreview(tk.Frame):
         sub_id = context[3] if context else 0
         records = preview_records(self.records, profile, self.selection_index, mode, sub_id) if active else self.records
         records, _ = expand_sprite_sets(records, self.owner.project.tables, self.dynamic_values)
+        if records and isinstance(records[0], CaptionRecord):
+            selected = self.highlighted_record[1] if self.highlighted_record and self.highlighted_record[0] == self.table.get() else None
+            record = next((r for r in records if r.index == selected), None)
+            if record is None:
+                current = self.owner.texture_var.get()
+                record = next((r for r in records if r.texture == current), records[0])
+            records = [record]
         self.screen, missing, rotated = compose(records, textures, enabled, size, self.ps2_alpha.get())
         self._rendered_records = list(records)
         if active:
