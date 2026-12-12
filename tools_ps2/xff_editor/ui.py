@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import colorchooser, filedialog, font as tkfont, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
-from model import EditGroup, FIELDS, EDIT_FIELDS, Project, load_texture, texture_index, resource_root, resource_catalog, LayoutError
+from model import CaptionRecord, CAPTION_FIELDS, EditGroup, FIELDS, EDIT_FIELDS, Project, load_texture, texture_index, resource_root, resource_catalog, LayoutError
 from number_field import DragNumber
 from linked_text import LinkedText
 from tkinterdnd2 import COPY, DND_FILES, TkinterDnD
@@ -453,6 +453,17 @@ class Editor(DropTk):
             entry.pack(fill='x')
             entry.bind('<Return>', lambda event: self.apply_fields())
             self.entries[name] = entry
+        self.caption_form = ttk.Frame(right)
+        self.caption_entries = {}
+        for row, name in enumerate(CAPTION_FIELDS):
+            cell = ttk.Frame(self.caption_form)
+            cell.grid(row=row // 2, column=row % 2, sticky='ew', padx=3, pady=3)
+            self.caption_form.columnconfigure(row % 2, weight=1)
+            ttk.Label(cell, textvariable=self.localized('caption_' + name)).pack(fill='x')
+            entry = DragNumber(cell, width=8, step=1 if name in ('atlas_strip', 'bottom_margin') else 0.1, begin=lambda field=name: self.begin_field_drag(field), change=self.change_field_drag, finish=self.finish_field_drag, cancel=self.cancel_field_drag, undo=self.undo, redo=self.redo)
+            entry.pack(fill='x')
+            entry.bind('<Return>', lambda event: self.apply_fields())
+            self.caption_entries[name] = entry
         color_bar = ttk.Frame(right)
         color_bar.pack(fill='x', pady=3)
         self.color_swatch = tk.Label(color_bar, width=3, relief='solid', borderwidth=1, cursor='hand2')
@@ -906,7 +917,7 @@ class Editor(DropTk):
         self.sync_fields()
 
     def update_color_swatch(self):
-        if self.selected is None:
+        if self.selected is None or isinstance(self.selected, CaptionRecord):
             self.color_swatch.configure(background=self.palette['field'])
             self.color_picker.configure(state='disabled')
             return
@@ -915,7 +926,7 @@ class Editor(DropTk):
         self.color_picker.configure(state='normal')
 
     def choose_record_color(self):
-        if self.selected is None:
+        if self.selected is None or isinstance(self.selected, CaptionRecord):
             return
         color, _ = colorchooser.askcolor(color=self.color_swatch.cget('background'), parent=self, title=self.t('choose_record_color'))
         if color is None:
@@ -931,8 +942,17 @@ class Editor(DropTk):
         count = len(self.matching_records(self.selected)) if self.selected else 0
         self.link_count.set(self.t('linked_count', count=count))
         record = self.selected
+        caption = isinstance(record, CaptionRecord)
         for name, entry in self.entries.items():
+            entry.configure(state='normal')
             entry.set_value(format_field(record.value(name)) if record else '')
+            entry.configure(state='readonly' if caption else 'normal')
+        if caption:
+            self.caption_form.pack(fill='x', pady=6, before=self.color_swatch.master)
+            for name, entry in self.caption_entries.items():
+                entry.set_value(format_field(record.value(name)))
+        else:
+            self.caption_form.pack_forget()
         self.update_color_swatch()
         if not record:
             self.details.set(self.t('select_record_hint'))
@@ -977,6 +997,8 @@ class Editor(DropTk):
         return self.selected.document if self.selected else None
 
     def create_record(self, duplicate=False):
+        if isinstance(self.selected, CaptionRecord):
+            return
         if self.project and self.project.platform == 'ps3':
             return
         self.finish_field_drag()
@@ -1082,7 +1104,8 @@ class Editor(DropTk):
 
     def create_edit(self, record):
         records = self.matching_records(record) if self.link_rects_var.get() else [record]
-        return EditGroup(record, records, compensate_uv=self.compensate_uv_var.get(), compensate_width=self.compensate_width_var.get())
+        caption = isinstance(record, CaptionRecord)
+        return EditGroup(record, records, compensate_uv=not caption and self.compensate_uv_var.get(), compensate_width=not caption and self.compensate_width_var.get())
 
     def remember(self, document, before, selection_before=CURRENT_SELECTION):
         self.remember_changes([(document, before)], selection_before)
@@ -1104,7 +1127,7 @@ class Editor(DropTk):
             self.future.clear()
 
     def begin_field_drag(self, name):
-        if self.selected is None:
+        if self.selected is None or isinstance(self.selected, CaptionRecord) and name not in CAPTION_FIELDS:
             return False
         self.cancel_drag()
         self._field_drag = self.selected, name, self.create_edit(self.selected)
@@ -1148,7 +1171,8 @@ class Editor(DropTk):
             return
         try:
             try:
-                values = {name: float(entry.get()) for name, entry in self.entries.items()}
+                entries = self.caption_entries if isinstance(self.selected, CaptionRecord) else self.entries
+                values = {name: float(entry.get()) for name, entry in entries.items()}
             except ValueError:
                 messagebox.showerror(self.t('error_title'), self.t('error_number'), parent=self)
                 return
@@ -1406,6 +1430,8 @@ class Editor(DropTk):
             self.canvas.create_text(x0 + 2, y0 - 4, anchor='sw', fill='#ffd34d', text=f'{self.selected.table} [{self.selected.index}]', tags=('overlay',))
 
     def handles(self, record):
+        if isinstance(record, CaptionRecord):
+            return {}
         x0, y0, x1, y1 = self.canvas_rect(record)
         return {'nw': (x0, y0), 'n': ((x0 + x1) / 2, y0), 'ne': (x1, y0), 'e': (x1, (y0 + y1) / 2), 'se': (x1, y1), 's': ((x0 + x1) / 2, y1), 'sw': (x0, y1), 'w': (x0, (y0 + y1) / 2)}
 
@@ -1590,7 +1616,8 @@ class Editor(DropTk):
             self._cycle_on_release = record is self.selected
             self._drag_moved = False
             self.select_record(record)
-            self.drag = (record, mode, x, y, record.rect, self.create_edit(record))
+            if not isinstance(record, CaptionRecord):
+                self.drag = (record, mode, x, y, record.rect, self.create_edit(record))
             self.draw()
 
     def pointer_move(self, event):

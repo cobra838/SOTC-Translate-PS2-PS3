@@ -194,13 +194,13 @@ def read_definition(path, data=None):
     return matches[0]
 
 
-def texture_reference(data, base, offset, section_size):
+def texture_reference(data, base, offset, section_size, expected_kind=1):
     word = struct.unpack_from('<I', data, base + offset)[0]
     cell = offset - (word & 0x3FFFF)
     if cell < 0 or cell + 12 > section_size:
         raise LayoutError('error_reference')
     _, key, kind = struct.unpack_from('<III', data, base + cell)
-    if kind & 0x7FF != 1:
+    if kind & 0x7FF != expected_kind:
         raise LayoutError('error_reference_type', kind=kind & 0x7FF)
     return key
 
@@ -230,6 +230,7 @@ class Document:
     working: bytes | None = None
     platform: str = 'ps2'
     context: object = None
+    kind: str = 'menu'
 
     @property
     def endian(self):
@@ -237,6 +238,8 @@ class Document:
 
     @property
     def stride(self):
+        if self.kind == 'caption':
+            return 28 if self.platform == 'ps3' else 24
         return 144 if self.platform == 'ps3' else 128
 
     @property
@@ -342,6 +345,65 @@ class Record:
             raise
 
 
+CAPTION_FIELDS = {'atlas_strip': (5, 'B'), 'bottom_margin': (6, 'H'), 'start_time': (8, 'f'), 'end_time': (12, 'f'), 'fade_in': (16, 'f'), 'fade_out': (20, 'f')}
+
+
+@dataclass
+class CaptionRecord(Record):
+    def caption_offset(self, name):
+        relative, _ = CAPTION_FIELDS[name]
+        return self.offset + relative + (4 if self.document.platform == 'ps3' else 0)
+
+    def value(self, name):
+        if name in CAPTION_FIELDS:
+            _, fmt = CAPTION_FIELDS[name]
+            offset = self.caption_offset(name)
+            if fmt == 'f':
+                return self.document.number(offset)
+            size = struct.calcsize(fmt)
+            data = self.document.edits.get(offset, self.document.data[offset:offset + size])
+            return struct.unpack(self.document.endian + fmt, data)[0]
+        values = {'u': 0, 'v': self.value('atlas_strip') * 64, 'width': 512, 'height': 64,
+            'position_x': 0, 'position_y': -self.value('bottom_margin') - 32,
+            'scale_x': 1, 'scale_y': 1, 'red': 128, 'green': 128, 'blue': 128, 'alpha': 128}
+        return values[name]
+
+    def word(self, relative, signed=False):
+        return -1 if relative in (0x14, 0x18, 0x70) else 0
+
+    def scalar(self, relative):
+        return 0 if relative == 0x4C else self.value(next(name for name, offset in EDIT_FIELDS.items() if offset == relative))
+
+    def update(self, values):
+        before = self.document.snapshot()
+        try:
+            for name, value in values.items():
+                if name == 'v':
+                    name, value = 'atlas_strip', float(value) / 64
+                elif name == 'position_y':
+                    name, value = 'bottom_margin', -float(value) - 32
+                if name not in CAPTION_FIELDS:
+                    if float(value) != self.value(name):
+                        raise LayoutError('error_caption_field', name=name)
+                    continue
+                relative, fmt = CAPTION_FIELDS[name]
+                offset = self.caption_offset(name)
+                if fmt == 'f':
+                    self.document.patch(offset, value)
+                else:
+                    value = float(value)
+                    if not math.isfinite(value) or not value.is_integer() or not 0 <= value <= (255 if fmt == 'B' else 65535):
+                        raise LayoutError('error_caption_integer', name=name, maximum=255 if fmt == 'B' else 65535)
+                    packed = struct.pack(self.document.endian + fmt, int(value))
+                    if packed == self.document.data[offset:offset + len(packed)]:
+                        self.document.edits.pop(offset, None)
+                    else:
+                        self.document.edits[offset] = packed
+        except Exception:
+            self.document.edits = before
+            raise
+
+
 class Project:
     def __init__(self, folder, elf=None, loader=None):
         self.platform = 'ps3' if elf is not None else 'ps2'
@@ -392,6 +454,34 @@ class Project:
                     table_records.append(record)
             except (ValueError, KeyError, struct.error) as error:
                 raise LayoutError('error_file', path=path, reason=error) from error
+        contexts = {}
+        for path in sorted((self.root / 'type_109').glob('*.xff')):
+            data, sections, section, base, header = read_definition(path)
+            symbols = struct.unpack_from('<I', data, 84)[0]
+            sizes = []
+            for i in range(struct.unpack_from('<I', data, 36)[0]):
+                _, value, size, _, _, symbol_section = struct.unpack_from('<IIIBBH', data, symbols + i * 16)
+                if symbol_section == section and value == header[4] and size:
+                    sizes.append(size)
+            if len(set(sizes)) != 1 or sizes[0] % 4:
+                raise LayoutError('error_definition', path=path)
+            contexts[header[1]] = [texture_reference(data, base, header[4] + i * 4, sections[section][2]) for i in range(sizes[0] // 4)]
+        for path in sorted((self.root / 'type_108').glob('*.xff')):
+            data, sections, section, base, header = read_definition(path)
+            document = Document(path, data, kind='caption')
+            records = []
+            for index in range(header[3]):
+                relative = header[4] + index * 24
+                context = texture_reference(data, base, relative, sections[section][2], 109)
+                for language_index, key in enumerate(contexts[context]):
+                    label = f'{path.stem}_{index + 1}'
+                    if len(contexts[context]) == 5:
+                        label += ' · ' + ('UK', 'FR', 'SP', 'GE', 'IT')[language_index]
+                    record = CaptionRecord(document, len(records) + 1, base + relative, textures[key], key, 0, label)
+                    records.append(record)
+            self.documents.append(document)
+            self.records.extend(records)
+            self.tables[header[1]] = records
         if not self.documents:
             raise LayoutError('error_no_records')
         self.textures = sorted({record.texture for record in self.records} or set(self.texture_names.values()), key=str.casefold)
@@ -414,6 +504,36 @@ class Project:
             records = self.ps3_records(document, table)
             self.records.extend(records)
             self.tables[table.key] = records
+        caption_folder = source / 'sprite_caption_table' if source.is_dir() else source.parent
+        if source.is_dir() and source.name == 'sprite_caption_table':
+            caption_folder = source
+        elif source.is_dir() and source.name == 'spritemenu_parts':
+            caption_folder = source.parent / 'sprite_caption_table'
+        caption_rows = {Path(row['file']).name: row for row, _ in self.context.tables if row['type'] == 'sprite_caption_table'}
+        caption_paths = [source] if source.is_file() else sorted(caption_folder.glob('*.bin'))
+        for path in caption_paths:
+            row = caption_rows.get(path.name)
+            if row is None:
+                continue
+            data = path.read_bytes()
+            if len(data) != int(row['record_count']) * 28:
+                raise LayoutError('error_record_bounds')
+            document = Document(path, data, platform='ps3', context=self.context, kind='caption')
+            records = []
+            for index in range(int(row['record_count'])):
+                offset = index * 28
+                context_key = self.context.reference(struct.unpack_from('>I', data, offset)[0])
+                context_row, payload = next((r, b) for r, b in self.context.tables if r['type'] == 'tex_context' and int(r['hash'], 16) == context_key)
+                candidates = (self.root / context_row['file'], self.root / Path(context_row['file']).name)
+                context_path = next((p for p in candidates if p.is_file()), None)
+                if context_path:
+                    payload = context_path.read_bytes()
+                key = self.context.reference(struct.unpack_from('>I', payload)[0])
+                texture = self.texture_names[key]
+                records.append(CaptionRecord(document, index + 1, offset, texture, key, 0, f'{path.stem}_{index + 1}'))
+            self.documents.append(document)
+            self.records.extend(records)
+            self.tables[int(row['hash'], 16)] = records
         if not self.documents:
             raise LayoutError('error_no_bin_records')
         if self.context is not None:
@@ -488,6 +608,8 @@ class Project:
         return key
 
     def create_record(self, document, texture, name=None, template=None):
+        if document.kind == 'caption':
+            raise LayoutError('error_caption_structure')
         if self.platform == 'ps3':
             raise LayoutError('error_ps3_structure')
         from record_structure import blank_record, resize_records
@@ -512,6 +634,8 @@ class Project:
         return self.reload_document(document)[-1]
 
     def delete_record(self, record):
+        if isinstance(record, CaptionRecord):
+            raise LayoutError('error_caption_structure')
         if self.platform == 'ps3':
             raise LayoutError('error_ps3_structure')
         from record_structure import resize_records
@@ -596,6 +720,11 @@ class EditGroup:
             raise
 
     def reset(self):
+        if isinstance(self.selected, CaptionRecord):
+            for record in self.records:
+                for name in CAPTION_FIELDS:
+                    record.document.edits.pop(record.caption_offset(name), None)
+            return
         defaults = {}
         for name in LINKED_DELTA_FIELDS:
             offset = self.selected.field_offset(FIELDS[name])
