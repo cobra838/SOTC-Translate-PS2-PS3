@@ -162,6 +162,7 @@ class MenuPreview(tk.Frame):
         owner._menu_preview_instance = self
         self.palette = owner.palette
         self.t = owner.t
+        self._localized = []
         self._window_geometry = state.get('window_geometry', '1000x700')
         if self.window is not None:
             self.window.palette = owner.palette
@@ -223,53 +224,53 @@ class MenuPreview(tk.Frame):
             initial_table = state['table']
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill='x')
-        ttk.Label(bar, text=self.t('menu_preview_table')).pack(side='left')
+        ttk.Label(bar, textvariable=self.localized('menu_preview_table')).pack(side='left')
         self.tables = SearchableCombobox(bar, search_label=self.t('menu_preview_search'), textvariable=self.table, state='readonly', width=52, exportselection=False)
         self.tables.pack(side='left', fill='x', expand=True, padx=4)
         self.tables.bind('<<ComboboxSelected>>', self.table_changed)
         self.tables.bind('<<Copy>>', self.copy_table_name)
         self.tables.bind('<Control-KeyPress>', self.table_name_shortcut)
-        ttk.Button(bar, text=self.t('menu_preview_refresh'), command=self.refresh).pack(side='left', padx=4)
+        ttk.Button(bar, textvariable=self.localized('menu_preview_refresh'), command=self.refresh).pack(side='left', padx=4)
         dock_label = 'menu_preview_undock' if docked else 'menu_preview_dock'
-        ttk.Button(bar, text=self.t(dock_label), command=self.toggle_dock).pack(side='left', padx=4)
+        ttk.Button(bar, textvariable=self.localized(dock_label), command=self.toggle_dock).pack(side='left', padx=4)
         options = ttk.Frame(self, padding=(6, 0, 6, 6))
         options.pack(fill='x')
-        ttk.Button(options, text=self.t('menu_preview_png_folder'), command=self.choose_folder).pack(side='left')
-        ttk.Label(options, text=self.t('menu_preview_screen')).pack(side='left', padx=(10, 4))
+        ttk.Button(options, textvariable=self.localized('menu_preview_png_folder'), command=self.choose_folder).pack(side='left')
+        ttk.Label(options, textvariable=self.localized('menu_preview_screen')).pack(side='left', padx=(10, 4))
         for variable in (self.width_var, self.height_var):
             entry = ttk.Entry(options, textvariable=variable, width=5)
             entry.pack(side='left')
             entry.bind('<Return>', lambda event: self.render())
-        ttk.Checkbutton(options, text=self.t('ps2_alpha'), variable=self.ps2_alpha, command=self.render).pack(side='left', padx=8)
-        ttk.Label(options, text=self.t('png_preview')).pack(side='left', padx=(8, 4))
+        ttk.Checkbutton(options, textvariable=self.localized('ps2_alpha'), variable=self.ps2_alpha, command=self.render).pack(side='left', padx=8)
+        ttk.Label(options, textvariable=self.localized('png_preview')).pack(side='left', padx=(8, 4))
         self.background_box = ttk.Combobox(options, values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')], textvariable=owner.background_var, state='readonly', width=14)
         self.background_box.pack(side='left', padx=4)
         self.background_box.bind('<<ComboboxSelected>>', owner.background_changed)
         filters = ttk.Frame(self, padding=(6, 0, 6, 6))
         filters.pack(fill='x')
-        ttk.Label(filters, text=self.t('texture_label')).pack(side='left')
+        ttk.Label(filters, textvariable=self.localized('texture_label')).pack(side='left')
         self.texture_box = ttk.Combobox(filters, textvariable=owner.texture_display_var, values=owner.texture_box.cget('values'), state='readonly', width=48)
         self.texture_box.pack(side='left', padx=6)
         self.texture_box.bind('<<ComboboxSelected>>', owner.choose_texture)
-        ttk.Checkbutton(filters, text=self.t('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
+        ttk.Checkbutton(filters, textvariable=self.localized('menu_preview_current_texture_only'), variable=self.current_texture_only, command=self.refresh).pack(side='left')
         ttk.Checkbutton(filters, textvariable=owner.localized('menu_preview_texture_editor'), variable=self.use_texture_editor, command=self.texture_editor_source_changed).pack(side='left', padx=8)
         selection_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
         selection_bar.pack(fill='x')
-        ttk.Checkbutton(selection_bar, text=self.t('selection_check'), variable=self.selection_check, command=self.render).pack(side='left')
-        ttk.Button(selection_bar, text=self.t('selection_previous'), command=lambda: self.step_selection(-1)).pack(side='left', padx=4)
-        ttk.Button(selection_bar, text=self.t('selection_next'), command=lambda: self.step_selection(1)).pack(side='left')
+        ttk.Checkbutton(selection_bar, textvariable=self.localized('selection_check'), variable=self.selection_check, command=self.render).pack(side='left')
+        ttk.Button(selection_bar, textvariable=self.localized('selection_previous'), command=lambda: self.step_selection(-1)).pack(side='left', padx=4)
+        ttk.Button(selection_bar, textvariable=self.localized('selection_next'), command=lambda: self.step_selection(1)).pack(side='left')
         self.selection_box = ttk.Combobox(selection_bar, state='readonly', width=32)
         self.selection_box.bind('<<ComboboxSelected>>', self.choose_selection)
-        ttk.Button(selection_bar, text=self.t('selection_enter'), command=self.enter_submenu).pack(side='left', padx=4)
+        ttk.Button(selection_bar, textvariable=self.localized('selection_enter'), command=self.enter_submenu).pack(side='left', padx=4)
         ttk.Button(selection_bar, text='←', width=3, command=lambda: self.step_submenu(-1)).pack(side='left')
         ttk.Button(selection_bar, text='→', width=3, command=lambda: self.step_submenu(1)).pack(side='left')
         self.selection_box.pack(side='left', padx=6)
         self.dynamic_bar = ttk.Frame(self, padding=(6, 0, 6, 6))
-        ttk.Label(self.dynamic_bar, text=self.t('linked_parts')).pack(side='left')
+        ttk.Label(self.dynamic_bar, textvariable=self.localized('linked_parts')).pack(side='left')
         self.dynamic_record_box = ttk.Combobox(self.dynamic_bar, state='readonly', width=58)
         self.dynamic_record_box.pack(side='left', padx=6)
         self.dynamic_record_box.bind('<<ComboboxSelected>>', lambda event: self.update_dynamic_controls())
-        ttk.Label(self.dynamic_bar, text=self.t('linked_variant')).pack(side='left', padx=(6, 0))
+        ttk.Label(self.dynamic_bar, textvariable=self.localized('linked_variant')).pack(side='left', padx=(6, 0))
         self.dynamic_value_box = ttk.Combobox(self.dynamic_bar, state='readonly', width=32)
         self.dynamic_value_box.pack(side='left', padx=6)
         self.dynamic_value_box.bind('<<ComboboxSelected>>', self.choose_dynamic_value)
@@ -281,8 +282,8 @@ class MenuPreview(tk.Frame):
         body.add(view, weight=1)
         buttons = ttk.Frame(left)
         buttons.pack(fill='x')
-        ttk.Button(buttons, text=self.t('menu_preview_all'), command=lambda: self.toggle_all(True)).pack(side='left')
-        ttk.Button(buttons, text=self.t('menu_preview_none'), command=lambda: self.toggle_all(False)).pack(side='left')
+        ttk.Button(buttons, textvariable=self.localized('menu_preview_all'), command=lambda: self.toggle_all(True)).pack(side='left')
+        ttk.Button(buttons, textvariable=self.localized('menu_preview_none'), command=lambda: self.toggle_all(False)).pack(side='left')
         self.list = ttk.Treeview(left, columns=('visible',), displaycolumns=('visible',), selectmode='browse')
         self.list.heading('#0', text=self.t('record_name_heading'))
         self.list.heading('visible', text=self.t('menu_preview_visible'))
@@ -302,10 +303,10 @@ class MenuPreview(tk.Frame):
         ttk.Button(navigation, text='−', width=4, command=lambda: self.set_zoom(self.zoom / 1.25)).pack(side='left')
         ttk.Button(navigation, text='+', width=4, command=lambda: self.set_zoom(self.zoom * 1.25)).pack(side='left')
         ttk.Button(navigation, text='1:1', width=5, command=lambda: self.set_zoom(1)).pack(side='left')
-        ttk.Button(navigation, text=self.t('fit_button'), command=self.fit).pack(side='left')
+        ttk.Button(navigation, textvariable=self.localized('fit_button'), command=self.fit).pack(side='left')
         self.zoom_label = ttk.Label(navigation, text='100%')
         self.zoom_label.pack(side='left', padx=6)
-        ttk.Checkbutton(navigation, text=self.t('menu_preview_highlight'), variable=self.highlight_region, command=self.draw_record_outline).pack(side='left', padx=6)
+        ttk.Checkbutton(navigation, textvariable=self.localized('menu_preview_highlight'), variable=self.highlight_region, command=self.draw_record_outline).pack(side='left', padx=6)
         ttk.Label(navigation, textvariable=self.record_values, anchor='w', width=1).pack(side='left', fill='x', expand=True, padx=(4, 0))
         self.canvas = tk.Canvas(view, background=owner.palette['canvas'], highlightthickness=0)
         self.canvas.pack(fill='both', expand=True)
@@ -338,6 +339,24 @@ class MenuPreview(tk.Frame):
             self.pack(fill='both', expand=True)
             self.window.bind('<FocusIn>', self.sync_theme, add='+')
             self.window.deiconify()
+
+    def localized(self, key):
+        variable = tk.StringVar(self, value=self.t(key))
+        self._localized.append((key, variable))
+        return variable
+
+    def relabel(self):
+        for key, variable in self._localized:
+            variable.set(self.t(key))
+        self.tables.search_label = self.t('menu_preview_search')
+        self.background_box.configure(values=[self.t('background_' + mode) for mode in ('dark', 'light', 'checker')])
+        self.list.heading('#0', text=self.t('record_name_heading'))
+        self.list.heading('visible', text=self.t('menu_preview_visible'))
+        if self.docked:
+            self.owner.preview_notebook.tab(self, text=self.t('menu_preview_tab'))
+        else:
+            self.window.title(self.t('menu_preview_title'))
+        self.render()
 
     def snapshot_view(self):
         geometry = self.window.geometry() if self.window is not None else self._window_geometry
