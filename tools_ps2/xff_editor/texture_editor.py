@@ -168,6 +168,7 @@ class TextureDocument:
 
 
 OPTIONS = {
+    'packing': ('none', 'ico'),
     'align': ('left', 'center', 'right'), 'vertical_align': ('top', 'center', 'bottom'),
     'antialias': ('smooth', 'sharp', 'crisp', 'strong', 'none'), 'glow_mode': ('distance', 'gaussian', 'contour'),
     'line_spacing_mode': ('bounds', 'baseline'), 'overflow': ('error', 'shrink'),
@@ -708,7 +709,8 @@ class TextureEditor(ttk.Frame):
         common = self.scope.get() == self.scope_values[1]
         target = self.doc.globals if common else block['settings'] if block else {}
         keys = list(self.doc.globals) if common else ['rect', *[f.name for f in fields(renderer().Settings) if f.name not in ('canvas_width', 'canvas_height', 'alpha', 'color_mode', 'background')], *SHAPE_KEYS]
-        signature = (common, tuple(keys), bool(block or common))
+        continuations = ('', *[b['name'] for b in self.doc.blocks() if block and b['name'].casefold() != block['name'].casefold() and not b['settings'].get('shape')])
+        signature = (common, tuple(keys), bool(block or common), continuations)
         if signature == getattr(self, '_property_signature', None):
             for key, (variable, entry, label) in self.property_fields.items():
                 value = target.get(key, self.doc.globals.get(key, ''))
@@ -740,7 +742,7 @@ class TextureEditor(ttk.Frame):
                 label.pack(side='left')
                 value = target.get(key, self.doc.globals.get(key, ''))
                 variable = tk.StringVar(value=value)
-                options = OPTIONS.get(key)
+                options = continuations if key == 'continue_to' else OPTIONS.get(key)
                 if key in ('font', 'button_font'):
                     options = self.font_names
                 if value in ('true', 'false'):

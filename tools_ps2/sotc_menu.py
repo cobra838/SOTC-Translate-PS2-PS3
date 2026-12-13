@@ -56,7 +56,8 @@ glow_spread (0): Additional halo expansion in integer pixels: square before Gaus
 glow_strength (1): Multiplier for halo density before glow_color opacity; values above 1 darken the halo without reducing its reach.
 glow_noise (0): Repeatable opacity variation in the halo, 0..100 percent, without pixel dropout. Glyphs and outline are protected; 0 disables it.
 Glow does not affect alignment or fit; it is clipped to rect.
-wrap (false): Wrap at spaces within rect; explicit newlines are preserved.
+wrap (false): Wrap at spaces within rect. Explicit newlines are preserved.
+continue_to (empty, text blocks only): Continue the rendered text in the named record. The receiving record keeps its own text and style and draws it after the incoming image. Linked rects must have equal heights.
 overflow (error): error or shrink; --force permits clipping to rect.
 min_font_size (1): Minimum size for shrink, including fractions.
 debug_bounds (false): Draw a red 1-pixel border on rect's outermost valid pixels, inside rect; it overwrites those pixels and is included in the final palette.
@@ -796,6 +797,7 @@ class Block:
     repeat: int = 1
     repeat_step: tuple[int, int] = (0, 0)
     pixel_palette: tuple[tuple[int, int, int, int], ...] = ()
+    continue_to: str = ''
 
 @dataclass
 class Menu:
@@ -857,7 +859,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             if not name or name.casefold() in names:
                 raise ValueError(f'line {number}: empty or duplicate block name {name!r}')
             names.add(name.casefold())
-            current = {'name': name, 'settings': replace(defaults), 'rect': None, 'assigned': set(), 'lines': [], 'has_text': False, 'shape': None, 'points': (), 'stroke_width': 1.0, 'repeat': 1, 'repeat_step': (0, 0), 'pixel_palette': ()}
+            current = {'name': name, 'settings': replace(defaults), 'rect': None, 'assigned': set(), 'lines': [], 'has_text': False, 'shape': None, 'points': (), 'stroke_width': 1.0, 'repeat': 1, 'repeat_step': (0, 0), 'pixel_palette': (), 'continue_to': ''}
             raw_blocks.append(current)
             in_text = False
             continue
@@ -882,6 +884,8 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
                 current['has_text'] = in_text = True
                 if value:
                     current['lines'].append(value)
+            elif key == 'continue_to' and current is not None:
+                current['continue_to'] = value.strip("\"'")
             elif key == 'shape' and current is not None:
                 if value not in ('rectangle', 'polyline', 'polygon', 'bitmap'):
                     raise ValueError('shape must be rectangle, polyline, polygon or bitmap')
@@ -968,7 +972,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             raise ValueError(f'[{name}]: rect is required')
         if raw['shape'] and raw['shape'] != 'bitmap' and raw['has_text']:
             raise ValueError(f'[{name}]: shape and text cannot be combined')
-        if not raw['shape'] and (not raw['has_text']):
+        if not raw['shape'] and not raw['has_text'] and name.casefold() not in {b['continue_to'].casefold() for b in raw_blocks if b['continue_to']}:
             raise ValueError(f'[{name}]: text or shape is required')
         if raw['shape'] in ('polyline', 'polygon') and (not raw['points']):
             raise ValueError(f'[{name}]: {raw["shape"]} requires points')
@@ -1031,7 +1035,8 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             lines.pop(0)
         while lines and (not lines[-1].strip()):
             lines.pop()
-        blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step'], raw['pixel_palette']))
+        blocks.append(Block(name, raw['rect'], raw['settings'], '\n'.join(lines), raw['shape'], raw['points'], raw['stroke_width'], raw['repeat'], raw['repeat_step'], raw['pixel_palette'], raw['continue_to']))
+    text_chains(blocks)
     cycle = tuple(rgba(value.strip()) for value in sheet['palette_cycle'].split(';') if value.strip())
     if cycle and (sheet['color_mode'] != 'indexed' or len(cycle) != sheet['colors'] or cycle[0][3] != 0 or any(color[3] == 0 for color in cycle[1:])):
         raise ValueError('palette_cycle requires indexed mode, colors entries, transparent entry 0 and visible remaining entries')
@@ -1315,13 +1320,82 @@ def pack_strips(canvas: Image.Image, strip_width: int) -> Image.Image:
     return packed
 
 
+def text_chains(blocks):
+    by_name = {block.name.casefold(): block for block in blocks}
+    incoming = set()
+    for block in blocks:
+        if not block.continue_to:
+            continue
+        key = block.continue_to.casefold()
+        target = by_name.get(key)
+        if target is None:
+            raise ValueError(f'[{block.name}]: continue_to target {block.continue_to!r} does not exist')
+        if block.shape or target.shape:
+            raise ValueError(f'[{block.name}]: continue_to requires text records')
+        if key in incoming:
+            raise ValueError(f'[{target.name}]: multiple continue_to sources')
+        if block.rect[3] != target.rect[3]:
+            raise ValueError(f'[{block.name}]: linked rects must have equal heights')
+        incoming.add(key)
+    chains = []
+    visited = set()
+    for root in blocks:
+        if root.name.casefold() in incoming:
+            continue
+        chain = []
+        block = root
+        while True:
+            key = block.name.casefold()
+            if key in visited:
+                raise ValueError(f'[{block.name}]: continue_to cycle')
+            visited.add(key)
+            chain.append(block)
+            if not block.continue_to:
+                break
+            block = by_name[block.continue_to.casefold()]
+        if len(chain) > 1:
+            chains.append(chain)
+    if len(visited) != len(blocks):
+        raise ValueError('continue_to cycle')
+    return chains
+
+
+def render_text_chain(chain, render):
+    width = sum(block.rect[2] for block in chain)
+    height = chain[0].rect[3]
+    image = Image.new('RGBA', (width, height))
+    offset = cursor = 0
+    sizes = {}
+    for block in chain:
+        start = max(offset, cursor)
+        if block.text:
+            if start >= width:
+                raise ValueError(f'[{block.name}]: no space remains for this record after incoming text')
+            virtual = replace(block, rect=(block.rect[0], block.rect[1], width - start, height), continue_to='')
+            tile, size = render(virtual)
+            image.alpha_composite(tile, (start, 0))
+            bounds = tile.getchannel('A').getbbox()
+            if bounds:
+                cursor = start + bounds[2]
+            sizes[block.name.casefold()] = size
+        else:
+            sizes[block.name.casefold()] = block.settings.font_size
+        offset += block.rect[2]
+    result = {}
+    offset = 0
+    for block in chain:
+        result[block.name.casefold()] = (image.crop((offset, 0, offset + block.rect[2], height)), sizes[block.name.casefold()])
+        offset += block.rect[2]
+    return result
+
+
 def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
     canvas = Image.new('RGBA', (menu.width, menu.height))
     problems = []
     warnings = []
     fonts = {}
     fixed_colors = []
-    for block in menu.blocks:
+    def render_single(block):
         s = block.settings
         key = (s.font, s.bold, s.italic)
         try:
@@ -1342,6 +1416,20 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
             warnings.extend(tile.info.get('glow_overflow', []))
         except (OSError, ValueError) as exc:
             raise ValueError(f'[{block.name}]: {exc}') from exc
+        return tile, size
+
+    chains = text_chains(menu.blocks)
+    linked = {block.name.casefold(): chain for chain in chains for block in chain}
+    rendered = {}
+    for block in menu.blocks:
+        key = block.name.casefold()
+        if key in linked:
+            if key not in rendered:
+                rendered.update(render_text_chain(linked[key], render_single))
+            tile, size = rendered[key]
+        else:
+            tile, size = render_single(block)
+        s = block.settings
         if block.shape:
             for copy in range(block.repeat):
                 position = (block.rect[0] + copy * block.repeat_step[0], block.rect[1] + copy * block.repeat_step[1])
