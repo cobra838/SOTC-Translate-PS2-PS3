@@ -289,7 +289,9 @@
     "caption_fade_out": "Исчезновение, с",
     "error_caption_field": "Это поле не хранится в записи субтитра: {name}",
     "error_caption_integer": "{name}: требуется целое число от 0 до {maximum}",
-    "error_caption_structure": "Создание и удаление записей субтитров пока не поддерживается."
+    "error_caption_structure": "Создание и удаление записей субтитров пока не поддерживается.",
+    "texture_editor_transfer_strip_split": "После упаковки или разворота полос область состоит из нескольких прямоугольников. Перенести ее в одну запись нельзя.",
+    "texture_editor_transfer_strip_bounds": "Область выходит за изображение или захватывает пустое дополнение последней полосы."
   },
   "en": {
     "error_ps3_nto": "Coordinate metadata for {texture} was not found. Select the extracted game root through File → Resource folder.",
@@ -581,6 +583,8 @@
     "caption_fade_out": "Fade out, s",
     "error_caption_field": "Caption records do not store this field: {name}",
     "error_caption_integer": "{name}: expected an integer from 0 to {maximum}",
-    "error_caption_structure": "Creating and deleting caption records is not supported yet."
+    "error_caption_structure": "Creating and deleting caption records is not supported yet.",
+    "texture_editor_transfer_strip_split": "Packing or unpacking strips produces multiple rectangles. They cannot be transferred into a single record.",
+    "texture_editor_transfer_strip_bounds": "The region extends beyond the image or includes padding in the final strip."
   }
 }
