@@ -40,6 +40,7 @@ def setting(value):
 class TextureDocument:
     def __init__(self, width=512, height=256, name='texture', ps3=False):
         self.globals = {'texture': name, 'canvas_width': str(width), 'canvas_height': str(height), 'alpha': '255' if ps3 else '128', 'color_mode': 'rgba' if ps3 else 'indexed', 'colors': '16'}
+        self.globals['strip_width'] = '0'
         if ps3:
             self.globals['mipmaps'] = str(max(width, height).bit_length())
         for field in fields(renderer().Settings):
@@ -89,6 +90,7 @@ class TextureDocument:
 
     def restore(self, state):
         self.globals = copy.deepcopy(state['globals'])
+        self.globals.setdefault('strip_width', '0')
         self.globals.pop('background', None)
         self.layers = copy.deepcopy(state['layers'])
 
@@ -160,6 +162,7 @@ class TextureDocument:
                     (result.globals if current is None else current['settings'])[key] = value
         for block in blocks:
             block['text'] = block['text'].strip('\n')
+        result.globals.setdefault('strip_width', '0')
         # Use the shared parser as the format authority, including shape validation.
         return result
 
