@@ -202,6 +202,8 @@ class Editor(DropTk):
         self.link_count = tk.StringVar()
         self.texture_var = tk.StringVar()
         self.texture_display_var = tk.StringVar()
+        self.creator_atlas_var = tk.BooleanVar(value=False)
+        self._view_image = None
         self._texture_keys = []
         self.texture_var.trace_add('write', self.refresh_texture_labels)
         self.filter_var = tk.StringVar()
@@ -383,6 +385,7 @@ class Editor(DropTk):
         ttk.Checkbutton(viewbar, textvariable=self.localized('all_frames'), variable=self.overlays_var, command=self.draw).pack(side='left')
         self.texture_dimensions = ttk.Label(viewbar)
         self.texture_dimensions.pack(side='left', padx=6)
+        ttk.Checkbutton(viewbar, textvariable=self.localized('atlas_from_creator'), variable=self.creator_atlas_var, command=self.creator_atlas_changed).pack(side='left', padx=4)
         transfer = ttk.Button(viewbar, textvariable=self.localized('texture_editor_txt_to_table'), command=lambda: self._texture_editor.txt_to_table())
         transfer.pack(side='left', padx=4)
         self.canvas = tk.Canvas(center, background=self.palette['canvas'], highlightthickness=0, width=650, height=650, confine=False)
@@ -969,11 +972,11 @@ class Editor(DropTk):
         self.draw_preview()
 
     def draw_preview(self):
-        if not self.selected or self.image is None:
+        if not self.selected or self._view_image is None:
             self.preview.configure(image='')
             return
         from menu_preview import compose_record_preview
-        piece = compose_record_preview(self.selected, self.image, self.alpha_var.get())
+        piece = compose_record_preview(self.selected, self._view_image, self.alpha_var.get())
         if piece is None:
             self.preview.configure(image='')
             return
@@ -1274,10 +1277,24 @@ class Editor(DropTk):
         except Exception as error:
             self.report_error(error)
 
+    def creator_atlas_changed(self):
+        editor = getattr(self, '_texture_editor', None)
+        if self.creator_atlas_var.get() and editor is not None:
+            editor.render()
+        self.prepare_image()
+
     def prepare_image(self):
-        if self.image:
-            display = self.image.copy()
-            if self.alpha_var.get():
+        image = self.image
+        editor = getattr(self, '_texture_editor', None)
+        if self.creator_atlas_var.get() and editor is not None:
+            name = self.texture_var.get() or (self.image_path.stem if self.image_path else '')
+            generated = editor.preview_texture(name)
+            if generated is not None:
+                image = generated
+        self._view_image = image
+        if image is not None:
+            display = image.copy()
+            if self.alpha_var.get() and not image.info.get('alpha_normalized'):
                 display.putalpha(display.getchannel('A').point([min(255, value * 2) for value in range(256)]))
             self.display_image = Image.alpha_composite(background(display.size, self.background_mode), display)
         else:
@@ -1308,10 +1325,11 @@ class Editor(DropTk):
         self.draw()
 
     def fit(self):
-        if not self.image:
+        image = self._view_image
+        if image is None:
             return
         self.update_idletasks()
-        self.zoom = max(0.05, min((self.canvas.winfo_width() - 96) / self.image.width, (self.canvas.winfo_height() - 96) / self.image.height))
+        self.zoom = max(0.05, min((self.canvas.winfo_width() - 96) / image.width, (self.canvas.winfo_height() - 96) / image.height))
         self.draw()
         self.canvas.xview_moveto(0)
         self.canvas.yview_moveto(0)
@@ -1340,9 +1358,10 @@ class Editor(DropTk):
         return [record for record in self.records if query in record.table.casefold()]
 
     def atlas_scale(self):
-        if self.image is not None and self.project and self.project.platform == 'ps3':
-            width, height = self.image.info.get('logical_size', self.image.size)
-            return self.image.width / width, self.image.height / height
+        image = self._view_image
+        if image is not None and self.project and self.project.platform == 'ps3':
+            width, height = image.info.get('logical_size', image.size)
+            return image.width / width, image.height / height
         return 1.0, 1.0
 
     def canvas_rect(self, record):
