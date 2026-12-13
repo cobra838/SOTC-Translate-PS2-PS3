@@ -1,7 +1,10 @@
 """Generate a SOTC PS2 menu or subtitle-atlas PNG from UTF-8 text on a new transparent canvas.
 
 Global settings before the first [block]:
-texture (required): Output name, with no extension or ending in .nto or .png. Output is always PNG; no source image or NTO is opened.
+output_mode (atlas): atlas produces one texture from all blocks. separate produces one PNG per [filename.png] block.
+packing (none): split arranges the left and right halves of a rendered text image above and below each other inside rect.
+split_width (256), split_height (48): Width and height of each half for packing=split. Canvas dimensions remain the final output dimensions.
+texture (required for atlas): Output name, with no extension or ending in .nto or .png. Output is always PNG; no source image or NTO is opened.
 canvas_width (512), canvas_height (256): Logical canvas dimensions in pixels.
 palette_cycle (empty): explicit indexed palette, transparent entry first; maps text horizontally through its visible entries for NTO palette animation.
 strip_width (0): 0 keeps the canvas layout. A positive width cuts the finished canvas into vertical strips and stacks them top to bottom, as in ICO subtitles.
@@ -119,10 +122,13 @@ class Settings:
     glow_strength: float = 1.0
     glow_noise: float = 0.0
     glow_color: str = '#000000C0'
+    packing: str = 'none'
+    split_width: int = 256
+    split_height: int = 48
     wrap: bool = False
     overflow: str = 'error'
     min_font_size: float = 1.0
-SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'button_font_size', 'button_offset_y', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'text_blur', 'outline_width', 'glow_radius', 'glow_spread'}
+SCALE_STYLE_KEYS = {'font_size', 'min_font_size', 'button_font_size', 'button_offset_y', 'margin_x', 'margin_y', 'letter_spacing', 'line_spacing', 'text_blur', 'outline_width', 'glow_radius', 'glow_spread', 'split_width', 'split_height'}
 
 def scale_parameters(source_size, target_size, parameters: str | None, extra_keys=()) -> tuple[set[str], float, float]:
     if target_size is None and parameters is None:
@@ -140,7 +146,7 @@ def scale_parameters(source_size, target_size, parameters: str | None, extra_key
 def scale_style(settings: Settings, names: set[str], sx: float, sy: float) -> Settings:
     values = {}
     for key in names & SCALE_STYLE_KEYS:
-        factor = sx if key in ('margin_x', 'letter_spacing') else sy if key in ('margin_y', 'line_spacing', 'button_offset_y') else min(sx, sy)
+        factor = sx if key in ('margin_x', 'letter_spacing', 'split_width') else sy if key in ('margin_y', 'line_spacing', 'button_offset_y', 'split_height') else min(sx, sy)
         original = getattr(settings, key)
         value = original * factor
         if not math.isfinite(value):
@@ -783,7 +789,7 @@ def rewrite_txt(source: Path, target: Path, updates: list[dict], *, menu: bool=F
         stream.write((b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + ''.join(result).encode('utf-8'))
     print(f'Created {target} (scaled settings)')
 STYLE_KEYS = {field.name for field in fields(Settings)} - {'canvas_width', 'canvas_height', 'background', 'alpha', 'color_mode'}
-SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode', 'strip_width', 'palette_cycle'}
+SHEET_KEYS = {'texture', 'canvas_width', 'canvas_height', 'colors', 'alpha', 'color_mode', 'strip_width', 'palette_cycle', 'output_mode'}
 
 @dataclass
 class Block:
@@ -822,6 +828,10 @@ def value_for(key: str, value: str, settings: Settings):
     return kind(value)
 
 def validate_style(s: Settings) -> None:
+    if s.packing not in ('none', 'split'):
+        raise ValueError('packing must be none or split')
+    if s.packing == 'split' and min(s.split_width, s.split_height) < 1:
+        raise ValueError('split_width and split_height must be positive')
     for key in ('font_size', 'min_font_size', 'font_scale_x', 'letter_spacing', 'text_blur', 'glow_radius', 'glow_spread', 'glow_strength', 'glow_noise'):
         if not math.isfinite(getattr(s, key)):
             raise ValueError(f'{key} must be finite')
@@ -845,7 +855,7 @@ def validate_style(s: Settings) -> None:
 
 def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_keys: str | None=None, updates: list | None=None) -> Menu:
     defaults = Settings(font_size=15.0, margin_x=0, margin_y=0)
-    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed', 'strip_width': 0, 'palette_cycle': ''}
+    sheet = {'texture': '', 'canvas_width': 512, 'canvas_height': 256, 'colors': 16, 'alpha': 128, 'color_mode': 'indexed', 'strip_width': 0, 'palette_cycle': '', 'output_mode': 'atlas'}
     assigned = set()
     names = set()
     raw_blocks = []
@@ -923,7 +933,7 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
                 settings = defaults if current is None else current['settings']
                 setattr(settings, key, value_for(key, value, settings))
             elif key in SHEET_KEYS and current is None:
-                if key in ('texture', 'color_mode', 'colors', 'palette_cycle'):
+                if key in ('texture', 'color_mode', 'colors', 'palette_cycle', 'output_mode'):
                     sheet[key] = value.strip('"\'')
                 else:
                     sheet[key] = int(value)
@@ -932,6 +942,8 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
             used.add(key)
         except ValueError as exc:
             raise ValueError(f'line {number}: {exc}') from exc
+    if sheet['output_mode'] not in ('atlas', 'separate'):
+        raise ValueError('output_mode must be atlas or separate')
     name = sheet['texture']
     if not name or Path(name).suffix.lower() not in ('', '.nto', '.png'):
         raise ValueError('texture must be a name without an extension, or end in .nto or .png')
@@ -1045,7 +1057,17 @@ def read_text(path: Path, *, contents: str | None=None, canvas_size=None, scale_
 def render_block(block: Block, font_spec, force: bool, button_font_spec=None) -> tuple[Image.Image, float]:
     s = block.settings
     _, _, w, h = block.rect
-    tile = Image.new('RGBA', (w, h))
+    if not block.shape and s.packing == 'split':
+        if w < s.split_width or h < 2 * s.split_height:
+            raise ValueError('rect must fit split_width by 2 * split_height pixels')
+        source = replace(block, rect=(0, 0, 2 * s.split_width, s.split_height), settings=replace(s, packing='none'))
+        tile, size = render_block(source, font_spec, force, button_font_spec)
+        packed = Image.new('RGBA', (w, h))
+        packed.paste(tile.crop((0, 0, s.split_width, s.split_height)), (0, 0))
+        packed.paste(tile.crop((s.split_width, 0, 2 * s.split_width, s.split_height)), (0, s.split_height))
+        packed.info.update(tile.info)
+        return packed, size
+    tile = Image.new('RGBA', (w, h), rgba(s.background))
     size = s.font_size
     if block.shape == 'rectangle':
         tile.paste(rgba(s.color), (0, 0, w, h))
@@ -1330,6 +1352,8 @@ def text_chains(blocks):
         target = by_name.get(key)
         if target is None:
             raise ValueError(f'[{block.name}]: continue_to target {block.continue_to!r} does not exist')
+        if block.settings.packing != 'none' or target.settings.packing != 'none':
+            raise ValueError(f'[{block.name}]: continue_to cannot be combined with packing')
         if block.shape or target.shape:
             raise ValueError(f'[{block.name}]: continue_to requires text records')
         if key in incoming:
@@ -1389,11 +1413,11 @@ def render_text_chain(chain, render):
     return result
 
 
-def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
+def render_menu(menu: Menu, base: Path, force: bool=False, *, fonts=None) -> Image.Image:
     canvas = Image.new('RGBA', (menu.width, menu.height))
     problems = []
     warnings = []
-    fonts = {}
+    fonts = {} if fonts is None else fonts
     fixed_colors = []
     def render_single(block):
         s = block.settings
@@ -1463,6 +1487,79 @@ def render_menu(menu: Menu, base: Path, force: bool=False) -> Image.Image:
     image.info['glow_overflow'] = warnings
     return image
 
+def output_mode(contents):
+    preamble = re.split(r'^\s*\[', contents, maxsplit=1, flags=re.M)[0]
+    modes = re.findall(r'^output_mode\s*=\s*(.*?)\s*$', preamble, re.M)
+    if len(modes) > 1:
+        raise ValueError('repeated setting output_mode')
+    mode = modes[0].strip('"\'') if modes else 'atlas'
+    if mode not in ('atlas', 'separate'):
+        raise ValueError('output_mode must be atlas or separate')
+    return mode
+
+
+def read_batch(path: Path, *, contents=None):
+    defaults = {}
+    entries = []
+    current = None
+    in_text = False
+    names = set()
+    known = STYLE_KEYS | SHEET_KEYS | {'background', 'rect'}
+    contents = path.read_text(encoding='utf-8-sig') if contents is None else contents
+    for number, line in enumerate(contents.splitlines(), 1):
+        header = re.fullmatch(r'\[([^\]]+\.(?:png|dds))\].*', line.strip(), re.IGNORECASE)
+        if header:
+            name = output_name(header[1].strip())
+            name = Path(name).with_suffix('.png').name
+            if name.casefold() in names:
+                raise ValueError(f'line {number}: duplicate output name {name!r}')
+            names.add(name.casefold())
+            current = {'name': name, 'settings': {}, 'lines': []}
+            entries.append(current)
+            in_text = False
+            continue
+        if in_text:
+            current['lines'].append(line)
+            continue
+        if not line.strip() or line.lstrip().startswith(('#', ';')):
+            continue
+        key, sep, value = line.partition('=')
+        key, value = key.strip(), value.strip()
+        if current is not None and (not sep or key == 'text'):
+            in_text = True
+            if key == 'text' and sep:
+                if value:
+                    current['lines'].append(value)
+            else:
+                current['lines'].append(line)
+            continue
+        if not sep or key not in known:
+            raise ValueError(f'line {number}: unknown setting {key!r}')
+        target = defaults if current is None else current['settings']
+        if key in target:
+            raise ValueError(f'line {number}: repeated setting {key}')
+        target[key] = value
+    if not entries:
+        raise ValueError('No [filename.png] blocks found')
+    menus = []
+    for entry in entries:
+        values = {**defaults, **entry['settings']}
+        values.pop('output_mode', None)
+        background_color = values.pop('background', '#00000000')
+        rgba(background_color)
+        width, height = int(values.get('canvas_width', '256')), int(values.get('canvas_height', '128'))
+        rect = values.pop('rect', f'0, 0, {width}, {height}')
+        values.update(texture=entry['name'], canvas_width=str(width), canvas_height=str(height))
+        values.setdefault('colors', '256')
+        text = '\n'.join(entry['lines']).strip('\n')
+        contents = '\n'.join(f'{key} = {value}' for key, value in values.items())
+        contents += f'\n[subtitle]\nrect = {rect}\ntext =\n{text}\n'
+        menu = read_text(path, contents=contents)
+        menu.blocks[0].settings.background = background_color
+        menus.append(menu)
+    return menus
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('source', type=Path, help='UTF-8 menu TXT')
@@ -1478,6 +1575,31 @@ def main() -> None:
                 raise ValueError('--export-txt accepts scaling options and --overwrite; omit rendering options')
         elif args.canvas_width is not None or args.canvas_height is not None or args.auto_scale is not None:
             raise ValueError('scaling command-line options require --export-txt')
+        contents = args.source.read_text(encoding='utf-8-sig')
+        if output_mode(contents) == 'separate':
+            if args.export_txt:
+                raise ValueError('output_mode=separate does not support --export-txt')
+            menus = read_batch(args.source, contents=contents)
+            folder = args.output or args.source.parent
+            for menu in menus:
+                target = folder / menu.filename
+                if target.exists() and (not args.overwrite or not target.is_file()):
+                    raise ValueError(f'output already exists: {target}')
+            images = []
+            fonts = {}
+            for menu in menus:
+                if args.alpha is not None:
+                    if not 0 <= args.alpha <= 255:
+                        raise ValueError('alpha must be between 0 and 255')
+                    menu.alpha = args.alpha
+                images.append(render_menu(menu, args.source.parent, args.force, fonts=fonts))
+            folder.mkdir(parents=True, exist_ok=True)
+            for menu, image in zip(menus, images):
+                target = folder / menu.filename
+                with target.open('wb' if args.overwrite else 'xb') as stream:
+                    image.save(stream, format='PNG', **({'bits': 4 if menu.colors == 16 else 8} if image.mode == 'P' else {}))
+                print(f'Created {target} ({image.width}x{image.height})')
+            return
         updates = [] if args.export_txt else None
         canvas_size = (args.canvas_width, args.canvas_height) if args.export_txt else None
         menu = read_text(args.source, canvas_size=canvas_size, scale_keys=args.auto_scale, updates=updates)

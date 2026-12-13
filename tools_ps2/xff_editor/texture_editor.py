@@ -168,7 +168,7 @@ class TextureDocument:
 
 
 OPTIONS = {
-    'packing': ('none', 'ico'),
+    'packing': ('none', 'split'),
     'align': ('left', 'center', 'right'), 'vertical_align': ('top', 'center', 'bottom'),
     'antialias': ('smooth', 'sharp', 'crisp', 'strong', 'none'), 'glow_mode': ('distance', 'gaussian', 'contour'),
     'line_spacing_mode': ('bounds', 'baseline'), 'overflow': ('error', 'shrink'),
