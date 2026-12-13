@@ -875,13 +875,48 @@ class TextureEditor(ttk.Frame):
         self.message.set(self.owner.error_text(error))
         self.owner.status.set(self.owner.error_text(error))
 
+    def transfer_strip_rect(self, rect, unpack=False):
+        strip = int(self.doc.globals.get('strip_width', '0'))
+        if not strip:
+            return rect
+        width, height = int(self.doc.globals['canvas_width']), int(self.doc.globals['canvas_height'])
+        if strip < 1 or strip > width:
+            raise LayoutError('texture_editor_transfer_dimensions')
+        x, y, w, h = rect
+        if not all(math.isfinite(value) for value in rect) or min(w, h) <= 0:
+            raise LayoutError('texture_editor_transfer_empty')
+        pieces = []
+        source_area = 0
+        for i, left in enumerate(range(0, width, strip)):
+            span = min(strip, width - left)
+            bx, by = (0, i * height) if unpack else (left, 0)
+            x0, y0 = max(x, bx), max(y, by)
+            x1, y1 = min(x + w, bx + span), min(y + h, by + height)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            source_area += (x1 - x0) * (y1 - y0)
+            dx, dy = (left, -i * height) if unpack else (-left, i * height)
+            pieces.append((x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+        if not pieces or not math.isclose(source_area, w * h, rel_tol=1e-7, abs_tol=1e-7):
+            raise LayoutError('texture_editor_transfer_strip_bounds')
+        left = min(piece[0] for piece in pieces)
+        top = min(piece[1] for piece in pieces)
+        right = max(piece[2] for piece in pieces)
+        bottom = max(piece[3] for piece in pieces)
+        if not math.isclose((right - left) * (bottom - top), source_area, rel_tol=1e-7, abs_tol=1e-7):
+            raise LayoutError('texture_editor_transfer_strip_split')
+        return left, top, right - left, bottom - top
+
     def table_to_txt(self):
         self.finish_inline()
         try:
             record, block, (cw, ch), (lw, lh) = self.transfer_context()
             x, y, w, h = record.rect
-            left, top = round(x*cw/lw), round(y*ch/lh)
-            width, height = round((x+w)*cw/lw)-left, round((y+h)*ch/lh)-top
+            strip = int(self.doc.globals.get('strip_width', '0'))
+            pw, ph = (strip, math.ceil(cw / strip) * ch) if strip else (cw, ch)
+            x, y, w, h = self.transfer_strip_rect((x*pw/lw, y*ph/lh, w*pw/lw, h*ph/lh), unpack=True)
+            left, top = round(x), round(y)
+            width, height = round(x+w)-left, round(y+h)-top
             if width <= 0 or height <= 0:
                 raise LayoutError('texture_editor_transfer_empty')
             before = self.doc.snapshot()
@@ -901,7 +936,10 @@ class TextureEditor(ttk.Frame):
             x, y, w, h = self.rect(block)
             if not all(math.isfinite(value) for value in (x,y,w,h)) or min(w,h) <= 0:
                 raise LayoutError('texture_editor_transfer_empty')
-            values = dict(zip(('u', 'v', 'width', 'height'), (x*lw/cw, y*lh/ch, w*lw/cw, h*lh/ch)))
+            x, y, w, h = self.transfer_strip_rect((x, y, w, h))
+            strip = int(self.doc.globals.get('strip_width', '0'))
+            pw, ph = (strip, math.ceil(cw / strip) * ch) if strip else (cw, ch)
+            values = dict(zip(('u', 'v', 'width', 'height'), (x*lw/pw, y*lh/ph, w*lw/pw, h*lh/ph)))
             if all(record.value(key) == value for key, value in values.items()):
                 return
             group = self.owner.create_edit(record)
