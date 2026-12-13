@@ -123,6 +123,8 @@ class TextureDocument:
             return Image.new('RGBA', (int(self.globals['canvas_width']), int(self.globals['canvas_height'])))
         contents = re.sub(r'^mipmaps = .*$', '', self.txt(), flags=re.M)
         menu = renderer().read_text(base / 'texture.txt', contents=contents)
+        if preview:
+            menu.strip_width = 0
         image = renderer().render_menu(menu, base, True)
         alpha = int(self.globals['alpha'])
         if preview:
@@ -1189,11 +1191,21 @@ class TextureEditor(ttk.Frame):
             width, height = int(self.doc.globals['canvas_width']), int(self.doc.globals['canvas_height'])
             if not (0 < width <= 8192 and 0 < height <= 8192):
                 return
-            key = (width, height, id(self.source), id(self.result), self.mode.get(), self.opacity.get())
+            strip_width = int(self.doc.globals.get('strip_width', '0'))
+            key = (width, height, strip_width, id(self.source), id(self.result), self.mode.get(), self.opacity.get())
             if key != getattr(self, '_composite_key', None):
                 bg = Image.new('RGBA', (width, height), '#666666')
                 original = self.source
-                if original is not None and original.size != bg.size:
+                if original is not None and strip_width:
+                    packed_size = (strip_width, math.ceil(width / strip_width) * height)
+                    if original.size != packed_size:
+                        original = original.resize(packed_size, Image.Resampling.BILINEAR)
+                    unpacked = Image.new('RGBA', (width, height))
+                    for i, left in enumerate(range(0, width, strip_width)):
+                        right = min(left + strip_width, width)
+                        unpacked.paste(original.crop((0, i * height, right - left, (i + 1) * height)), (left, 0))
+                    original = unpacked
+                elif original is not None and original.size != bg.size:
                     original = original.resize(bg.size, Image.Resampling.BILINEAR)
                 if self.mode.get() != self.view_values[0] and original is not None:
                     original = original.copy()
@@ -1206,7 +1218,7 @@ class TextureEditor(ttk.Frame):
                 self._composite_key = key
             self.canvas.configure(scrollregion=(0, 0, width*self.zoom+2*self.origin, height*self.zoom+2*self.origin))
             self.draw_picture(self._composite)
-            frame_key = (id(self.frame_records), width, height, self.zoom, self.frames.get())
+            frame_key = (id(self.frame_records), width, height, strip_width, self.zoom, self.frames.get())
             if frame_key != getattr(self, '_frame_key', None):
                 self.canvas.delete('table_frames')
                 if self.frames.get():
@@ -1299,10 +1311,22 @@ class TextureEditor(ttk.Frame):
     def frames_for_canvas(self):
         if self.source is None:
             return self.frame_records
-        sx = int(self.doc.globals['canvas_width']) / self.source.width
-        sy = int(self.doc.globals['canvas_height']) / self.source.height
-        return [((round(x*sx), round(y*sy), round((x+w)*sx)-round(x*sx), round((y+h)*sy)-round(y*sy)), name)
-                for (x,y,w,h),name in self.frame_records]
+        width, height = int(self.doc.globals['canvas_width']), int(self.doc.globals['canvas_height'])
+        strip_width = int(self.doc.globals.get('strip_width', '0'))
+        if not strip_width:
+            sx, sy = width / self.source.width, height / self.source.height
+            return [((round(x*sx), round(y*sy), round((x+w)*sx)-round(x*sx), round((y+h)*sy)-round(y*sy)), name) for (x,y,w,h),name in self.frame_records]
+        sx = strip_width / self.source.width
+        sy = math.ceil(width / strip_width) * height / self.source.height
+        frames = []
+        for (x, y, w, h), name in self.frame_records:
+            for i, left in enumerate(range(0, width, strip_width)):
+                x0, x1 = max(0, x * sx), min(strip_width, width - left, (x + w) * sx)
+                y0, y1 = max(i * height, y * sy), min((i + 1) * height, (y + h) * sy)
+                if x1 > x0 and y1 > y0:
+                    rect = (round(left + x0), round(y0 - i * height), round(x1) - round(x0), round(y1) - round(y0))
+                    frames.append((rect, name))
+        return frames
 
     def sync_frames(self):
         project = self.owner.project
@@ -1327,6 +1351,7 @@ class TextureEditor(ttk.Frame):
         if self.result is None or Path(self.doc.globals.get('texture', '')).stem.casefold() != Path(name).stem.casefold():
             return None
         image = self.result.copy()
+        image = renderer().pack_strips(image, int(self.doc.globals.get('strip_width', '0')))
         image.info['logical_size'] = self.source_logical_size or image.size
         image.info['alpha_normalized'] = True
         return image
@@ -1565,7 +1590,12 @@ class TextureEditor(ttk.Frame):
                 document = TextureDocument.from_txt(path.read_text(encoding='utf-8-sig'))
                 document.layers[0]['name'] = self.t('default_layer')
                 self.base, self.txt_path = path.parent, path
+                if self.source_path and self.source_path.stem.casefold() != Path(document.globals.get('texture', '')).stem.casefold():
+                    self.source = self.source_path = self.source_logical_size = None
+                    self.frame_records = []
             self.finish_inline()
+            self.cancel_drawing()
+            self.result = None
             self.doc = document
             self.global_baseline = dict(self.doc.globals)
             self.layer_index, self.block_index = 0, None
@@ -1574,6 +1604,7 @@ class TextureEditor(ttk.Frame):
             self.saved = self.doc.snapshot()
             self.dirty = False
             self.refresh()
+            self.after_idle(self.fit)
         except (OSError,ValueError,KeyError,TypeError) as error:
             self.message.set(self.owner.error_text(error))
 
