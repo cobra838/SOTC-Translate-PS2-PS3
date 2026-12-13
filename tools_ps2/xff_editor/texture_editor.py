@@ -1206,6 +1206,8 @@ class TextureEditor(ttk.Frame):
         try:
             self.result = future.result()
             self.show_problems(self.result)
+            if self.owner.creator_atlas_var.get():
+                self.owner.prepare_image()
             preview = getattr(self.owner, '_menu_preview_instance', None)
             if preview is not None and preview.winfo_exists() and preview.use_texture_editor.get():
                 preview.schedule_render()
