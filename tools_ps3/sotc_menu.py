@@ -9,6 +9,9 @@ mipmaps: number of levels including the base. Omitted means a full chain.
 --png writes a base-level PNG preview instead of DDS.
 --alpha N overrides TXT alpha (0..255).
 PNG alpha 255 becomes DDS alpha 1.0 and CTXR alpha 128.
+output_mode = separate creates one texture per [filename.png] or [filename.dds] block.
+packing = none draws the complete text on the final canvas without splitting.
+Alignment, margins, fonts and effects use the shared renderer settings.
 --overwrite replaces output. --force allows text clipping.
 --export-txt writes scaled settings without rendering.
 """
@@ -81,38 +84,53 @@ def main() -> int:
                 except ValueError:
                     raise ValueError(f'line {index + 1}: mipmaps must be an integer') from None
                 lines[index] = ''
+        contents = '\n'.join(lines)
+        separate = menu_renderer.output_mode(contents) == 'separate'
         updates = [] if args.export_txt else None
         canvas_size = (args.canvas_width, args.canvas_height) if args.export_txt else None
-        menu = menu_renderer.read_text(args.source, contents='\n'.join(lines), canvas_size=canvas_size, scale_keys=args.auto_scale, updates=updates)
+        if separate:
+            if args.export_txt:
+                raise ValueError('output_mode=separate does not support --export-txt')
+            menus = menu_renderer.read_batch(args.source, contents=contents)
+        else:
+            menus = [menu_renderer.read_text(args.source, contents=contents, canvas_size=canvas_size, scale_keys=args.auto_scale, updates=updates)]
         if args.export_txt:
             menu_renderer.rewrite_txt(args.source, args.export_txt, updates, menu=True, overwrite=args.overwrite)
             return 0
-        if args.alpha is not None:
-            if not 0 <= args.alpha <= 255:
-                raise ValueError('alpha must be between 0 and 255')
-            menu.alpha = args.alpha
-        count = args.mipmaps if args.mipmaps is not None else mipmaps
-        if count is None:
-            count = max(menu.width, menu.height).bit_length()
-        if not args.png:
-            linear = bool(menu.width & (menu.width - 1) or menu.height & (menu.height - 1))
-            ico_ctxr.dimensions(menu.width, menu.height, count, linear=linear)
-            if linear and count != 1:
-                raise ValueError('non-power-of-two images require mipmaps = 1')
         folder = args.output or args.source.parent
-        target = folder / Path(menu.filename).with_suffix('.png' if args.png else '.dds')
-        if target.exists() and (not args.overwrite or not target.is_file()):
-            raise ValueError(f'output already exists: {target}. Use --overwrite')
-        canvas = menu_renderer.render_menu(menu, args.source.parent, args.force)
-        data = None if args.png else encode_menu_dds(canvas, count)
+        plans = []
+        for menu in menus:
+            if args.alpha is not None:
+                if not 0 <= args.alpha <= 255:
+                    raise ValueError('alpha must be between 0 and 255')
+                menu.alpha = args.alpha
+            count = args.mipmaps if args.mipmaps is not None else mipmaps
+            if count is None:
+                count = max(menu.width, menu.height).bit_length()
+            if not args.png:
+                linear = bool(menu.width & (menu.width - 1) or menu.height & (menu.height - 1))
+                ico_ctxr.dimensions(menu.width, menu.height, count, linear=linear)
+                if linear and count != 1:
+                    raise ValueError('non-power-of-two images require mipmaps = 1')
+            target = folder / Path(menu.filename).with_suffix('.png' if args.png else '.dds')
+            if target.exists() and (not args.overwrite or not target.is_file()):
+                raise ValueError(f'output already exists: {target}. Use --overwrite')
+            plans.append((menu, target, count))
+        results = []
+        fonts = {}
+        for menu, target, count in plans:
+            canvas = menu_renderer.render_menu(menu, args.source.parent, args.force, fonts=fonts)
+            data = None if args.png else encode_menu_dds(canvas, count)
+            results.append((menu, target, count, canvas if args.png else None, data))
         folder.mkdir(parents=True, exist_ok=True)
-        with target.open('wb' if args.overwrite else 'xb') as stream:
-            if args.png:
-                canvas.save(stream, format='PNG', **({'bits': 4 if menu.colors == 16 else 8} if canvas.mode == 'P' else {}))
-            else:
-                stream.write(data)
-        detail = 'PNG' if args.png else f'DDS RGBA16_FLOAT, {count} levels'
-        print(f'Created {target} ({menu.width}x{menu.height}, {detail})')
+        for menu, target, count, canvas, data in results:
+            with target.open('wb' if args.overwrite else 'xb') as stream:
+                if args.png:
+                    canvas.save(stream, format='PNG', **({'bits': 4 if menu.colors == 16 else 8} if canvas.mode == 'P' else {}))
+                else:
+                    stream.write(data)
+            detail = 'PNG' if args.png else f'DDS RGBA16_FLOAT, {count} levels'
+            print(f'Created {target} ({menu.width}x{menu.height}, {detail})')
         return 0
     except (OSError, ValueError) as exc:
         print(f'Error: {exc}', file=sys.stderr)
