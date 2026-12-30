@@ -39,7 +39,12 @@ min_font_size = 13.5
 rect = 0, 0, 213, 28
 margin_x = 7
 margin_y = 7
-glow_radius = 4.75
+glow_radius = 1.8
+glow_mode = gaussian
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 (высокий уровень сложности)
 
@@ -47,7 +52,12 @@ text =
 rect = 214, 0, 115, 28
 margin_x = 7
 margin_y = 7
-glow_radius = 4.75
+glow_radius = 1.8
+glow_mode = gaussian
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Загрузить игру
 
@@ -55,7 +65,12 @@ text =
 rect = 330, 0, 89, 28
 margin_x = 7
 margin_y = 7
-glow_radius = 4.75
+glow_radius = 1.8
+glow_mode = gaussian
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Новая игра
 
@@ -63,7 +78,12 @@ text =
 rect = 420, 0, 89, 28
 margin_x = 7
 margin_y = 7
-glow_radius = 4.75
+glow_radius = 1.8
+glow_mode = gaussian
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Параметры
 

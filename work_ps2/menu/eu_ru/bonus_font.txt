@@ -43,9 +43,12 @@ embedded_color = false
 rect = 0, 0, 206, 28
 margin_x = 7
 margin_y = 7
-glow_mode = contour
-glow_radius = 5.25
-glow_strength = 0.73
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Доп. материалы
 
@@ -53,9 +56,12 @@ text =
 rect = 0, 29, 100, 28
 margin_x = 7
 margin_y = 7
-glow_mode = contour
-glow_radius = 5.25
-glow_strength = 0.73
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Трейлер ICO
 
@@ -78,9 +84,12 @@ text =
 rect = 0, 64, 129, 28
 margin_x = 7
 margin_y = 7
-glow_mode = contour
-glow_radius = 5.25
-glow_strength = 0.73
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 О создании игры
 
@@ -103,9 +112,12 @@ text =
 rect = 0, 97, 66, 28
 margin_x = 7
 margin_y = 7
-glow_mode = contour
-glow_radius = 5.25
-glow_strength = 0.73
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Галерея
 
@@ -238,4 +250,3 @@ margin_x = 1
 margin_y = 1
 text =
 Нет
-

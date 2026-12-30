@@ -181,11 +181,12 @@ font_size = 13
 font_scale_x = 104
 margin_x = 8
 margin_y = 6
-glow_mode = contour
-glow_radius = 4.75
-glow_spread = 0
-glow_strength = 0.51
-glow_noise = 0
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 New Game
 
@@ -195,11 +196,12 @@ font_size = 13
 font_scale_x = 100
 margin_x = 8
 margin_y = 6
-glow_mode = contour
-glow_radius = 4.75
-glow_spread = 0
-glow_strength = 0.51
-glow_noise = 0
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Load Game
 
@@ -209,11 +211,12 @@ font_size = 13
 font_scale_x = 96
 margin_x = 9
 margin_y = 6
-glow_mode = contour
-glow_radius = 4.75
-glow_spread = 0
-glow_strength = 0.51
-glow_noise = 0
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Options
 
@@ -223,11 +226,12 @@ font_size = 12.25
 font_scale_x = 107
 margin_x = 6
 margin_y = 6
-glow_mode = contour
-glow_radius = 4.75
-glow_spread = 0
-glow_strength = 0.51
-glow_noise = 0
+glow_mode = gaussian
+glow_radius = 1.8
+glow_spread = 1
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 (Hard Mode)
 

@@ -107,10 +107,12 @@ font_size = 14
 font_scale_x = 98
 margin_x = 26
 margin_y = 9
-glow_mode = distance
-glow_radius = 5
+glow_mode = gaussian
+glow_radius = 1.8
 glow_spread = 1
-glow_strength = 0.7
+glow_strength = 2.4
+glow_noise = 30
+glow_color = #000000E0
 text =
 Game Over
 
