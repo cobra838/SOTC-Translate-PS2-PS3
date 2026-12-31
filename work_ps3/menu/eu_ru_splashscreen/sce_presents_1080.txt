@@ -1,0 +1,43 @@
+texture = sce_presents_1080
+canvas_width = 1920
+canvas_height = 1080
+mipmaps = 1
+alpha = 255
+color_mode = rgba
+
+font = Arial
+font_size = 63.75
+font_scale_x = 99.54
+bold = false
+italic = false
+color = #D2D2D2FF
+align = center
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+wrap = false
+overflow = error
+debug_bounds = false
+
+[background]
+rect = 0, 0, 1920, 1080
+shape = rectangle
+color = #000000FF
+
+[company]
+rect = 192, 475, 1536, 75
+margin_x = 2
+text =
+Sony Computer Entertainment
+
+[presents]
+rect = 192, 547, 1536, 60
+font_size = 44.5
+font_scale_x = 104.71
+margin_x = 2
+text =
+представляет

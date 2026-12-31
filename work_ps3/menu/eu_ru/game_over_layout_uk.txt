@@ -1,0 +1,122 @@
+texture = game_over_layout_uk
+canvas_width = 512
+canvas_height = 512
+alpha = 255
+color_mode = rgba
+colors = 16
+
+font = Palatino Linotype
+font_size = 28
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = right
+
+vertical_align = center
+margin_x = 4
+margin_y = 0
+
+line_spacing = 5
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+glow_mode = gaussian
+glow_radius = 1.6
+glow_spread = 1
+glow_strength = 2.2
+glow_noise = 20
+glow_color = #0000005C
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+strip_width = 0
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_28]
+rect = 0, 274, 260, 62
+text =
+Сброс камеры
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_24]
+rect = 0, 104, 320, 40
+text =
+Управление конем
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_30]
+rect = 0, 336, 260, 40
+text =
+Масштаб камеры
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_23]
+rect = 0, 200, 260, 74
+margin_y = -4
+vertical_align = center
+text =
+Колосс (обзор)
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_29]
+rect = 0, 424, 512, 40
+align = center
+margin_x = 0
+text =
+Сброс к значениям по умолчанию
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_35]
+rect = 260, 200, 252, 40
+text =
+Действие
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_34]
+rect = 276, 144, 236, 40
+margin_y = -4
+text =
+Атака
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_33]
+rect = 260, 302, 236, 40
+margin_y = -4
+text =
+Схватить
+
+[UK_OPTIONS_LAYOUT_BUTTON_CONFIG_36]
+rect = 260, 240, 236, 62
+text =
+Прыжок
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_4]
+rect = 0, 464, 124, 40
+align = left
+margin_x = 3
+margin_y = 3
+text =
+Еще раз
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_3]
+rect = 0, 376, 124, 40
+align = left
+text =
+Выйти
+
+[UK_GAME_OVER_LAYOUT_GAME_OVER_1]
+rect = 0, 144, 276, 56
+align = center
+margin_y = -7
+text =
+Игра окончена
+
+[UK_GAME_OVER_LAYOUT_GAME_END_ALERT_10]
+rect = 0, 40, 508, 64
+align = center
+margin_x = 0
+vertical_align = center
+margin_y = 0
+font_size = 24
+letter_spacing = -1
+text =
+Хотите выйти и вернуться на главный экран?

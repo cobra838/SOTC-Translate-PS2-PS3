@@ -1,0 +1,201 @@
+texture = load_title_font2_uk
+canvas_width = 512
+canvas_height = 512
+alpha = 255
+color_mode = rgba
+
+font = Palatino Linotype
+font_size = 24
+font_scale_x = 100
+bold = true
+italic = false
+
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+
+vertical_align = center
+margin_x = 5
+margin_y = 0
+
+line_spacing = 5
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+glow_mode = gaussian
+glow_radius = 1.6
+glow_spread = 1
+glow_strength = 2.2
+glow_noise = 20
+glow_color = #0000005C
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+strip_width = 0
+
+[UK_LOAD_SEQUENCE_LAYOUT_MAMOCA_EJECT_ALERT_10]
+rect = 0, 4, 260, 36
+text =
+Загрузка данных...
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_3]
+rect = 0, 64, 400, 36
+margin_y = 3
+text =
+Новая игра
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT2_1]
+rect = 0, 104, 512, 36
+margin_y = 3
+text =
+Новая игра (высокий уровень сложности)
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_2]
+rect = 0, 144, 400, 36
+margin_y = 3
+text =
+Загрузить игру
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_1]
+rect = 0, 184, 400, 36
+margin_y = 3
+text =
+Параметры
+
+[UK_LOAD_SEQUENCE_LAYOUT_SAVEDATA_NOTHING_10]
+rect = 0, 280, 512, 90
+align = center
+font_size = 25
+text =
+Сохраненные данные
+Shadow of the Colossus не обнаружены.
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_16]
+rect = 0, 380, 512, 60
+align = center
+font_size = 22.7
+margin_y = -5
+margin_x = 0
+text =
+Вы уверены, что хотите загрузить эту игру?
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_19]
+rect = 72, 450, 130, 40
+align = center
+margin_x = 0
+text =
+Да
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_18]
+rect = 348, 450, 130, 40
+align = center
+margin_y = -2
+margin_x = 0
+text =
+Нет
+
+[UK_LOAD_SEQUENCE_LAYOUT_DATALOAD_ALERT_17]
+rect = 481, 0, 24, 28
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222.........
+.2222223333222222.......
+222247544754352222......
+2222677aa9a87632222.....
+22279abcbccb99533222....
+2248acddddddcba763222...
+2348bc11111eecaa563222..
+237acd111111feda8863222.
+238ace1111111efdb986222.
+237acf11111111ffcb854322
+248adf111111111fecb87322
+348adf1111111111fdba7322
+347bde11111111111dca6722
+348adf111111111111db8422
+348bdf111111111111db9622
+349adf11111111111dcb7322
+346bdf1111111111fdca5422
+248bcf111111111fecb93222
+237acf11111111efcb853322
+237ace1111111ffcb983222.
+2369cd111111fecb9763222.
+238abd11111eecb9543222..
+2246abdddddcbb9853222...
+222889bbccbb99843222....
+222445999aa96733222.....
+222233738877752222......
+.2222223333222222.......
+..2222222222222.........
+
+[UK_TITLE_LAYOUT_TITLE_LAYOUT_7]
+rect = 358, 248, 24, 28
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222.........
+.2222223333222222.......
+222247544754352222......
+2222677aa9a87632222.....
+22279abcbccb99533222....
+2248acddddddcba763222...
+2348bc11111eecaa563222..
+237acd111111feda8863222.
+238ace1111111efdb986222.
+237acf11111111ffcb854322
+248adf111111111fecb87322
+348adf1111111111fdba7322
+347bde11111111111dca6722
+348adf111111111111db8422
+348bdf111111111111db9622
+349adf11111111111dcb7322
+346bdf1111111111fdca5422
+248bcf111111111fecb93222
+237acf11111111efcb853322
+237ace1111111ffcb983222.
+2369cd111111fecb9763222.
+238abd11111eecb9543222..
+2246abdddddcbb9853222...
+222889bbccbb99843222....
+222445999aa96733222.....
+222233738877752222......
+.2222223333222222.......
+..2222222222222.........
+
+[atlas_456_220_24_28]
+rect = 456, 220, 24, 28
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222.........
+.2222223333222222.......
+222247544754352222......
+2222677aa9a87632222.....
+22279abcbccb99533222....
+2248acddddddcba763222...
+2348bc11111eecaa563222..
+237acd111111feda8863222.
+238ace1111111efdb986222.
+237acf11111111ffcb854322
+248adf111111111fecb87322
+348adf1111111111fdba7322
+347bde11111111111dca6722
+348adf111111111111db8422
+348bdf111111111111db9622
+349adf11111111111dcb7322
+346bdf1111111111fdca5422
+248bcf111111111fecb93222
+237acf11111111efcb853322
+237ace1111111ffcb983222.
+2369cd111111fecb9763222.
+238abd11111eecb9543222..
+2246abdddddcbb9853222...
+222889bbccbb99843222....
+222445999aa96733222.....
+222233738877752222......
+.2222223333222222.......
+..2222222222222.........

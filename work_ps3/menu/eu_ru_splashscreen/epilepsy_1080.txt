@@ -1,0 +1,74 @@
+texture = epilepsy_1080
+canvas_width = 1920
+canvas_height = 1080
+mipmaps = 1
+alpha = 255
+color_mode = rgba
+
+font = Arial
+font_size = 43.75
+font_scale_x = 110.07
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+glow_radius = 0
+wrap = false
+overflow = error
+debug_bounds = false
+
+[background]
+rect = 0, 0, 1920, 1080
+shape = rectangle
+color = #000000FF
+
+[warning]
+rect = 192, 265, 1536, 150
+font = Arial Black
+font_size = 143.25
+font_scale_x = 112.94
+margin_x = -20
+text =
+ВНИМАНИЕ:
+
+[warning_line_1]
+rect = 192, 438, 1536, 60
+margin_x = -15
+text =
+ЕСЛИ У ВАС БЫЛИ ПРИСТУПЫ ЭПИЛЕПСИИ ИЛИ
+
+[warning_line_2]
+rect = 192, 512, 1536, 60
+margin_x = -15
+text =
+СУДОРОГИ, ПЕРЕД ИГРОЙ ОБРАТИТЕСЬ К ВРАЧУ.
+
+[warning_line_3]
+rect = 192, 586, 1536, 60
+margin_x = -15
+text =
+НЕКОТОРЫЕ ИЗОБРАЖЕНИЯ МОГУТ ВЫЗВАТЬ ПРИСТУП
+
+[warning_line_4]
+rect = 192, 660, 1536, 60
+margin_x = -15
+text =
+ДАЖЕ ПРИ ОТСУТСТВИИ ТАКИХ СЛУЧАЕВ В ПРОШЛОМ.
+
+[warning_line_5]
+rect = 192, 734, 1536, 60
+margin_x = -15
+text =
+ПЕРЕД ИСПОЛЬЗОВАНИЕМ ПРОЧТИТЕ РУКОВОДСТВО,
+
+[warning_line_6]
+rect = 192, 808, 1536, 60
+margin_x = -15
+text =
+ПРИЛАГАЕМОЕ К ВАШЕЙ СИСТЕМЕ PS3™.

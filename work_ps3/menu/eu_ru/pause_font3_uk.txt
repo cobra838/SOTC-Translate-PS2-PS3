@@ -1,0 +1,283 @@
+texture = pause_font3_uk
+canvas_width = 1024
+canvas_height = 1024
+alpha = 255
+color_mode = rgba
+
+font = Palatino Linotype
+font_size = 28
+font_scale_x = 100
+bold = true
+italic = false
+antialias = smooth
+
+color = #FFFFFFFF
+align = left
+vertical_align = center
+margin_x = 4
+margin_y = 0
+line_spacing = 5
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+glow_mode = gaussian
+glow_radius = 1.6
+glow_spread = 1
+glow_strength = 2.2
+glow_noise = 20
+glow_color = #0000005C
+
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_10]
+rect = 0, 56, 540, 72
+align = center
+margin_x = 0
+text =
+Хотите выйти из игры?
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_1]
+rect = 4, 128, 360, 36
+text =
+Шаманская маска
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_2]
+rect = 4, 164, 360, 36
+text =
+Свистящая стрела
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_3]
+rect = 4, 200, 360, 36
+text =
+Маска Силы
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_4]
+rect = 4, 236, 360, 36
+text =
+Гарпун Грома
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_5]
+rect = 4, 272, 360, 36
+text =
+Маска Могущества
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_6]
+rect = 4, 308, 360, 36
+text =
+Глаз колосса
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_7]
+rect = 4, 344, 360, 36
+text =
+Маска титанов
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_8]
+rect = 4, 380, 372, 36
+text =
+Карта плодовых деревьев
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_9]
+rect = 4, 416, 360, 36
+text =
+Шаманский плащ
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_10]
+rect = 4, 452, 444, 36
+text =
+Камень обнаружения ящериц
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_11]
+rect = 4, 488, 360, 36
+text =
+Плащ Мощи
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_12]
+rect = 4, 524, 360, 36
+text =
+Меч Солнца
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_13]
+rect = 4, 560, 360, 36
+text =
+Накидка Отчаяния
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_14]
+rect = 4, 596, 360, 36
+text =
+Плащ Обмана
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_15]
+rect = 4, 632, 360, 36
+text =
+Вспыхивающая стрела
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP1_16]
+rect = 4, 668, 360, 36
+text =
+Меч королевы
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_12]
+rect = 0, 736, 260, 40
+text =
+Настройки
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_13]
+rect = 4, 984, 260, 40
+text =
+Выйти из игры
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_11]
+rect = 412, 984, 160, 40
+text =
+Предметы
+
+[UK_REPLAY_MODE_PAUSE_REPLAY_PAUSE_ADD_ITEM_11]
+rect = 628, 984, 160, 40
+text =
+Предметы
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_14]
+rect = 4, 836, 560, 44
+align = right
+button_font = ../../fonts/button_icon_set/SOTCPS3ButtonsColor.ttf
+button_font_size = 42.6666666667
+text =
+{Analog} Левый стик = Карта: перемещение
+
+[UK_PAUSE_SEQUENCE_LAYOUT_MENU_LIST_ADD_ITEM_15]
+rect = 4, 888, 600, 44
+align = right
+button_font = ../../fonts/button_icon_set/SOTCPS3ButtonsColor.ttf
+button_font_size = 42.6666666667
+text =
+{Analog} Правый стик = Приблизить/отдалить
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_1]
+rect = 40, 932, 180, 40
+align = right
+button_font = ../../fonts/button_icon_set/SOTCPS3ButtonsColor.ttf
+button_font_size = 42.6666666667
+text =
+{Triangle} = Назад
+
+[UK_LOAD_SEQUENCE_LAYOUT_BUTTON_MANUAL_2]
+rect = 220, 932, 300, 40
+align = right
+button_font = ../../fonts/button_icon_set/SOTCPS3ButtonsColor.ttf
+button_font_size = 42.6666666667
+text =
+{Cross} = Подтвердить
+
+[UK_PAUSE_SEQUENCE_LAYOUT_GAMEEND_ALERT_11]
+rect = 350, 13, 24, 28
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222.........
+.2222223333222222.......
+222247544754352222......
+2222677aa9a87632222.....
+22279abcbccb99533222....
+2248acddddddcba763222...
+2348bc11111eecaa563222..
+237acd111111feda8863222.
+238ace1111111efdb986222.
+237acf11111111ffcb854322
+248adf111111111fecb87322
+348adf1111111111fdba7322
+347bde11111111111dca6722
+348adf111111111111db8422
+348bdf111111111111db9622
+349adf11111111111dcb7322
+346bdf1111111111fdca5422
+248bcf111111111fecb93222
+237acf11111111efcb853322
+237ace1111111ffcb983222.
+2369cd111111fecb9763222.
+238abd11111eecb9543222..
+2246abdddddcbb9853222...
+222889bbccbb99843222....
+222445999aa96733222.....
+222233738877752222......
+.2222223333222222.......
+..2222222222222.........
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP0_1]
+rect = 640, 704, 32, 32
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222222222222222222..
+.222333333333333333333333333222.
+22235777777777777777777777753222
+22368aaaaaaaaaaaaaaaaaaaaaa86322
+2358acccccccccccccccccccccca8532
+237acdeeeeeeeeeeeeeeeeeeeedca732
+237ace11111111111111111111eca732
+237ace11111111111111111111eca732
+237ace11eeeeeeeeeeeeeeee11eca732
+237ace11ecccccccccccccce11eca732
+237ace11ecaaaaaaaaaaaace11eca732
+237ace11eca7777777777ace11eca732
+237ace11eca7333333337ace11eca732
+237ace11eca7322222237ace11eca732
+237ace11eca7322222237ace11eca732
+237ace11eca7322..2237ace11eca732
+237ace11eca7322..2237ace11eca732
+237ace11eca7322222237ace11eca732
+237ace11eca7322222237ace11eca732
+237ace11eca7333333337ace11eca732
+237ace11eca7777777777ace11eca732
+237ace11ecaaaaaaaaaaaace11eca732
+237ace11ecccccccccccccce11eca732
+237ace11eeeeeeeeeeeeeeee11eca732
+237ace11111111111111111111eca732
+237ace11111111111111111111eca732
+237acdeeeeeeeeeeeeeeeeeeeedca732
+2358acccccccccccccccccccccca8532
+22368aaaaaaaaaaaaaaaaaaaaaa86322
+22235777777777777777777777753222
+.222333333333333333333333333222.
+..2222222222222222222222222222..
+
+[UK_PAUSE_SEQUENCE_LAYOUT_ITEM_CHECKBOX_SP0_2]
+rect = 704, 704, 32, 32
+shape = bitmap
+pixel_palette = #00000000; #FFFFFFFF; #00000002; #00000004; #00000006; #00000008; #0000000A; #0000000D; #00000011; #00000018; #0000001E; #00000029; #0000003A; #00000047; #00000053; #0000005A
+pixels =
+..2222222222222222222222222222..
+.222333333333333333333333333222.
+22235777777777777777777777753222
+22368aaaaaaaaaaaaaaaaaaaaaa86322
+2358acccccccccccccccccccccca8532
+237acdeeeeeeeeeeeeeeeeeeeedca732
+237ace11111111111111111111eca732
+237ace11111111111111111111eca732
+237ace1111eeeeeeeeeeee1111eca732
+237ace11111edccccccde11111eca732
+237ace11e111edcaacde111e11eca732
+237ace11ee111edccde111ee11eca732
+237ace11ede111edde111ede11eca732
+237ace11ecde111ee111edce11eca732
+237ace11eccde111111edcce11eca732
+237ace11ecacde1111edcace11eca732
+237ace11ecacde1111edcace11eca732
+237ace11eccde111111edcce11eca732
+237ace11ecde111ee111edce11eca732
+237ace11ede111edde111ede11eca732
+237ace11ee111edccde111ee11eca732
+237ace11e111edcaacde111e11eca732
+237ace11111edccccccde11111eca732
+237ace1111eeeeeeeeeeee1111eca732
+237ace11111111111111111111eca732
+237ace11111111111111111111eca732
+237acdeeeeeeeeeeeeeeeeeeeedca732
+2358acccccccccccccccccccccca8532
+22368aaaaaaaaaaaaaaaaaaaaaa86322
+22235777777777777777777777753222
+.222333333333333333333333333222.
+..2222222222222222222222222222..

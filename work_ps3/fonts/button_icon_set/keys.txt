@@ -1,0 +1,26 @@
+SOTC PS3 Buttons Color
+
+Клавиши и Unicode-коды совпадают с PS2-шрифтом.
+L3 и R3 включают стик и надпись.
+
+Клавиша — Unicode — Значок
+1 — U+E000 — L1
+2 — U+E001 — L2
+3 — U+E002 — R1
+4 — U+E003 — R2
+T — U+E004 — Triangle
+O — U+E005 — Circle
+X — U+E006 — Cross
+Q — U+E007 — Square
+A — U+E008 — Analog
+P — U+E009 — Start
+S — U+E00A — Select
+D — U+E00B — Dpad
+U — U+E00C — DpadUp
+L — U+E00D — DpadLeft
+V — U+E00E — DpadDown
+R — U+E00F — DpadRight
+5 — U+E010 — L3
+6 — U+E011 — R3
+
+Цветной TTF: COLR/CPAL.

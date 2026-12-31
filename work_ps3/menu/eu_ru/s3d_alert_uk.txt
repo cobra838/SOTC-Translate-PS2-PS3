@@ -1,0 +1,206 @@
+texture = s3d_alert_uk
+canvas_width = 512
+canvas_height = 512
+mipmaps = 1
+alpha = 255
+color_mode = rgba
+
+font = Times New Roman
+font_size = 30
+font_scale_x = 100
+bold = false
+italic = false
+color = #FFFFFFFF
+align = center
+vertical_align = top
+margin_x = 0
+margin_y = 0
+line_spacing = 0
+letter_spacing = 0
+outline_width = 0
+outline_color = #000000FF
+glow_radius = 0
+glow_color = #000000C0
+wrap = false
+overflow = error
+min_font_size = 1
+debug_bounds = false
+
+[title]
+rect = 0, 120, 512, 48
+font_size = 34.8
+font_scale_x = 62.6
+color = #FFFFFFFF
+margin_x = 0
+margin_y = 11
+text =
+Стереоскопическое 3D
+
+[change_mode]
+rect = 0, 192, 512, 84
+font_size = 35.7
+font_scale_x = 60.68
+color = #FFFFFFFF
+margin_x = 0
+margin_y = 11
+line_spacing = 3
+text =
+Переключиться в режим
+стереоскопического 3D?
+
+[keep_settings]
+rect = 0, 310, 512, 82
+font_size = 35.7
+font_scale_x = 60.68
+color = #FFFFFFFF
+margin_x = 0
+margin_y = 11
+line_spacing = 3
+text =
+Включен режим стереоскопического 3D.
+Сохранить эти настройки?
+
+[yes]
+rect = 32, 444, 88, 40
+font_size = 35.9
+font_scale_x = 63.93
+color = #FFFFFFFF
+margin_x = 0
+margin_y = 8
+text =
+Да
+
+[no]
+rect = 120, 444, 80, 40
+font_size = 37.9
+font_scale_x = 62.22
+color = #FFFFFFFF
+margin_x = -2
+margin_y = 9
+text =
+Нет
+
+[timer_background]
+rect = 298, 414, 88, 42
+shape = rectangle
+color = #000000FF
+
+[timer_frame_top]
+rect = 298, 414, 85, 3
+shape = rectangle
+color = #FFFFFFFF
+
+[timer_frame_left]
+rect = 298, 417, 3, 36
+shape = rectangle
+color = #FFFFFFFF
+
+[timer_frame_right]
+rect = 383, 414, 3, 39
+shape = rectangle
+color = #AFAEAEFF
+
+[timer_frame_bottom]
+rect = 298, 453, 88, 3
+shape = rectangle
+color = #AFAEAEFF
+
+[digit_0]
+rect = 212, 466, 30, 38
+font_size = 34.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -1
+margin_y = 6
+text =
+0
+
+[digit_1]
+rect = 242, 466, 30, 38
+font_size = 34.6
+font_scale_x = 63.64
+color = #FFFFFFFF
+margin_x = -2
+margin_y = 6
+text =
+1
+
+[digit_2]
+rect = 272, 466, 30, 38
+font_size = 32.6
+font_scale_x = 81.25
+color = #FFFFFFFF
+margin_x = -2
+margin_y = 6
+text =
+2
+
+[digit_3]
+rect = 302, 466, 30, 38
+font_size = 34.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -2
+margin_y = 6
+text =
+3
+
+[digit_4]
+rect = 332, 466, 30, 38
+font_size = 32.6
+font_scale_x = 76.47
+color = #FFFFFFFF
+margin_x = -2
+margin_y = 6
+text =
+4
+
+[digit_5]
+rect = 362, 466, 30, 38
+font_size = 33.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -3
+margin_y = 6
+text =
+5
+
+[digit_6]
+rect = 392, 466, 30, 38
+font_size = 33.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -3
+margin_y = 6
+text =
+6
+
+[digit_7]
+rect = 422, 466, 30, 38
+font_size = 32.6
+font_scale_x = 81.25
+color = #FFFFFFFF
+margin_x = -4
+margin_y = 6
+text =
+7
+
+[digit_8]
+rect = 452, 466, 30, 38
+font_size = 33.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -4
+margin_y = 6
+text =
+8
+
+[digit_9]
+rect = 482, 466, 30, 38
+font_size = 33.5
+font_scale_x = 70.59
+color = #FFFFFFFF
+margin_x = -4
+margin_y = 6
+text =
+9
