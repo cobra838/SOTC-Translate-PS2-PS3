@@ -20,7 +20,7 @@ PS2: [English](tools_ps2/README.en.md) | [Russian](tools_ps2/README.ru.md)
 Unpack/pack `nico.psarc` using `tools_ps3/sotc_psarc.py` with [cobra838/rpsarc](https://github.com/cobra838/rpsarc).
 
 ```cmd
-python build_ps3.py --data "work_ps3\nico" --text "work_ps3\sub\ru" --menu "work_ps3\menu\eu_ru" --splash "work_ps3\menu\eu_ru_splashscreen" --bin "work_ps3\bin\EU_01.01_TR" --elf "test_ps3\patch_01.01\Shadow.full.elf" --output-elf "work_ps3\Shadow.new.elf" --alpha 255
+python build_ps3.py --data "work_ps3\nico" --text "work_ps3\sub\ru" --menu "work_ps3\menu\eu_ru" --splash "work_ps3\menu\eu_ru_splashscreen" --bin "work_ps3\bin\EU_01.01_TR" --elf "test_ps3\patch_01.01\Shadow.full.elf" --output-elf "work_ps3\Shadow.new.elf" --fix-ui-aspect --fix-slider-cursors --alpha 255
 ```
 
 - `--data`: extracted SOTC PSARC folder (required). Selected CTXR files and matching copies in archive segments are overwritten in place.
@@ -28,6 +28,8 @@ python build_ps3.py --data "work_ps3\nico" --text "work_ps3\sub\ru" --menu "work
 - `--bin`: optional edited table folder containing type subfolders, such as `spritemenu_parts` and `sprite_caption_table`.
 - `--elf`: source unpacked ELF of the same version as the BIN tables.
 - `--output-elf`: output ELF with edited tables. Required with `--bin` and `--elf`. Overwrites an existing output.
+- `--fix-ui-aspect`: EU 01.01 correction for menu proportions at 16:9, with factor 9/14. Keeps the options noise background tiles at their original width and corrects the main menu logo.
+- `--fix-slider-cursors`: EU 01.01 correction for pointer positions at the ends of the brightness, camera speed and 3D intensity scales.
 - `--alpha`: override TXT alpha during rendering. `255` builds ordinary opaque text from TXTs that still use PS2 alpha `128`.
 - `--force`: allow text clipping in TXT generation.
 

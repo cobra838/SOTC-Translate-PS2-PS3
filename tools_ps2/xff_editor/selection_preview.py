@@ -1,8 +1,9 @@
-"""SpriteMenu selection placement from MANAGER func_00094D40.
+"""SpriteMenu selection placement from PS2 MANAGER and native PS3 rendering.
 
 PAL .text+0x95958 matches the NTSC-U calculation byte-for-byte.
 Normal-mode profiles use func_00093F40/func_00094D40 availability rules.
 Callbacks, runtime visibility changes and submenu activation are not executed.
+PS3 uses scaled slider spans and additional fragment offsets in selected layers.
 """
 from dataclasses import dataclass, replace
 import struct
@@ -83,6 +84,69 @@ def preview_records(records, profile, index, mode=0, submenu_id=0):
 def is_cursor(record):
     return bool(word(record, 0x10) & 4)
 
+def ps3_cursor_offset(record):
+    context = record.document.context
+    if context is None or context.elf is None:
+        return 0
+    cached = getattr(context, '_selection_cursor_offsets', None)
+    if cached is None:
+        elf = context.elf
+        names = ('TIMEATTACK_RETRY', 'TIMEATTACK_TIMEATTACK_END', 'REPLAYMODE_RETRY', 'REPLAYMODE_KAISOU', 'OPTIONS_MODORU', 'OPTIONS_RESET', 'OPTIONS_MODORU2')
+        matrix = {}
+        marker = names[0].encode('ascii') + b'\0'
+        start = 0
+        while not matrix:
+            at = elf.data.find(marker, start)
+            if at < 0:
+                break
+            start = at + len(marker)
+            for segment in elf.segments:
+                if not segment.offset <= at < segment.offset + segment.file_size:
+                    continue
+                address = segment.address + at - segment.offset
+                pointer = struct.pack('>I', address)
+                offset = 0
+                while True:
+                    candidate = elf.data.find(pointer, offset)
+                    if candidate < 0:
+                        break
+                    offset = candidate + 4
+                    if candidate % 4 or candidate + len(names) * 32 > len(elf.data):
+                        continue
+                    rows = [struct.unpack_from('>I7i', elf.data, candidate + i * 32) for i in range(len(names))]
+                    try:
+                        matches = all(elf.string(row[0]) == name for row, name in zip(rows, names))
+                    except ValueError:
+                        matches = False
+                    if matches:
+                        matrix = {name: row[1:] for name, row in zip(names, rows)}
+                        break
+        layers = {}
+        for row, payload in context.tables:
+            if row['type'] != 'spritemenu_layer':
+                continue
+            stride = int(row['record_size'])
+            for at in range(0, len(payload), stride):
+                pointer, _, key = struct.unpack_from('>3I', payload, at)
+                if key not in (0xA0CD4757, 0x92FF64D5, 0xC9F1A2AD, 0xDCBF17C0, 0x9A1DD412):
+                    continue
+                table = context.names.get(context.reference(pointer))
+                if table:
+                    layers.setdefault(table, set()).add(key)
+        cached = matrix, layers
+        context._selection_cursor_offsets = cached
+    matrix, layers = cached
+    keys = layers.get(record.table, set())
+    if keys & {0xA0CD4757, 0x92FF64D5, 0xC9F1A2AD, 0xDCBF17C0}:
+        column = {'UK': 0, 'FR': 1, 'GE': 2, 'IT': 3, 'SP': 4, 'JP': 5, 'US': 6}.get(record.table.split('_', 1)[0])
+        values = matrix.get(record.name)
+        if values is not None and column is not None:
+            return values[column]
+    if 0x9A1DD412 in keys and record.name == 'TIMEATTACK_TIMEATTACK_END':
+        return 2
+    return 0
+
+
 def cursor_position(records, cursor, menu_id, mode=0, submenu_id=0, slider_values=None):
     """The placement path in func_00094D40 for a valid current selection.
 
@@ -136,9 +200,27 @@ def cursor_position(records, cursor, menu_id, mode=0, submenu_id=0, slider_value
     else:
         dx = -mul(mul(cursor.value('width'), 0.5), cursor.value('scale_x'))
     x, y = add(x, dx), add(y, dy)
+    if found.document.platform == 'ps3':
+        x = add(x, ps3_cursor_offset(found))
     if word(found, 0x10) & 0x100:
         value = (slider_values or {}).get(found.index, 0)
-        shift = add(mul(mul(found.value('width'), value), 0.0625), -mul(found.value('width'), 0.5))
+        span = found.value('width')
+        if found.document.platform == 'ps3':
+            span = mul(span, found.value('scale_x'))
+            context = found.document.context
+            elf = context.elf if context is not None else None
+            # Recognize the inline EU 01.01 correction in the loaded ELF.
+            try:
+                inset = elf is not None and elf.read(0x2CFD60, 8) == bytes.fromhex('ec0b033ced40537a')
+            except ValueError:
+                inset = False
+            if inset:
+                span = add(span, -mul(cursor.value('width'), cursor.value('scale_x')))
+                shift = mul(span, add(mul(value, 0.0625), -0.5))
+            else:
+                shift = add(mul(mul(span, value), 0.0625), -mul(span, 0.5))
+        else:
+            shift = add(mul(mul(span, value), 0.0625), -mul(span, 0.5))
         x = add(x, shift)
     return x, y
 

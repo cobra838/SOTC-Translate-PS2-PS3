@@ -3,7 +3,10 @@ import argparse
 import math
 from pathlib import Path
 import struct
-from sotc_self import Compressor, Elf, Self, entries, source_elf, write_new
+if __package__:
+    from .sotc_self import Compressor, Elf, Self, entries, source_elf, write_new
+else:
+    from sotc_self import Compressor, Elf, Self, entries, source_elf, write_new
 
 TOC = 0x735CA8
 DRAW = 0x22928C
@@ -11,6 +14,26 @@ CAVE = 0x6CDA28
 CAVE_SIZE = 0x58
 CONSTANT = 0x739C54
 CALLS = (0x2CF93C, 0x2CFFD4, 0x2D02CC, 0x2D0848)
+SLIDER_ADDRESS = 0x2CFD30
+SLIDER_ORIGINAL = bytes.fromhex('801c000cc1bd00287c0007b4c01d0038ec000372c1620598f8010108c9810108fd80669cfda06018ed8006b2ec000372ec0062faed4a002ad1410090480007a4')
+SLIDER_PATCHED = bytes.fromhex('801c000c7c0007b4f8010108c9810108fd80669cc1620598edacd2fac01d0038c19d0028ec000332c17e0038c19e0028ec0b033ced40537ad1410090480007a4')
+
+
+def patch_slider_cursors(elf):
+    """Keep EU 01.01 slider pointer centers within the visible scale ends.
+
+    Use (target width * target scale - cursor width * cursor scale)
+    as the slider span. The number of settings and the default midpoint stay unchanged.
+    """
+    current = elf.read(SLIDER_ADDRESS, len(SLIDER_ORIGINAL))
+    if current == SLIDER_PATCHED:
+        return elf.data
+    if current != SLIDER_ORIGINAL:
+        raise ValueError('Expected the EU 01.01 slider cursor calculation')
+    output = bytearray(elf.data)
+    offset = elf.offset(SLIDER_ADDRESS, len(SLIDER_PATCHED))
+    output[offset:offset + len(SLIDER_PATCHED)] = SLIDER_PATCHED
+    return bytes(output)
 
 
 def branch(address, target, link=False):

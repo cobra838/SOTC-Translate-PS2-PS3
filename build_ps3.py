@@ -137,6 +137,16 @@ def stage_elf(args: argparse.Namespace, work: Path, changes: dict[Path, Path]) -
 
     original = Elf(args.elf)
     result, count = patch_tables(args.bin, original)
+    if args.fix_ui_aspect:
+        from tools_ps3.sotc_ui_aspect import patch
+
+        result = patch(Elf(result), 9 / 14)
+        print("Applied EU 01.01 menu proportions correction for 16:9", flush=True)
+    if args.fix_slider_cursors:
+        from tools_ps3.sotc_ui_aspect import patch_slider_cursors
+
+        result = patch_slider_cursors(Elf(result))
+        print("Applied EU 01.01 slider cursor correction", flush=True)
     staged = work / "tables.elf"
     staged.write_bytes(result)
     changes[args.output_elf] = staged
@@ -194,6 +204,10 @@ def validate(args: argparse.Namespace) -> None:
             raise ValueError("--output-elf must end in .elf")
     elif args.elf is not None or args.output_elf is not None:
         raise ValueError("--elf and --output-elf require --bin")
+    if args.fix_slider_cursors and args.bin is None:
+        raise ValueError("--fix-slider-cursors requires --bin, --elf and --output-elf")
+    if args.fix_ui_aspect and args.bin is None:
+        raise ValueError("--fix-ui-aspect requires --bin, --elf and --output-elf")
 
 
 def main() -> int:
@@ -205,6 +219,8 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, help="edited table folder containing type subfolders, from the matching ELF version")
     parser.add_argument("--elf", type=Path, help="source unpacked ELF for --bin")
     parser.add_argument("--output-elf", type=Path, help="output ELF with edited tables, overwriting an existing output")
+    parser.add_argument("--fix-ui-aspect", action="store_true", help="EU 01.01: correct menu proportions for 16:9 using factor 9/14")
+    parser.add_argument("--fix-slider-cursors", action="store_true", help="EU 01.01: keep slider pointers within the scale ends")
     parser.add_argument("--alpha", type=int, help="override alpha in TXT generation, 0..255")
     parser.add_argument("--force", action="store_true", help="allow text clipping in TXT generation")
     args = parser.parse_args()
