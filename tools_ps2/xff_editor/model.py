@@ -93,7 +93,7 @@ def resource_catalog(folder):
     return images, descriptors
 
 
-def load_texture(path, logical_path=None, ps3=False, nto_path=None, resource_folder=None, context=None):
+def load_texture(path, logical_path=None, ps3=False, nto_path=None, resource_folder=None, context=None, nto_folder=None):
     from PIL import Image
     path = Path(path)
     raw_alpha = False
@@ -114,7 +114,7 @@ def load_texture(path, logical_path=None, ps3=False, nto_path=None, resource_fol
             image = source.convert('RGBA')
     image.info['ps3_raw_alpha'] = raw_alpha
     if ps3 and logical_path:
-        folder = resource_root(resource_folder or path)
+        folder = Path(nto_folder).resolve() if nto_folder is not None else resource_root(resource_folder or path)
         _, descriptors = resource_catalog(str(folder))
         names = [path.stem.casefold(), Path(logical_path).stem.casefold()]
         candidates = [Path(nto_path)] if nto_path else []

@@ -13,11 +13,15 @@ def main():
     parser.add_argument('--loader', type=Path, help='EBOOT.BIN for NPDRM SELF, otherwise searched beside SELF')
     source.add_argument('--xff-folder', type=Path, help='files, _definitions, or type_106 folder')
     parser.add_argument('--texture', type=Path, help='PNG, DDS or CTXR atlas to display')
+    parser.add_argument('--nto-folder', type=Path, help='Search this folder and its subfolders for PS3 NTO coordinate dimensions')
     parser.add_argument('--language', choices=('ru', 'en'), default='ru', help='Interface language (default: ru)')
     args = parser.parse_args()
     if (args.bin or args.bin_folder) and not args.elf:
         parser.error('--elf is required with --bin or --bin-folder')
+    if args.nto_folder is not None and not args.nto_folder.is_dir():
+        parser.error(f'NTO folder not found: {args.nto_folder}')
     app = Editor(language=args.language)
+    app.nto_folder = args.nto_folder.resolve() if args.nto_folder is not None else None
     if args.bin or args.bin_folder:
         app.load_project(args.bin or args.bin_folder, args.elf, args.loader)
     if args.xff_folder:

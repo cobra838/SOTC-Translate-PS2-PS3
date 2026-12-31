@@ -366,7 +366,7 @@ class CompareTab(ttk.Frame):
                 candidates = paths.get(Path(name).stem.casefold(), [])
                 if len(candidates) == 1:
                     try:
-                        textures[name] = load_texture(candidates[0], logical_path=name, ps3=platform == 'ps3', resource_folder=folder, context=self.owner.project.context if self.owner.project else None)
+                        textures[name] = load_texture(candidates[0], logical_path=name, ps3=platform == 'ps3', resource_folder=folder, context=self.owner.project.context if self.owner.project else None, nto_folder=self.owner.nto_folder)
                     except (OSError, ValueError):
                         missing_names.append(name)
                 elif folder is None and self.owner.image is not None and self.owner.texture_var.get() == name:

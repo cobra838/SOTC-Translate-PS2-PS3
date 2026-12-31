@@ -183,6 +183,7 @@ class Editor(DropTk):
         self.display_image = None
         self.image_path = None
         self.image_directory = None
+        self.nto_folder = None
         self.records = []
         self.selected = None
         self.zoom = 2.0
@@ -719,7 +720,7 @@ class Editor(DropTk):
         try:
             logical = self.match_texture(Path(path))
             native = bool(self.project and self.project.platform == 'ps3')
-            image = load_texture(path, logical_path=logical, ps3=native, resource_folder=self.image_directory, context=self.project.context if native else None)
+            image = load_texture(path, logical_path=logical, ps3=native, resource_folder=self.image_directory, context=self.project.context if native else None, nto_folder=self.nto_folder)
             self.image_path = Path(path)
             self.image_directory = (self.image_directory or resource_root(path)) if native else self.image_path.parent
             self.image = image

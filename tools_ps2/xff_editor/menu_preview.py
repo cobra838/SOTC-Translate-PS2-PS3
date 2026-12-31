@@ -761,7 +761,7 @@ class MenuPreview(tk.Frame):
                 ambiguous.append(name)
             elif candidates:
                 try:
-                    textures[name] = load_texture(candidates[0], logical_path=name, ps3=self.owner.project.platform == 'ps3', resource_folder=self.folder, context=self.owner.project.context)
+                    textures[name] = load_texture(candidates[0], logical_path=name, ps3=self.owner.project.platform == 'ps3', resource_folder=self.folder, context=self.owner.project.context, nto_folder=self.owner.nto_folder)
                     texture_paths[name] = candidates[0]
                 except (OSError, ValueError) as error:
                     errors.append(f'{candidates[0]}: {error}')
