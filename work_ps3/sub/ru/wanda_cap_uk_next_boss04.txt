@@ -1,0 +1,78 @@
+texture = wanda_cap_uk_next_boss04
+canvas_width = 1024
+canvas_height = 1024
+alpha = 128
+color_mode = indexed
+colors = 16
+
+font = ../../../work_ps2/fonts/Papyrus-d-redrawn/Papyrus-d-redraw-02.ttf
+font_size = 48
+font_scale_x = 100
+bold = false
+italic = true
+
+color = #dbdadade
+align = center
+vertical_align = center
+
+margin_x = 0
+margin_y = 0
+line_spacing = 4
+line_spacing_mode = baseline
+letter_spacing = 0
+
+outline_width = 0
+outline_color = #000000FF
+
+glow_mode = contour
+glow_radius = 11
+glow_spread = 0
+glow_strength = 0.95
+glow_noise = 15
+glow_color = #000000FF
+
+wrap = false
+overflow = error
+min_font_size = 2
+debug_bounds = false
+
+[NEXT_POSEIDON_C4_CAPTION_2]
+rect = 0, 0, 1024, 128
+text =
+Над озером парит Парадиз... Молчаливое
+создание, вооруженное громом...
+
+[NEXT_POSEIDON_C4_CAPTION_3]
+rect = 0, 128, 1024, 128
+text =
+Пройди по движущемуся мосту, чтобы
+перебраться на более высокое место.
+
+[NEXT_CERBERUS_C4_CAPTION_2]
+rect = 0, 256, 1024, 128
+text =
+Воплотившийся страж...
+
+[NEXT_CERBERUS_C5_CAPTION_1]
+rect = 0, 384, 1024, 128
+text =
+Запечатанный город
+по ту сторону пролива...
+
+[NEXT_CERBERUS_C5_CAPTION_2]
+rect = 0, 512, 1024, 128
+text =
+Он жаждет разрушения...
+
+[NEXT_MINO_C_C4_CAPTION_2]
+rect = 0, 640, 1024, 128
+text =
+Гигант упал
+в долину...
+
+[NEXT_MINO_C_C5_CAPTION]
+rect = 0, 768, 1024, 128
+text =
+Он как будто сторожит
+разрушенный город...
+
