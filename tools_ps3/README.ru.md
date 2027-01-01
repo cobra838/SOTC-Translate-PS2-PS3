@@ -58,30 +58,36 @@ python tools_ps3\sotc_menu.py "work_ps3\menu\eu_ru\pause_font3_uk.txt" "work_bui
 
 ## sotc_self.py
 
-Скрипт работает с ELF и SELF. ELF содержит программу, SELF — контейнер с ELF, заголовками секций и данными подписи.
-
-Режим `verify` проверяет побайтовое совпадение исходного и пересобранного SELF. Одинаковые распакованные данные могут давать разные сжатые байты при разных реализациях или настройках zlib.
-
-Извлечение таблиц из ELF и запись изменённых BIN в новый ELF.
+Извлекает ELF и таблицы из SELF или ELF. Применяет изменённые BIN либо готовый ELF к исходному файлу. При выходе `.self` пересобирает SELF, при выходе `.elf` сохраняет ELF.
 
 ```cmd
-python tools_ps3\sotc_self.py info "Shadow.elf"
-python tools_ps3\sotc_self.py unpack "Shadow.elf" "work_build\ps3\tables" --translation
-python tools_ps3\sotc_self.py pack "work_build\ps3\tables" "Shadow.elf" "work_build\ps3\Shadow.new.elf"
+python tools_ps3\sotc_self.py info "Shadow.self"
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\Shadow.elf"
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\tables" --translation
+python tools_ps3\sotc_self.py pack "work_build\ps3\tables" "Shadow.self" "work_build\ps3\Shadow.new.self"
+python tools_ps3\sotc_self.py verify "Shadow.self"
 ```
 
-- `info ELF` — типы таблиц и их количество.
-- `unpack ELF FOLDER` — извлечь все таблицы в подпапки по типам.
-- `unpack ELF OUTPUT.elf` — сохранить ELF вместо извлечения таблиц.
-- `pack INPUT SOURCE.elf OUTPUT.elf` — применить BIN из папки INPUT к исходному ELF. INPUT также может быть готовым изменённым ELF.
-- `--translation` при извлечении — `spritemenu_parts`, `spritemenu_layer`, `spritemenu_anim`, `sprite_caption_table`, `tex_context` и связанные определения текстур.
-- `--type TYPE` при извлечении — фильтр по типу. Можно повторять.
-- `--name PATTERN` при извлечении — фильтр по имени с учётом регистра, например `"UK_*"`. Можно повторять.
-- `--keep-elf FILE` при извлечении и сборке — дополнительно сохранить ELF.
-- `--zlib FILE` в `pack` и `verify` — путь к библиотеке zlib для сжатия. Уровень сжатия — 6. Без `--zlib` используется zlib из Python. На Windows с Python на zlib-ng скрипт сначала ищет `zlib1.dll` рядом с GCC из PATH. Разные реализации могут создавать разные сжатые байты при одинаковом распакованном содержимом.
-- `--sign-revision 0A` задает ревизию `0A` ключа подписи для выходного SELF. Без параметра используется ревизия исходного SELF.
+Если `Shadow.self` получает ключ из отдельного загрузчика:
 
-Фильтры `--translation`, `--type` и `--name` применяются совместно. При сборке сохраняйте структуру подпапок и размеры BIN. Таблицы и исходный ELF должны быть одной версии игры.
+```cmd
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\Shadow.elf" --loader "EBOOT.BIN"
+```
+
+- `info SOURCE` — типы таблиц и их количество.
+- `unpack SOURCE OUTPUT.elf` — извлечь ELF.
+- `unpack SOURCE FOLDER` — извлечь таблицы в подпапки по типам.
+- `pack INPUT SOURCE OUTPUT` — применить BIN из папки или готовый изменённый ELF. Для выхода `.self` нужен исходный SELF.
+- `verify SOURCE.self` — пересобрать SELF и проверить побайтовое совпадение с исходным.
+- `--loader EBOOT.BIN` — искать ключ для загружаемого NPDRM SELF внутри указанного загрузчика. По умолчанию ищет `EBOOT.BIN` рядом с SELF. Для расшифровки самого `EBOOT.BIN` этот параметр не подходит.
+- `--klicensee KEY` — передать известный ключ NPDRM как 32 шестнадцатеричных символа. Путь к RAP или EDAT сюда не подходит. Доступен для всех команд.
+- `--translation` при извлечении — выбрать таблицы меню и связанные определения текстур.
+- `--type TYPE`, `--name PATTERN` при извлечении — фильтры по типу и имени. Каждый можно повторять.
+- `--keep-elf FILE` при извлечении и сборке — дополнительно сохранить ELF.
+- `--zlib FILE` в `pack` и `verify` — указать библиотеку zlib. Уровень сжатия — 6. Без параметра используется zlib из Python или найденная `zlib1.dll` при Python с zlib-ng на Windows.
+- `--sign-revision 0A` при сборке SELF — использовать ревизию ключа подписи `0A` вместо ревизии исходного SELF.
+
+Фильтры применяются совместно. При сборке сохраняйте структуру подпапок и размеры BIN. Таблицы и исходный файл должны быть одной версии игры.
 
 Процесс в [self.md](../doc_ps3/self.md).
 

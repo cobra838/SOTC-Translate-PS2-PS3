@@ -58,30 +58,36 @@ Convert the generated DDS to CTXR with `ico_ctxr.py pack`.
 
 ## sotc_self.py
 
-The script handles ELF and SELF. ELF contains the program, while SELF is a container with an ELF, section headers and signature data.
-
-The `verify` mode checks whether the rebuilt SELF matches the original byte for byte. Identical uncompressed data can produce different compressed bytes with different zlib implementations or settings.
-
-Extract tables from an ELF and apply edited BIN tables to a new ELF.
+Extracts an ELF or tables from a SELF or ELF. Applies edited BIN files or an edited ELF to the source file. An `.self` output rebuilds the SELF, while an `.elf` output saves the ELF.
 
 ```cmd
-python tools_ps3\sotc_self.py info "Shadow.elf"
-python tools_ps3\sotc_self.py unpack "Shadow.elf" "work_build\ps3\tables" --translation
-python tools_ps3\sotc_self.py pack "work_build\ps3\tables" "Shadow.elf" "work_build\ps3\Shadow.new.elf"
+python tools_ps3\sotc_self.py info "Shadow.self"
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\Shadow.elf"
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\tables" --translation
+python tools_ps3\sotc_self.py pack "work_build\ps3\tables" "Shadow.self" "work_build\ps3\Shadow.new.self"
+python tools_ps3\sotc_self.py verify "Shadow.self"
 ```
 
-- `info ELF` lists table types and their counts.
-- `unpack ELF FOLDER` extracts all tables into subfolders by type.
-- `unpack ELF OUTPUT.elf` saves the ELF instead of extracting tables.
-- `pack INPUT SOURCE.elf OUTPUT.elf` applies BIN files from the INPUT folder to the source ELF. INPUT can also be an edited ELF file.
-- `--translation` when unpacking selects `spritemenu_parts`, `spritemenu_layer`, `spritemenu_anim`, `sprite_caption_table`, `tex_context` and related texture definitions.
-- `--type TYPE` when unpacking filters by type. Can be repeated.
-- `--name PATTERN` when unpacking filters by case-sensitive name, for example `"UK_*"`. Can be repeated.
-- `--keep-elf FILE` when unpacking or packing also saves the ELF.
-- `--zlib FILE` in `pack` and `verify` selects the zlib library used for compression. The compression level is 6. Without `--zlib`, the script uses Python's zlib. On Windows, when Python uses zlib-ng, it first looks for `zlib1.dll` beside GCC found in PATH. Different implementations can produce different compressed bytes from identical uncompressed data.
-- `--sign-revision 0A` sets the revision of the signing key to `0A` for the output SELF. If this parameter is omitted, the revision from the original SELF is used.
+If `Shadow.self` gets its key from a separate loader:
 
-The `--translation`, `--type` and `--name` filters are combined. Keep the subfolder structure and BIN sizes when packing. Tables and the source ELF must belong to the same game version.
+```cmd
+python tools_ps3\sotc_self.py unpack "Shadow.self" "work_build\ps3\Shadow.elf" --loader "EBOOT.BIN"
+```
+
+- `info SOURCE` lists table types and their counts.
+- `unpack SOURCE OUTPUT.elf` extracts the ELF.
+- `unpack SOURCE FOLDER` extracts tables into subfolders by type.
+- `pack INPUT SOURCE OUTPUT` applies BIN files from a folder or an edited ELF. An `.self` output requires the original SELF as the source.
+- `verify SOURCE.self` rebuilds the SELF and checks for a byte-for-byte match.
+- `--loader EBOOT.BIN` searches the specified loader for the key needed by the NPDRM SELF. By default, it looks for `EBOOT.BIN` beside the SELF. This option cannot decrypt `EBOOT.BIN` itself.
+- `--klicensee KEY` supplies a known NPDRM key as 32 hexadecimal characters. A RAP or EDAT path is not a valid value. Available on every command.
+- `--translation` when unpacking selects menu tables and related texture definitions.
+- `--type TYPE`, `--name PATTERN` when unpacking filter by type and name. Each can be repeated.
+- `--keep-elf FILE` when unpacking or packing also saves the ELF.
+- `--zlib FILE` in `pack` and `verify` selects the zlib library. The compression level is 6. Without it, the script uses Python's zlib or a detected `zlib1.dll` when Python uses zlib-ng on Windows.
+- `--sign-revision 0A` when packing a SELF uses signing key revision `0A` instead of the source SELF revision.
+
+The filters are combined. Keep the subfolder structure and BIN sizes when packing. Tables and the source file must belong to the same game version.
 
 The process is described in [self.md](../doc_ps3/self.md).
 
