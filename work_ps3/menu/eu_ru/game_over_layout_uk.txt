@@ -63,7 +63,7 @@ text =
 [UK_OPTIONS_LAYOUT_BUTTON_CONFIG_29]
 rect = 0, 424, 512, 40
 align = center
-margin_x = 0
+margin_x = 6
 text =
 Сброс к значениям по умолчанию
 
