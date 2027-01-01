@@ -7,8 +7,8 @@ Run commands from the repository root.
 Unpack and rebuild `nico.psarc` using [rpsarc](https://github.com/cobra838/rpsarc).
 
 ```cmd
-python tools_ps3\sotc_psarc.py unpack "nico.psarc" "work_build\ps3\nico"
-python tools_ps3\sotc_psarc.py pack "work_build\ps3\nico" "nico_new.psarc"
+python tools_ps3\sotc_psarc.py unpack "nico.psarc" "work_build\ps3\nico" --rpsarc rpsac.exe
+python tools_ps3\sotc_psarc.py pack "work_build\ps3\nico" "nico_new.psarc" --rpsarc rpsac.exe
 ```
 
 - `list FOLDER` lists resources and their archive names.
@@ -58,19 +58,32 @@ Convert the generated DDS to CTXR with `ico_ctxr.py pack`.
 
 ## sotc_self.py
 
+The script handles ELF and SELF. ELF contains the program, while SELF is a container with an ELF, section headers and signature data.
+
+The `verify` mode checks whether the rebuilt SELF matches the original byte for byte. Identical uncompressed data can produce different compressed bytes with different zlib implementations or settings.
+
 Extract tables from an ELF and apply edited BIN tables to a new ELF.
 
 ```cmd
+python tools_ps3\sotc_self.py info "Shadow.elf"
 python tools_ps3\sotc_self.py unpack "Shadow.elf" "work_build\ps3\tables" --translation
 python tools_ps3\sotc_self.py pack "work_build\ps3\tables" "Shadow.elf" "work_build\ps3\Shadow.new.elf"
 ```
 
-- `info ELF` lists table types.
-- `--translation` when unpacking selects menu, caption and related resource tables.
-- `--type TYPE` when unpacking selects a table type.
-- `--name NAME` when unpacking selects table names and accepts patterns.
+- `info ELF` lists table types and their counts.
+- `unpack ELF FOLDER` extracts all tables into subfolders by type.
+- `unpack ELF OUTPUT.elf` saves the ELF instead of extracting tables.
+- `pack INPUT SOURCE.elf OUTPUT.elf` applies BIN files from the INPUT folder to the source ELF. INPUT can also be an edited ELF file.
+- `--translation` when unpacking selects `spritemenu_parts`, `spritemenu_layer`, `spritemenu_anim`, `sprite_caption_table`, `tex_context` and related texture definitions.
+- `--type TYPE` when unpacking filters by type. Can be repeated.
+- `--name PATTERN` when unpacking filters by case-sensitive name, for example `"UK_*"`. Can be repeated.
+- `--keep-elf FILE` when unpacking or packing also saves the ELF.
+- `--zlib FILE` in `pack` and `verify` selects the zlib library used for compression. The compression level is 6. Without `--zlib`, the script uses Python's zlib. On Windows, when Python uses zlib-ng, it first looks for `zlib1.dll` beside GCC found in PATH. Different implementations can produce different compressed bytes from identical uncompressed data.
+- `--sign-revision 0A` sets the revision of the signing key to `0A` for the output SELF. If this parameter is omitted, the revision from the original SELF is used.
 
-Tables and the source ELF must belong to the same game version.
+The `--translation`, `--type` and `--name` filters are combined. Keep the subfolder structure and BIN sizes when packing. Tables and the source ELF must belong to the same game version.
+
+The process is described in [self.md](../doc_ps3/self.md).
 
 ## sotc_tables.py
 
