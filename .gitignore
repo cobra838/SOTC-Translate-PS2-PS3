@@ -13,3 +13,19 @@ test*/
 
 *.png
 *.dds
+*.json
+*.ctxr
+
+
+
+
+doc/Перевод/font-search/
+work_ps2/fonts/Papyrus-d-variants/Papyrus-d-01.ttf
+work_ps2/fonts/Papyrus-d-variants/Papyrus-d-02.ttf
+work_ps2/fonts/Papyrus-d-variants/Papyrus-d-03.ttf
+work_ps2/fonts/Papyrus-d-variants/Papyrus-d-04.ttf
+work_ps2/fonts/Papyrus-d-variants/Papyrus-d-05.ttf
+work_ps2/menu/Текстовый документ.txt
+work_ps2/sub/Текстовый документ (2).txt
+work_ps3/новый 689.txt
+новый 671.txt
